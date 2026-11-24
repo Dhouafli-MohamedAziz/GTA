@@ -1,0 +1,23 @@
+{
+    "name": "Tunisia.Game",
+    "rootNamespace": "Tunisia.Game",
+    "references": [
+        "Tunisia.Core",
+        "Tunisia.World",
+        "Tunisia.Player",
+        "Tunisia.Vehicles",
+        "Tunisia.AI",
+        "Tunisia.Combat",
+        "Tunisia.Audio",
+        "Tunisia.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
