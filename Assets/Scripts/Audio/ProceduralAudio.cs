@@ -158,6 +158,23 @@ namespace Tunisia.Audio
             return Normalise(s, 0.5f);
         }
 
+        /// Camera shutter: two short filtered clicks (mirror up, mirror down).
+        public static float[] Shutter(int seed = 5)
+        {
+            var rng = new System.Random(seed);
+            var s = new float[(int)(0.18f * Rate)];
+            foreach (int at in new[] { 0, (int)(0.07f * Rate) })
+            {
+                float lp = 0f;
+                for (int i = 0; i < (int)(0.04f * Rate) && at + i < s.Length; i++)
+                {
+                    lp += (((float)rng.NextDouble() * 2f - 1f) - lp) * 0.6f;
+                    s[at + i] += lp * Mathf.Exp(-i / (0.006f * Rate));
+                }
+            }
+            return Normalise(s, 0.6f);
+        }
+
         /// Achievement: a rising three-note arpeggio.
         public static float[] Chime()
         {

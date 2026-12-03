@@ -83,6 +83,10 @@ namespace Tunisia.EditorTools.City
             var cam = Camera.main;
             if (cam != null && Object.FindAnyObjectByType<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
 
+            // Photo mode and the "One day in Tunis" story.
+            if (jobs.GetComponent<Tunisia.Game.Photo.PhotoMode>() == null) jobs.AddComponent<Tunisia.Game.Photo.PhotoMode>();
+            if (jobs.GetComponent<Tunisia.Game.Story.DayStory>() == null) jobs.AddComponent<Tunisia.Game.Story.DayStory>();
+
             // Random street events.
             var director = jobs.GetComponent<Tunisia.Game.Events.EventDirector>();
             if (director == null) director = jobs.AddComponent<Tunisia.Game.Events.EventDirector>();

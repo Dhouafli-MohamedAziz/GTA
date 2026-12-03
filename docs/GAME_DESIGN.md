@@ -110,6 +110,27 @@ Every feature must serve at least one pillar.
 - **Cheat code AHLA** (`CheatCodes`): spawns a pale-blue Peugeot 404 bâchée you can drive (slowly).
 - **Neighbourhood cabbie:** ten fares in Uncle Hédi's taxi.
 
+## One day in Tunis (the vertical slice)
+**Built** (`Assets/Scripts/Game/Story`, `DayStory` on the `Jobs` object; the logic is in `DayStoryLogic`, pure and tested). The current objective shows under the clock:
+1. **Khalti's call.** Her morning message: the uncle wants the taxi working, and the family expects you at the kharja. Opening the phone (P) answers it.
+2. **Two fares** in Uncle Hédi's taxi, counted from the call.
+3. **A photo at golden hour** (the last 1.5 h before sunset), in photo mode.
+4. **The kharja.** After sunset, on foot, within 160 m of the Clock Tower on Bourguiba.
+
+Finishing unlocks "One day in Tunis", and Khalti sends a last message. The step is kept in the save counters (`story_step`, `story_fares0`).
+
+## Photo mode and postcards
+**Built** (`Assets/Scripts/Game/Photo`). Open it with F2 or the phone's Photo app. Time stops, the HUD and the IMGUI map button go away, and a free camera floats within 25 m of the player.
+- **Controls:** WASD/ZQSD and the mouse (or both sticks); the wheel or triggers zoom; F or Y cycles five filters (natural, golden, sepia, Sidi Bou blue, black and white, as a URP Volume); Space or A shoots; Esc or B leaves.
+- **Photos** are saved as PNGs in `Photos/` under `Application.persistentDataPath`.
+- **Postcards** (`Postcards`): a landmark framed near the centre of the shot (4 m to about 120 m away) in its own light becomes a postcard:
+  - the Clock Tower at golden hour,
+  - the Cathedral at night,
+  - Bab Bhar by day,
+  - the Théâtre at golden hour,
+  - Marché Central in the morning.
+- Collecting all five unlocks "Picture postcard".
+
 ## Sound
 **Built so far** (`Assets/Scripts/Audio`, `AudioDirector` on the `Audio` object): every sound is generated in code at start-up by `ProceduralAudio`, so there are no third-party recordings to license yet. Gameplay code never touches audio: it publishes a `SoundCue` (Core) and the director plays it, in 2D or on a pool of eight 3D voices.
 - **City bed:** low traffic rumble, looping, whose loudness follows the day (`AudioDirector.BedLevel`): quiet before dawn, morning rush, the midday lull, the evening rush, the kharja, then night.

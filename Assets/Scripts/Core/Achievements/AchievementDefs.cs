@@ -13,6 +13,8 @@ namespace Tunisia.Core
             "le_pacha",         // found Le Pacha, the legendary orange cat
             "le_pacha_7",       // found him in all seven of his spots
             "ahla_404",         // typed AHLA
+            "postcards_5",      // all five postcards, each in its light
+            "one_day",          // finished "One day in Tunis"
         };
 
         public static string NameKey(string id) => "ach." + id + ".name";

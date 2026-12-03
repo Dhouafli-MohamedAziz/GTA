@@ -42,4 +42,13 @@ namespace Tunisia.Core
 
     /// The phone was opened or closed (systems pause input while it is open).
     public struct PhoneToggled : IGameEvent { public bool Open; }
+
+    /// The story's current objective, shown under the clock. Null or empty hides it.
+    public struct StoryObjective : IGameEvent { public string Text; }
+
+    /// Photo mode opened or closed. Clean = hide everything for the frame being captured.
+    public struct PhotoModeChanged : IGameEvent { public bool Active; public bool Clean; public string Hint; }
+
+    /// Something (the phone's camera app) asks for photo mode.
+    public struct PhotoModeRequested : IGameEvent { }
 }

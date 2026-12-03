@@ -24,6 +24,10 @@ namespace Tunisia.UI
 
         UIDocument doc;
         VisualElement root, jobPanel, subtitleBox, toastBox, phone, phoneScreen, promptBox;
+        Label objective, photoHint;
+        VisualElement photoBar, timeBox, walletBox;
+        string storyText;
+        bool photoActive, photoClean;
         Label prompt, clock, dayLine, wallet, walletDelta, jobTitle, jobObjective, jobMeter, jobHint, subSpeaker, subSpoken, subText, toast;
         float subtitleUntil, toastUntil, deltaUntil, promptUntil;
         readonly HashSet<string> achievements = new HashSet<string>();
@@ -51,6 +55,8 @@ namespace Tunisia.UI
             EventBus.Subscribe<LanguageChanged>(OnLanguage);
             EventBus.Subscribe<PromptShown>(OnPrompt);
             EventBus.Subscribe<AchievementUnlocked>(OnAchievement);
+            EventBus.Subscribe<StoryObjective>(OnStory);
+            EventBus.Subscribe<PhotoModeChanged>(OnPhotoMode);
         }
 
         void OnDisable()
@@ -65,6 +71,8 @@ namespace Tunisia.UI
             EventBus.Unsubscribe<LanguageChanged>(OnLanguage);
             EventBus.Unsubscribe<PromptShown>(OnPrompt);
             EventBus.Unsubscribe<AchievementUnlocked>(OnAchievement);
+            EventBus.Unsubscribe<StoryObjective>(OnStory);
+            EventBus.Unsubscribe<PhotoModeChanged>(OnPhotoMode);
             if (phoneOpen) SetPhone(false);
         }
 
@@ -87,12 +95,12 @@ namespace Tunisia.UI
             }
 
             float t = Time.unscaledTime;
-            subtitleBox.style.display = t < subtitleUntil ? DisplayStyle.Flex : DisplayStyle.None;
-            toastBox.style.display = t < toastUntil ? DisplayStyle.Flex : DisplayStyle.None;
-            promptBox.style.display = t < promptUntil && !phoneOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            subtitleBox.style.display = t < subtitleUntil && !photoActive ? DisplayStyle.Flex : DisplayStyle.None;
+            toastBox.style.display = t < toastUntil && !photoClean ? DisplayStyle.Flex : DisplayStyle.None;
+            promptBox.style.display = t < promptUntil && !phoneOpen && !photoActive ? DisplayStyle.Flex : DisplayStyle.None;
             walletDelta.style.opacity = Mathf.Clamp01((deltaUntil - t) / 0.6f);
 
-            if (GameInput.PhonePressed) SetPhone(!phoneOpen);
+            if (GameInput.PhonePressed && !photoActive) SetPhone(!phoneOpen);
         }
 
         // ------------------------------------------------------------------ events
@@ -160,6 +168,28 @@ namespace Tunisia.UI
             if (phoneOpen) RenderPhone();
         }
 
+        void OnStory(StoryObjective e)
+        {
+            storyText = e.Text;
+            if (built) Set(objective, storyText);
+        }
+
+        /// Photo mode: only the notices and a controls bar stay; nothing at all in the shot itself.
+        void OnPhotoMode(PhotoModeChanged e)
+        {
+            bool entering = e.Active && !photoActive;
+            photoActive = e.Active; photoClean = e.Active && e.Clean;
+            if (e.Active && phoneOpen) SetPhone(false);
+            if (!built) return;
+            var chrome = photoActive ? DisplayStyle.None : DisplayStyle.Flex;
+            timeBox.style.display = chrome;
+            walletBox.style.display = chrome;
+            if (photoActive) jobPanel.style.visibility = Visibility.Hidden; else jobPanel.style.visibility = Visibility.Visible;
+            photoBar.style.display = photoActive && !photoClean ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!string.IsNullOrEmpty(e.Hint)) photoHint.text = e.Hint;
+            if (entering) { toastUntil = 0f; subtitleUntil = 0f; }
+        }
+
         void OnJobStats(JobStatsChanged e) { jobs[e.JobId] = e; if (phoneOpen) RenderPhone(); }
 
         void OnLanguage(LanguageChanged e) { lastMinute = -1; RenderPhone(); }
@@ -204,6 +234,7 @@ namespace Tunisia.UI
                     phoneScreen.Add(AppButton(Loc.Get("phone.jobs"), Yellow, () => Show("jobs")));
                     phoneScreen.Add(AppButton(Loc.Get("phone.messages") + (unread > 0 ? "  (" + unread + ")" : ""), Blue, () => Show("messages")));
                     phoneScreen.Add(AppButton(Loc.Get("phone.achievements") + "  " + achievements.Count + "/" + AchievementDefs.All.Length, new Color(0.55f, 0.3f, 0.55f), () => Show("achievements")));
+                    phoneScreen.Add(AppButton(Loc.Get("phone.photo"), new Color(0.85f, 0.45f, 0.25f), () => { SetPhone(false); EventBus.Publish(new PhotoModeRequested()); }));
                     phoneScreen.Add(AppButton(Loc.Get("phone.language"), Green, () => Show("language")));
                     break;
 
@@ -275,15 +306,18 @@ namespace Tunisia.UI
             root.style.left = 0; root.style.right = 0; root.style.top = 0; root.style.bottom = 0;
 
             // Top left: time, weekday and weather.
-            var timeBox = Panel();
+            timeBox = Panel();
             Place(timeBox, left: 28, top: 24);
             clock = Text("--:--", 36, Ink, true);
             dayLine = Text("", 16, Muted, false);
-            timeBox.Add(clock); timeBox.Add(dayLine);
+            objective = Text("", 15, Blue, true);
+            objective.style.maxWidth = 420; objective.style.marginTop = 6;
+            timeBox.Add(clock); timeBox.Add(dayLine); timeBox.Add(objective);
+            Set(objective, storyText);
             root.Add(timeBox);
 
             // Top right: wallet.
-            var walletBox = Panel();
+            walletBox = Panel();
             Place(walletBox, right: 28, top: 24);
             walletBox.style.alignItems = Align.FlexEnd;
             walletBox.Add(Text(Loc.Get("hud.wallet"), 13, Muted, false));
@@ -339,6 +373,18 @@ namespace Tunisia.UI
             toastBox.Add(toast);
             toastBox.style.display = DisplayStyle.None;
             root.Add(toastBox);
+
+            // Bottom: photo-mode controls and the current filter.
+            photoBar = Panel();
+            photoBar.style.position = Position.Absolute;
+            photoBar.style.bottom = 24; photoBar.style.left = Length.Percent(22); photoBar.style.right = Length.Percent(22);
+            photoBar.style.alignItems = Align.Center;
+            photoBar.style.backgroundColor = new Color(0.08f, 0.09f, 0.11f, 0.7f);
+            photoHint = Text("", 15, Color.white, false);
+            photoHint.style.unityTextAlign = TextAnchor.MiddleCenter;
+            photoBar.Add(photoHint);
+            photoBar.style.display = DisplayStyle.None;
+            root.Add(photoBar);
 
             // Bottom right: the phone.
             phone = new VisualElement();

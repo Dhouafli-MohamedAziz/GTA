@@ -498,8 +498,14 @@ namespace Tunisia.UI
             stylesReady = true;
         }
 
+        bool photoMode;
+        void OnEnable() => Tunisia.Core.EventBus.Subscribe<Tunisia.Core.PhotoModeChanged>(OnPhotoMode);
+        void OnDisable() => Tunisia.Core.EventBus.Unsubscribe<Tunisia.Core.PhotoModeChanged>(OnPhotoMode);
+        void OnPhotoMode(Tunisia.Core.PhotoModeChanged e) => photoMode = e.Active;
+
         void OnGUI()
         {
+            if (photoMode) return;   // keep photos clean
             InitStyles();
 
             // Raw IMGUI Key Event Interception with frame guard to avoid double-toggle

@@ -67176,6 +67176,8 @@ GameObject:
   - component: {fileID: 110405661}
   - component: {fileID: 110405660}
   - component: {fileID: 110405662}
+  - component: {fileID: 110405664}
+  - component: {fileID: 110405663}
   m_Layer: 0
   m_Name: Jobs
   m_TagString: Untagged
@@ -67234,6 +67236,33 @@ MonoBehaviour:
   rollEveryHours: 0.5
   startChance: 0.6
   seed: 99
+--- !u!114 &110405663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110405659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8196685763db806418f9a33ef85f52cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tunisia.Game::Tunisia.Game.Story.DayStory
+--- !u!114 &110405664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110405659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11ba268eaf36b947bc15573157efd89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tunisia.Game::Tunisia.Game.Photo.PhotoMode
+  range: 25
+  moveSpeed: 6
+  lookSpeed: 0.12
 --- !u!1 &110636046
 GameObject:
   m_ObjectHideFlags: 0
@@ -218650,7 +218679,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 357702584}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.96704865, w: 0.2545918}
+  m_LocalRotation: {x: -0, y: 0, z: 0.570723, w: -0.8211427}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -233160,7 +233189,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 380996713}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.8062281, w: 0.5916049}
+  m_LocalRotation: {x: 0, y: 0, z: -0.95159364, w: -0.30735913}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -481935,7 +481964,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 775897368}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.96704865, w: 0.2545918}
+  m_LocalRotation: {x: -0, y: 0, z: 0.570723, w: -0.8211427}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -492812,7 +492841,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 792754607}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.96704865, w: 0.2545918}
+  m_LocalRotation: {x: -0, y: 0, z: 0.570723, w: -0.8211427}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -599570,7 +599599,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963872188}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.8062281, w: 0.5916049}
+  m_LocalRotation: {x: 0, y: 0, z: -0.95159364, w: -0.30735913}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1190509,7 +1190538,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1663786514}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.96704865, w: 0.2545918}
+  m_LocalRotation: {x: -0, y: 0, z: 0.570723, w: -0.8211427}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1225741,7 +1225770,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1721828884}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.8062281, w: 0.5916049}
+  m_LocalRotation: {x: 0, y: 0, z: -0.95159364, w: -0.30735913}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1436824,7 +1436853,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2074335966}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.8062281, w: 0.5916049}
+  m_LocalRotation: {x: 0, y: 0, z: -0.95159364, w: -0.30735913}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

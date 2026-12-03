@@ -40,6 +40,7 @@ namespace Tunisia.Audio
             clips["coin"] = ProceduralAudio.ToClip("Coin", ProceduralAudio.Coin());
             clips["chime"] = ProceduralAudio.ToClip("Chime", ProceduralAudio.Chime());
             clips["buzz"] = ProceduralAudio.ToClip("Buzz", ProceduralAudio.Buzz());
+            clips["shutter"] = ProceduralAudio.ToClip("Shutter", ProceduralAudio.Shutter());
 
             bed = Source2D("Bed", clips["bed"], true);
             rain = Source2D("Rain", clips["rain"], true);
