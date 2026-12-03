@@ -143,7 +143,7 @@ namespace Tunisia.UI
         {
             messages.Insert(0, e);
             if (!(phoneOpen && screen == "messages")) unread++;
-            if (built) { OnToast(new ToastShown { Text = "" + Loc.Get(e.FromKey), Seconds = 3f }); RenderPhone(); }
+            if (built) { OnToast(new ToastShown { Text = Loc.Format("phone.newmessage", Loc.Get(e.FromKey)), Seconds = 3f }); RenderPhone(); }
         }
 
         void OnPrompt(PromptShown e)

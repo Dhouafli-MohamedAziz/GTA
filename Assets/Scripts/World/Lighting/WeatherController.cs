@@ -86,16 +86,25 @@ namespace Tunisia.World.Lighting
         }
 
         static readonly int SkyTint = Shader.PropertyToID("_SkyTint"), SkyExposure = Shader.PropertyToID("_Exposure");
+        static readonly int Thickness = Shader.PropertyToID("_AtmosphereThickness");
         Color? clearTint;
+        float? clearThickness;
 
         /// Greys and darkens the sky by overcast (0 = clear, 1 = heavy rain cloud).
-        void ApplySky(float overcast, Color haze)
+        void ApplySky(float overcast, Color haze, float thicken = 1.7f)
         {
             var sky = sun != null ? sun.RuntimeSky : null;
             if (sky == null || !sky.HasProperty(SkyTint)) return;
             if (clearTint == null) clearTint = sky.GetColor(SkyTint);
             sky.SetColor(SkyTint, Color.Lerp(clearTint.Value, haze, overcast));
-            sky.SetFloat(SkyExposure, sky.GetFloat(SkyExposure) * Mathf.Lerp(1f, 0.55f, overcast));
+            sky.SetFloat(SkyExposure, sky.GetFloat(SkyExposure) * Mathf.Lerp(1f, 0.45f, overcast));
+            // Denser scattering washes the procedural sky out to grey (or, much denser, to dust yellow);
+            // a grey tint alone leaves it blue.
+            if (sky.HasProperty(Thickness))
+            {
+                if (clearThickness == null) clearThickness = sky.GetFloat(Thickness);
+                sky.SetFloat(Thickness, Mathf.Lerp(clearThickness.Value, clearThickness.Value * thicken, overcast));
+            }
             RenderSettings.reflectionIntensity *= Mathf.Lerp(1f, 0.45f, overcast);
         }
 
@@ -125,7 +134,7 @@ namespace Tunisia.World.Lighting
                     light.color *= new Color(1f, 0.9f, 0.75f);
                     RenderSettings.fogDensity *= 3.2f;
                     RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, new Color(0.83f, 0.68f, 0.48f) * Mathf.Max(0.15f, sun.Daylight), 0.8f);
-                    ApplySky(0.7f, new Color(0.75f, 0.58f, 0.38f));
+                    ApplySky(0.7f, new Color(0.75f, 0.58f, 0.38f), 2.8f);
                     break;
                 default:
                     light.shadowStrength = 0.92f;

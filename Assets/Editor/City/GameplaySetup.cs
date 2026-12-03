@@ -75,6 +75,13 @@ namespace Tunisia.EditorTools.City
             if (eggs.GetComponent<Tunisia.Game.EasterEggs.LePacha>() == null) eggs.AddComponent<Tunisia.Game.EasterEggs.LePacha>();
             EditorUtility.SetDirty(lottery);
             EditorUtility.SetDirty(khalti);
+
+            // Random street events.
+            var director = jobs.GetComponent<Tunisia.Game.Events.EventDirector>();
+            if (director == null) director = jobs.AddComponent<Tunisia.Game.Events.EventDirector>();
+            director.traffic = lottery.traffic;
+            director.graph = shift.graph;
+            EditorUtility.SetDirty(director);
             EditorSceneManager.MarkSceneDirty(hud.scene);
         }
 

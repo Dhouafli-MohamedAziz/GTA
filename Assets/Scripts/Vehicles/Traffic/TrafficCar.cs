@@ -24,6 +24,11 @@ namespace Tunisia.Vehicles
         System.Random rng;
         float holdTimer;
 
+        /// Lanes to take at the next junctions before choosing freely (a convoy following its leader).
+        public readonly System.Collections.Generic.Queue<int> route = new System.Collections.Generic.Queue<int>();
+        /// Raised when the car turns into a new lane.
+        public event System.Action<int> EnteredLane;
+
         /// Stops the car where it is for a while (a driver talking to someone at the kerb).
         public void Hold(float seconds) => holdTimer = Mathf.Max(holdTimer, seconds);
         public bool Holding => holdTimer > 0f;
@@ -59,13 +64,19 @@ namespace Tunisia.Vehicles
                 distance -= graph.lanes[lane].length;
                 var next = graph.lanes[lane].next;
                 if (next == null || next.Length == 0) { distance = graph.lanes[lane].length; speed = 0f; break; }
-                lane = next[rng.Next(next.Length)];
+                lane = route.Count > 0 ? route.Dequeue() : next[rng.Next(next.Length)];
+                EnteredLane?.Invoke(lane);
             }
             Place();
         }
 
         /// Which lane the car will take next (for looking ahead across a junction).
-        public int PeekNext() { var n = graph.lanes[lane].next; return n != null && n.Length > 0 ? n[0] : -1; }
+        public int PeekNext()
+        {
+            if (route.Count > 0) return route.Peek();
+            var n = graph.lanes[lane].next;
+            return n != null && n.Length > 0 ? n[0] : -1;
+        }
 
         void Place()
         {

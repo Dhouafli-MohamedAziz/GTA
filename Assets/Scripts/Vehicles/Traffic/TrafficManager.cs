@@ -25,6 +25,28 @@ namespace Tunisia.Vehicles
         float nextCensus;
 
         public IReadOnlyList<TrafficCar> Cars => cars;
+        readonly HashSet<TrafficCar> pinned = new HashSet<TrafficCar>();
+
+        /// Adds a car that the manager drives and keeps (never recycled) until Release: used by
+        /// street events such as a wedding convoy.
+        public TrafficCar SpawnPinned(int laneIndex, float along, TrafficKind kind, Color body)
+        {
+            if (rng == null) rng = new System.Random(seed);
+            var car = BuildCar(kind, body);
+            car.name = "Event_" + kind;
+            cars.Add(car);
+            pinned.Add(car);
+            car.Init(graph, laneIndex, along, kind, rng.Next());
+            return car;
+        }
+
+        public void Release(TrafficCar car)
+        {
+            if (car == null) return;
+            pinned.Remove(car);
+            cars.Remove(car);
+            Destroy(car.gameObject);
+        }
 
         /// The nearest active traffic car of a kind within maxDistance (null if none).
         public TrafficCar Nearest(Vector3 p, float maxDistance, TrafficKind kind)
@@ -75,7 +97,7 @@ namespace Tunisia.Vehicles
                 for (int i = 0; i < 3 && ActiveCount() < target; i++) Spawn();
                 foreach (var c in cars)
                 {
-                    if (!c.gameObject.activeSelf) continue;
+                    if (!c.gameObject.activeSelf || pinned.Contains(c)) continue;
                     float d = Vector3.Distance(c.transform.position, player.position);
                     if (d > recycleDistance) { if (ActiveCount() > target) c.gameObject.SetActive(false); else Respawn(c); }
                 }
@@ -146,7 +168,7 @@ namespace Tunisia.Vehicles
         int ActiveCount()
         {
             int n = 0;
-            foreach (var c in cars) if (c.gameObject.activeSelf) n++;
+            foreach (var c in cars) if (c.gameObject.activeSelf && !pinned.Contains(c)) n++;
             return n;
         }
 
@@ -185,7 +207,7 @@ namespace Tunisia.Vehicles
         {
             if (!TryPickSpot(out int lane, out float along)) return;
             TrafficCar car = null;
-            foreach (var c in cars) if (!c.gameObject.activeSelf) { car = c; break; }
+            foreach (var c in cars) if (!c.gameObject.activeSelf && !pinned.Contains(c)) { car = c; break; }
             if (car == null)
             {
                 car = BuildCar(PickKind());
@@ -213,13 +235,13 @@ namespace Tunisia.Vehicles
         };
 
         /// Placeholder low-poly bodies until real vehicle models arrive.
-        TrafficCar BuildCar(TrafficKind kind)
+        TrafficCar BuildCar(TrafficKind kind, Color? color = null)
         {
             var go = new GameObject($"Traffic_{kind}_{cars.Count:00}");
             go.transform.SetParent(transform, false);
-            Color body = kind == TrafficKind.TaxiJaune ? CarBodies.TaxiYellow
+            Color body = color ?? (kind == TrafficKind.TaxiJaune ? CarBodies.TaxiYellow
                        : kind == TrafficKind.Louage ? CarBodies.LouageWhite
-                       : CarColors[rng.Next(CarColors.Length)];
+                       : CarColors[rng.Next(CarColors.Length)]);
             CarBodies.Build(go.transform, kind, body, MaterialFor);
             float len = CarBodies.LengthOf(kind);
             var box = go.AddComponent<BoxCollider>();
@@ -231,7 +253,8 @@ namespace Tunisia.Vehicles
             return car;
         }
 
-        Material MaterialFor(Color color)
+        /// Shared body materials (also used by street events).
+        public Material MaterialFor(Color color)
         {
             if (!materials.TryGetValue(color, out var m)) materials[color] = m = CarBodies.NewMaterial(color);
             return m;

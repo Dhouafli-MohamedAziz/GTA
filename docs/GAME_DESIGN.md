@@ -82,6 +82,12 @@ Every feature must serve at least one pillar.
   - a rain flash-flood,
   - a louage caller shouting "Sousse! Sousse! wa7ed!".
 
+**Built so far** (`Assets/Scripts/Game/Events`, `EventDirector` on the `Jobs` object): every half game hour there's a 60 % chance to start one event around the player, picked by weight from those allowed in the current phase and weekday and past their cooldown (`StreetEvents`, pure and tested). One event runs at a time; the director shows its prompt and forwards Interact to it.
+- **Louage caller** (morning to afternoon): a white louage at the kerb 25–70 m away; its caller shouts "Sousse! Sousse! Wa7ed!" (and Nabeul, Sfax…) when you pass.
+- **Wedding zaffa** (maghrib and kharja, Thursday to Sunday, twice as likely in summer): five cars led by a ribboned car, sharing the lane graph with traffic (`TrafficManager.SpawnPinned`). Followers take the leader's turns (`TrafficCar.route`) and the convoy honks and ululates near you.
+- **Lost tourists** (day and maghrib): two sun-hatted tourists on the pavement ask for the Medina. Help them (E) for +1 reputation.
+- Not yet: the daily and weekly rhythm events, the calendar packs, and the other random events.
+
 ## Easter eggs (phone "achievements" tab)
 1. **Taxi lottery.** Most taxis refuse your destination. Achievement: "First-try taxi".
 2. **The Eid sheep** on a balcony, or in the lift, to return to its owner.

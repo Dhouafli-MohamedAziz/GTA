@@ -33,6 +33,7 @@ namespace Tunisia.Core
             { "phone.language",    new[] { "Lougha", "Langue", "Language" } },
             { "phone.back",        new[] { "Rja3", "Retour", "Back" } },
             { "phone.close",       new[] { "Sakker (P)", "Fermer (P)", "Close (P)" } },
+            { "phone.newmessage",  new[] { "Message jdid: {0} (P)", "Nouveau message : {0} (P)", "New message: {0} (P)" } },
             { "phone.nomessages",  new[] { "Ma famma 7atta message.", "Aucun message.", "No messages." } },
             { "job.taxi.name",     new[] { "Taxi jaune", "Taxi jaune", "Taxi jaune" } },
             { "job.taxi.desc",     new[] { "Erkeb el taxi el asfer fi chera3 Bourguiba w ekbes E.", "Monte dans le taxi jaune garé avenue Bourguiba et appuie sur E.", "Get in the yellow taxi parked on Avenue Bourguiba and press E." } },
@@ -101,6 +102,22 @@ namespace Tunisia.Core
             { "egg.pacha.name",    new[] { "El Pacha", "Le Pacha", "Le Pacha" } },
             { "egg.pacha.meow",    new[] { "Mnaw.", "Miaou.", "Meow." } },
             { "egg.pacha.found",   new[] { "L9it el Pacha ({0}/7)", "Le Pacha trouvé ({0}/7)", "Le Pacha found ({0}/7)" } },
+
+            // Street events
+            { "evt.louage.caller",  new[] { "Kerreya mta3 louage", "Rabatteur de louage", "Louage caller" } },
+            { "evt.louage.call1",   new[] { "Sousse! Sousse! Wa7ed!", "Sousse ! Sousse ! Plus qu'une place !", "Sousse! Sousse! One seat left!" } },
+            { "evt.louage.call2",   new[] { "Nabeul, Hammamet! Yalla, yalla!", "Nabeul, Hammamet ! On part, on part !", "Nabeul, Hammamet! Leaving now!" } },
+            { "evt.louage.call3",   new[] { "Sfax direct! Ba9et blassa!", "Sfax direct ! Il reste une place !", "Sfax, non-stop! One seat left!" } },
+            { "evt.zaffa.toast",    new[] { "Zaffa! 3ers t3addi fi chera3.", "Une zaffa ! Un cortège de mariage passe.", "A zaffa! A wedding convoy is passing." } },
+            { "evt.zaffa.speaker",  new[] { "El 3ers", "Le cortège", "The wedding" } },
+            { "evt.zaffa.honk",     new[] { "Pip pip piiiip! Youyouyouyou!", "Tut tut tuuuut ! (youyous)", "Beep beep beeeep! (ululations)" } },
+            { "evt.tourist.speaker",new[] { "Touristet", "Les touristes", "The tourists" } },
+            { "evt.tourist.ask",    new[] { "Excuse me… Médina? Bab Bhar?", "Excusez-moi… la Médina ? Bab Bhar ?", "Excuse me… the Medina? Bab Bhar?" } },
+            { "evt.tourist.hint",   new[] { "E: 3awen el touristet", "E : aider les touristes", "E: help the tourists" } },
+            { "evt.tourist.you",    new[] { "Enti", "Toi", "You" } },
+            { "evt.tourist.answer", new[] { "Toul toul, Bab Bhar 9oddemkom, w ba3dha el souk!", "Tout droit, Bab Bhar est juste devant, et après c'est le souk !", "Straight on, Bab Bhar is right ahead, then the souk!" } },
+            { "evt.tourist.thanks", new[] { "Merci! Shukran!", "Merci ! Choukran !", "Thank you! Shukran!" } },
+            { "evt.tourist.rep",    new[] { "+1 sem3a fil 7ouma", "+1 réputation dans le quartier", "+1 neighbourhood reputation" } },
 
             // Messages
             { "msg.khalti.name",   new[] { "Khalti", "Khalti (ma tante)", "Khalti (my aunt)" } },
