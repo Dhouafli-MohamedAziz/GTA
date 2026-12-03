@@ -15,6 +15,8 @@ namespace Tunisia.Core
             "ahla_404",         // typed AHLA
             "postcards_5",      // all five postcards, each in its light
             "one_day",          // finished "One day in Tunis"
+            "harissa",          // ate something with harissa and felt it
+            "observer",         // ten in-game hours at café tables, watching the street
         };
 
         public static string NameKey(string id) => "ach." + id + ".name";

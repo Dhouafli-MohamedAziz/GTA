@@ -30,6 +30,8 @@ public class ThirdPersonPlayer : MonoBehaviour
     [Header("Character hooks (driven by ProtagonistController)")]
     [Tooltip("Scales movement speed (crouch, interactions).")]
     public float speedMultiplier = 1f;
+    [Tooltip("Scales movement speed on top of speedMultiplier (gameplay boosts such as harissa).")]
+    public float boostMultiplier = 1f;
     [Tooltip("When > 0 the character is pushed forward at this speed (roll / dodge).")]
     public float forcedForwardSpeed = 0f;
     [Tooltip("Aim mode: the character faces the camera direction and strafes.")]
@@ -132,7 +134,7 @@ public class ThirdPersonPlayer : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, angle, 0f);
             targetSpeed = (turbo ? turboSpeed : (sprint ? runSpeed : walkSpeed)) * input.magnitude;
         }
-        targetSpeed *= speedMultiplier;
+        targetSpeed *= speedMultiplier * boostMultiplier;
         if (forcedForwardSpeed > 0f) { targetSpeed = forcedForwardSpeed; moveDir = transform.forward; }
 
         bool changeSpeed = cc.isGrounded || input.sqrMagnitude > 0.01f;

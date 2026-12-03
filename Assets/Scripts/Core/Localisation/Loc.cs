@@ -90,6 +90,32 @@ namespace Tunisia.Core
             { "ach.one_day.name",          new[] { "Nhar fi Tounes", "Une journée à Tunis", "One day in Tunis" } },
             { "ach.one_day.desc",          new[] { "Mel 3ayta mta3 Khalti lel kharja.", "De l'appel de Khalti à la kharja du soir.", "From Khalti's call to the evening kharja." } },
 
+            { "ach.harissa.name",          new[] { "Harissa power", "Harissa power", "Harissa power" } },
+            { "ach.harissa.desc",          new[] { "Klit 7aja b'el harissa w 7assit biha.", "Tu as mangé quelque chose avec de la harissa, et tu l'as senti.", "You ate something with harissa, and felt it." } },
+            { "ach.observer.name",         new[] { "Observateur professionnel", "Observateur professionnel", "Professional Observer" } },
+            { "ach.observer.desc",         new[] { "3achra swaye3 9a3ed fil 9ahwa, wjahek lel chera3.", "Dix heures en terrasse, face à la rue.", "Ten hours at café tables, facing the street." } },
+
+            // Food and cafés
+            { "food.hint",                 new[] { "E: techri {0} ({1})   1/2: el menu", "E : prendre {0} ({1})   1/2 : la carte", "E: buy {0} ({1})   1/2: menu" } },
+            { "food.hint1",                new[] { "E: techri {0} ({1})", "E : prendre {0} ({1})", "E: buy {0} ({1})" } },
+            { "food.capucin",              new[] { "capucin", "un capucin", "a capucin" } },
+            { "food.express",              new[] { "express", "un express", "an espresso" } },
+            { "food.citronnade",           new[] { "citronnade", "une citronnade", "a citronnade" } },
+            { "food.lablabi",              new[] { "lablabi", "un lablabi", "a lablabi" } },
+            { "food.brik",                 new[] { "brik b'el 3dham", "une brik à l'œuf", "a brik à l'œuf" } },
+            { "food.kaskrout",             new[] { "kaskrout", "un kaskrout", "a kaskrout" } },
+            { "food.fricasse",             new[] { "fricassé", "un fricassé", "a fricassé" } },
+            { "food.bambalouni",           new[] { "bambalouni", "un bambalouni", "a bambalouni" } },
+            { "food.mechmoum",             new[] { "Ham, chemmou! Ri7tou tfadhi el 9alb.", "Tiens, sens-moi ça ! Ça remplit le cœur.", "Here, smell that! It fills the heart." } },
+            { "food.bsa7a",                new[] { "Bsa77a w chfa!", "Bon appétit, à ta santé !", "Enjoy, and to your health!" } },
+            { "food.seller",               new[] { "El 7anout", "Le vendeur", "The seller" } },
+            { "food.seller.cafe",          new[] { "El garçon", "Le garçon", "The waiter" } },
+            { "food.seller.flowers",       new[] { "Bayya3 el mechmoum", "Le vendeur de jasmin", "The jasmine seller" } },
+            { "food.broke",                new[] { "Ma 3andekch flous kefya.", "Pas assez d'argent.", "Not enough money." } },
+            { "food.harissa",              new[] { "HARISSA! Tjri kima el ri7.", "HARISSA ! Tu cours comme le vent.", "HARISSA! You run like the wind." } },
+            { "food.sit.hint",             new[] { "Ta9ra el chera3...   E: o9ef", "Tu regardes la rue…   E : se lever", "Watching the street…   E: get up" } },
+            { "food.observed",             new[] { "Observateur : {0}/10 swaye3", "Observateur : {0}/10 heures", "Observer: {0}/10 hours" } },
+
             // Saving
             { "phone.newgame",             new[] { "Partie jdida", "Nouvelle partie", "New game" } },
             { "phone.game",                new[] { "El partie", "Partie", "Game" } },

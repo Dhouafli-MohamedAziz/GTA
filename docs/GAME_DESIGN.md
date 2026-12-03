@@ -109,6 +109,20 @@ Every feature must serve at least one pillar.
 - **Le Pacha** (`LePacha`): the orange cat naps in a different one of seven spots each day (the market, theatre, church, gate, clock tower, a café and a hotel nearest the centre, snapped to the pavement). Pet him with E. Finding all seven spots unlocks "The Pacha's friend".
 - **Cheat code AHLA** (`CheatCodes`): spawns a pale-blue Peugeot 404 bâchée you can drive (slowly).
 - **Neighbourhood cabbie:** ten fares in Uncle Hédi's taxi.
+- **Harissa power** (`FoodStalls`): any dish with harissa (lablabi, brik, kaskrout, fricassé) gives 30 s of +35 % running speed with a red flush on screen, easing off over the last 5 s.
+- **Professional Observer** (`FoodStalls`): a café drink comes with a terrace seat facing the street. Ten in-game hours seated, across any number of visits, unlock it.
+
+## Street food and cafés
+**Built** (`FoodStalls` on the `Jobs` object; menus, prices and rules in `StreetFood`, `Assets/Scripts/Game/Food`).
+- **Where:** every open café, restaurant or food counter, the Marché Central and the jasmine kiosks in the POI registry. Within 4.5 m, a prompt shows the item and its price. E buys; 1 and 2 go through the menu.
+- **Menus** (prices from `Prices`):
+  - cafés: capucin, express, citronnade;
+  - food counters: lablabi, brik à l'œuf, kaskrout, fricassé;
+  - the market: bambalouni, fricassé;
+  - the kiosks: mechmoum (a jasmine posy).
+- **A café drink seats you:** a terrace chair and table facing the street, the clock at ×8, and a running total towards Professional Observer. E, Space or moving gets you up.
+- **The seller answers in Derja** ("Bsa77a w chfa!"), subtitled. Without enough money, a notice says so and nothing is sold.
+- Wallet changes mark the save dirty, so purchases are kept.
 
 ## One day in Tunis (the vertical slice)
 **Built** (`Assets/Scripts/Game/Story`, `DayStory` on the `Jobs` object; the logic is in `DayStoryLogic`, pure and tested). The current objective shows under the clock:

@@ -22,6 +22,12 @@ namespace Tunisia.Game.EasterEggs
         ThirdPersonPlayer player;
         Material fur, dark;
 
+        /// True while the player is close enough to pet him (other E prompts stand aside).
+        public static bool PlayerNear { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => PlayerNear = false;
+
         public IReadOnlyList<Vector3> Spots => spots;
         public int SpotIndex => spotIndex;
         public Vector3 CatPosition => cat != null ? cat.transform.position : Vector3.zero;
@@ -61,8 +67,9 @@ namespace Tunisia.Game.EasterEggs
             if (cat == null) return;
 
             if (tail != null) tail.localRotation = Quaternion.Euler(-30f, Mathf.Sin(Time.time * 2.2f) * 35f, 0f);
-            if (player == null || player.currentVehicle != null) return;
-            if (Vector3.Distance(player.transform.position, cat.transform.position) > petRange) return;
+            PlayerNear = player != null && player.currentVehicle == null &&
+                         Vector3.Distance(player.transform.position, cat.transform.position) <= petRange;
+            if (!PlayerNear) return;
             Speech.Prompt("egg.pacha.hint");
             if (GameInput.InteractPressed) Pet();
         }
@@ -121,6 +128,6 @@ namespace Tunisia.Game.EasterEggs
             p.GetComponent<Renderer>().sharedMaterial = m;
         }
 
-        void OnDestroy() { if (fur) Destroy(fur); if (dark) Destroy(dark); }
+        void OnDestroy() { PlayerNear = false; if (fur) Destroy(fur); if (dark) Destroy(dark); }
     }
 }

@@ -37,6 +37,7 @@ namespace Tunisia.Game
             EventBus.Subscribe<DayChanged>(MarkDay);
             EventBus.Subscribe<LanguageChanged>(MarkLanguage);
             EventBus.Subscribe<SaveRequested>(OnRequest);
+            EventBus.Subscribe<WalletChanged>(MarkWallet);
         }
 
         void OnDisable()
@@ -47,6 +48,7 @@ namespace Tunisia.Game
             EventBus.Unsubscribe<DayChanged>(MarkDay);
             EventBus.Unsubscribe<LanguageChanged>(MarkLanguage);
             EventBus.Unsubscribe<SaveRequested>(OnRequest);
+            EventBus.Unsubscribe<WalletChanged>(MarkWallet);
         }
 
         void Start()
@@ -145,6 +147,7 @@ namespace Tunisia.Game
         void MarkStory(StoryObjective e) => dirty = true;
         void MarkDay(DayChanged e) => dirty = true;
         void MarkLanguage(LanguageChanged e) => dirty = true;
+        void MarkWallet(WalletChanged e) => dirty = true;
 
         void OnApplicationPause(bool paused) { if (paused && ready) SaveNow(false); }
         void OnApplicationFocus(bool focused) { if (!focused && ready && dirty) SaveNow(false); }
