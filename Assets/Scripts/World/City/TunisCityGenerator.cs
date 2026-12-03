@@ -24,6 +24,8 @@ namespace Tunisia.World.City
         public readonly List<Vector2> CafeSpots = new List<Vector2>();
         /// Points of interest for the PoiDatabase (OSM tags + cafés + hand-placed landmarks).
         public readonly List<CityPoi> Pois = new List<CityPoi>();
+        /// Lamp heads (xyz) and light ranges (w) for the night-time StreetLightPool.
+        public readonly List<Vector4> StreetLights = new List<Vector4>();
         public override string ToString() =>
             $"OSM buildings {OsmBuildings}, infill {InfillBuildings}, landmarks {Landmarks}, ground tiles {GroundTiles}, " +
             $"lamps {Lamps}, trees {Trees}, traffic lights {TrafficLights}, LOD0 verts {Lod0Vertices:N0}, LOD1 verts {Lod1Vertices:N0}";
@@ -206,7 +208,9 @@ namespace Tunisia.World.City
             // ------------------------------------------------ props
             ctx.Progress("Street furniture and trees", 0.88f);
             var props = new TileBuffers(64f);
-            PlaceProps(city, field, junctions, bourguiba, towerC, props, stats);
+            PropGenerator.LightSink = stats.StreetLights;
+            try { PlaceProps(city, field, junctions, bourguiba, towerC, props, stats); }
+            finally { PropGenerator.LightSink = null; }
             foreach (var kv in props.Tiles)
             {
                 var go = MakeRendererObject($"Props_{kv.Key.x}_{kv.Key.y}", propsRoot, kv.Value, ctx, ShadowCastingMode.On);

@@ -14,6 +14,7 @@ namespace Tunisia.EditorTools.City
     public static class CitySimulationSetup
     {
         public const string PoiDatabasePath = "Assets/Generated/City/TunisCity_Pois.asset";
+        public const string StreetLightsPath = "Assets/Generated/City/TunisCity_StreetLights.asset";
         const string ConfigPath = "Assets/Data/GameConfig.asset";
         const string MaterialSetPath = "Assets/Generated/City/CityMaterialSet.asset";
 
@@ -38,6 +39,20 @@ namespace Tunisia.EditorTools.City
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssetIfDirty(db);
             return db;
+        }
+
+        public static StreetLightSet SaveStreetLights(List<Vector4> lights)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<StreetLightSet>();
+                AssetDatabase.CreateAsset(set, StreetLightsPath);
+            }
+            set.lights = lights;
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssetIfDirty(set);
+            return set;
         }
 
         public static void EnsureSceneObjects()
@@ -67,6 +82,10 @@ namespace Tunisia.EditorTools.City
                 glow.materialSet = materialSet;
                 glow.sun = controller;
                 EditorUtility.SetDirty(glow);
+                var pool = Get<StreetLightPool>(sim);
+                pool.lightSet = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
+                pool.sun = controller;
+                EditorUtility.SetDirty(pool);
             }
             else Debug.LogWarning("[TunisCity] No directional light: time-of-day lighting was not set up.");
 
@@ -77,7 +96,7 @@ namespace Tunisia.EditorTools.City
 
         /// Edit-mode preview of a time of day (for captures): lights the scene as the SunController
         /// and NightGlow would in Play mode. Dispose the result to restore the scene and materials.
-        public static System.IDisposable PreviewTime(float hour, int dayOffset = 0)
+        public static System.IDisposable PreviewTime(float hour, int dayOffset = 0, Vector3? viewer = null)
         {
             var config = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
             var sun = Object.FindAnyObjectByType<SunController>();
@@ -103,6 +122,23 @@ namespace Tunisia.EditorTools.City
                     restore.emission[m] = c;
                     m.SetColor("_EmissionColor", c * Mathf.Lerp(s.night, s.day, sun.Daylight));
                 }
+            var pool = Object.FindAnyObjectByType<StreetLightPool>();
+            if (viewer.HasValue && pool != null && pool.lightSet != null && sun.Daylight < 0.95f)
+            {
+                var nearest = new List<int>();
+                float[] scratch = null;
+                StreetLightPool.FindNearest(viewer.Value, pool.lightSet.lights, pool.poolSize, nearest, ref scratch);
+                foreach (int i in nearest)
+                {
+                    Vector4 s = pool.lightSet.lights[i];
+                    var go = new GameObject("PreviewStreetLight") { hideFlags = HideFlags.DontSave };
+                    go.transform.position = new Vector3(s.x, s.y, s.z);
+                    var l = go.AddComponent<Light>();
+                    l.type = LightType.Point; l.shadows = LightShadows.None; l.range = s.w; l.color = pool.color;
+                    l.intensity = pool.intensity * Mathf.SmoothStep(0f, 1f, 1f - sun.Daylight);
+                    restore.tempLights.Add(go);
+                }
+            }
             return restore;
         }
 
@@ -112,6 +148,7 @@ namespace Tunisia.EditorTools.City
             readonly Color sky0, eq, ground, fog; readonly float fogDensity, reflection;
             public readonly Material sky; public Material tempSky;
             public readonly Dictionary<Material, Color> emission = new Dictionary<Material, Color>();
+            public readonly List<GameObject> tempLights = new List<GameObject>();
 
             public Restore(SunController sun)
             {
@@ -130,6 +167,7 @@ namespace Tunisia.EditorTools.City
                 RenderSettings.skybox = sky;
                 if (tempSky != null) Object.DestroyImmediate(tempSky);
                 foreach (var kv in emission) kv.Key.SetColor("_EmissionColor", kv.Value);
+                foreach (var go in tempLights) if (go != null) Object.DestroyImmediate(go);
             }
         }
 

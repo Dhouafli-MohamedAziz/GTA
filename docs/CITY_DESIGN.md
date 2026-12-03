@@ -48,6 +48,7 @@ Generated meshes live in `Assets/Generated/City/Meshes/` and are git-ignored: re
 - Phases: Night, Dawn, Morning, MiddayLull (13–16), Afternoon, Maghrib, EveningKharja (until 23:00). Dawn and maghrib follow the real sunrise and sunset (`SolarMath`, within a few minutes of published Tunis times).
 - `SunController` (on the directional light) follows the real sun path over Tunis and grades the sun, a moon after dark, the trilight ambient, fog, reflections and sky exposure. It uses a runtime copy of the sky material.
 - `NightGlow` raises the emission of the lamp glass, shopfronts, clock dials and traffic lights at night. It changes the shared materials only in Play mode and restores them afterwards.
+- `StreetLightPool` lights the 32 lamps nearest the camera with shadowless point lights after dusk (Forward+). The ~900 lamp heads are recorded by `PropGenerator` during the build into `Assets/Generated/City/TunisCity_StreetLights.asset`.
 - Debug: F3 overlay, F6 +1 h, F7 next phase, F8 1× / 10× / 60× (`TimeDebugControls`, editor and development builds only).
 - Edit-mode captures: `using (CitySimulationSetup.PreviewTime(18.5f)) CityShowcase.Capture(...)`.
 

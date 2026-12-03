@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Tunisia.World.City
@@ -8,6 +9,12 @@ namespace Tunisia.World.City
         static readonly Vector3 U = Vector3.up;
 
         /// Black cast-iron candelabra of Avenue Habib Bourguiba / Place du 14 Janvier.
+        /// When set, every lamp head is recorded here: xyz = light position, w = light range (m).
+        /// The generator collects them for the night-time StreetLightPool.
+        public static List<Vector4> LightSink;
+
+        static void RecordLight(Vector3 p, float range) { if (LightSink != null) LightSink.Add(new Vector4(p.x, p.y, p.z, range)); }
+
         public static void AvenueLamp(MeshBuffer mb, Vector3 p, bool twin)
         {
             mb.Cylinder(M.LampPost, p, U, 0.26f, 0.22f, 0.25f, 12);
@@ -27,8 +34,9 @@ namespace Tunisia.World.City
                     Lantern(mb, armEnd + U * 0.02f);
                 }
                 mb.Cylinder(M.LampPost, p + U * top, U, 0.06f, 0.0f, 0.6f, 8, false);
+                RecordLight(p + U * (top + 0.4f), 11f);
             }
-            else Lantern(mb, p + U * top);
+            else { Lantern(mb, p + U * top); RecordLight(p + U * (top + 0.36f), 9f); }
         }
 
         static void Lantern(MeshBuffer mb, Vector3 b)
@@ -51,6 +59,7 @@ namespace Tunisia.World.City
             Vector3 right = Vector3.Cross(U, towardRoad);
             mb.Box(M.Metal, end + towardRoad * 0.3f, right, U, towardRoad, new Vector3(0.18f, 0.07f, 0.4f), false);
             mb.Face(M.LampGlass, end + towardRoad * 0.3f - U * 0.071f, -U, towardRoad, 0.15f, 0.36f);
+            RecordLight(end + towardRoad * 0.3f - U * 0.3f, 15f);
         }
 
         public static void TrafficLight(MeshBuffer mb, Vector3 p, Vector3 facing)
