@@ -12,6 +12,7 @@ public static class ClockTowerBuilder
 {
     const string PrefabPath = "Assets/Prefabs/ClockTower.prefab";
     const string MatFolder = "Assets/Generated/Materials";
+    const string MeshFolder = "Assets/Generated/Meshes";
 
     [MenuItem("Tunisia/Build Clock Tower At Origin")]
     public static GameObject BuildClockTower()
@@ -23,6 +24,10 @@ public static class ClockTowerBuilder
         if (!Directory.Exists(MatFolder))
         {
             Directory.CreateDirectory(MatFolder);
+        }
+        if (!AssetDatabase.IsValidFolder(MeshFolder))
+        {
+            AssetDatabase.CreateFolder("Assets/Generated", "Meshes");
         }
 
         // Materials
@@ -39,6 +44,14 @@ public static class ClockTowerBuilder
 
         var root = new GameObject("ClockTower");
         root.transform.position = Vector3.zero;
+
+        // Stone apron between the fountain basin and the roundabout asphalt.
+        var stonePlaza = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        stonePlaza.name = "Fountain_StonePlaza";
+        stonePlaza.transform.SetParent(root.transform, false);
+        stonePlaza.transform.position = new Vector3(0f, 0.025f, 0f);
+        stonePlaza.transform.localScale = new Vector3(23.4f, 0.025f, 23.4f);
+        stonePlaza.GetComponent<Renderer>().sharedMaterial = stoneMat;
 
         // 1. Fountain Base (Circular Basin)
         var outerBasin = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -73,7 +86,9 @@ public static class ClockTowerBuilder
         // 3. Tapering Square Shaft (from y = 3.5 to y = 22.5)
         var shaftGO = new GameObject("Tower_TaperingShaft");
         shaftGO.transform.SetParent(root.transform, false);
-        var shaftMesh = CreateTaperedBoxMesh(4.6f, 3.4f, 19.0f, 3.5f);
+        var shaftMesh = SaveMeshAsset(
+            CreateTaperedBoxMesh(4.6f, 3.4f, 19.0f, 3.5f),
+            "ClockTower_TaperedShaft");
         shaftGO.AddComponent<MeshFilter>().sharedMesh = shaftMesh;
         shaftGO.AddComponent<MeshRenderer>().sharedMaterial = brickMat;
         shaftGO.AddComponent<MeshCollider>().sharedMesh = shaftMesh;
@@ -95,12 +110,15 @@ public static class ClockTowerBuilder
         // 5. Pointed Spire Pyramid (y = 26.5 to y = 31.5)
         var spireGO = new GameObject("Clock_Spire");
         spireGO.transform.SetParent(root.transform, false);
-        var spireMesh = CreatePyramidMesh(3.4f, 5.0f, 26.5f);
+        var spireMesh = SaveMeshAsset(
+            CreatePyramidMesh(3.4f, 5.0f, 26.5f),
+            "ClockTower_Spire");
         spireGO.AddComponent<MeshFilter>().sharedMesh = spireMesh;
         spireGO.AddComponent<MeshRenderer>().sharedMaterial = brassMat;
 
         // Save as Prefab
         PrefabUtility.SaveAsPrefabAssetAndConnect(root, PrefabPath, InteractionMode.AutomatedAction);
+        PrefabUtility.RevertPrefabInstance(root, InteractionMode.AutomatedAction);
         AssetDatabase.SaveAssets();
 
         Debug.Log("<color=green>[ClockTowerBuilder] Clock Tower prefab successfully built and placed at origin!</color>");
@@ -202,14 +220,38 @@ public static class ClockTowerBuilder
         return mesh;
     }
 
+    static Mesh SaveMeshAsset(Mesh generated, string assetName)
+    {
+        string path = $"{MeshFolder}/{assetName}.asset";
+        generated.name = assetName;
+
+        var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (existing == null)
+        {
+            AssetDatabase.CreateAsset(generated, path);
+            return generated;
+        }
+
+        EditorUtility.CopySerialized(generated, existing);
+        Object.DestroyImmediate(generated);
+        EditorUtility.SetDirty(existing);
+        return existing;
+    }
+
     static Material GetOrCreateMat(string name, Color color, float smoothness, float metallic)
     {
         string path = $"{MatFolder}/{name}.mat";
-        var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (existing != null) return existing;
-
         var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-        var mat = new Material(shader) { name = name };
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(shader) { name = name };
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        else
+        {
+            mat.shader = shader;
+        }
 
         if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
         else if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
@@ -217,7 +259,7 @@ public static class ClockTowerBuilder
         if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
         if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
 
-        AssetDatabase.CreateAsset(mat, path);
+        EditorUtility.SetDirty(mat);
         return mat;
     }
 }

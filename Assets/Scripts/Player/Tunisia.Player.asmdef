@@ -2,7 +2,8 @@
     "name": "Tunisia.Player",
     "rootNamespace": "Tunisia.Player",
     "references": [
-        "Tunisia.Core"
+        "Tunisia.Core",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

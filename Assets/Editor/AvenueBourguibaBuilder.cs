@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Procedural generator for Avenue Habib Bourguiba (Clock Tower Entrance).
@@ -13,6 +15,15 @@ public static class AvenueBourguibaBuilder
 {
     private const string BOURGUIBA_DIR = "Assets/Generated/Bourguiba/";
     private const string PREFAB_DIR = "Assets/Prefabs/";
+    private const float PromenadeWidth = 20f;
+    private static readonly Vector3[] AvenuePath =
+    {
+        new Vector3(-40f, 0f, 0f),
+        new Vector3(-130f, 0f, -6f),
+        new Vector3(-280f, 0f, -25f),
+        new Vector3(-435f, 0f, -46f),
+        new Vector3(-515f, 0f, -64f)
+    };
 
     [MenuItem("Tunisia/Build Avenue Bourguiba")]
     public static void BuildAvenueBourguiba()
@@ -20,20 +31,24 @@ public static class AvenueBourguibaBuilder
         EnsureDirectories();
 
         // 1. Create or load materials
-        var matPavement = GetOrCreateMaterial("Bourguiba_Pavement.mat", new Color(0.82f, 0.81f, 0.79f), 0.15f);
-        var matCurb = GetOrCreateMaterial("Bourguiba_Curb.mat", new Color(0.45f, 0.44f, 0.42f), 0.1f);
+        var matPavement = GetOrCreateMaterial("Bourguiba_Pavement.mat", new Color(0.70f, 0.69f, 0.67f), 0.12f);
+        var matCurb = GetOrCreateMaterial("Bourguiba_Curb.mat", new Color(0.55f, 0.54f, 0.51f), 0.1f);
         var matSoil = GetOrCreateMaterial("Bourguiba_TreeSoil.mat", new Color(0.25f, 0.22f, 0.18f), 0.05f);
         var matFoliage = GetOrCreateMaterial("Bourguiba_FicusFoliage.mat", new Color(0.18f, 0.36f, 0.15f), 0.25f);
         var matTrunk = GetOrCreateMaterial("Bourguiba_FicusTrunk.mat", new Color(0.35f, 0.31f, 0.26f), 0.1f);
+        var matHedge = GetOrCreateMaterial("Bourguiba_Hedge.mat", new Color(0.10f, 0.28f, 0.11f), 0.05f);
         var matPedestal = GetOrCreateMaterial("Bourguiba_MemorialPedestal.mat", new Color(0.92f, 0.90f, 0.86f), 0.35f);
         var matBronze = GetOrCreateMaterial("Bourguiba_BronzeStatue.mat", new Color(0.24f, 0.22f, 0.18f), 0.4f, 0.75f);
         var matIronFence = GetOrCreateMaterial("Bourguiba_GreenIron.mat", new Color(0.12f, 0.25f, 0.16f), 0.4f, 0.6f);
         var matLamp = GetOrCreateMaterial("Bourguiba_LampPost.mat", new Color(0.14f, 0.16f, 0.15f), 0.5f, 0.8f);
         var matFlagRed = GetOrCreateMaterial("Bourguiba_FlagRed.mat", new Color(0.91f, 0.02f, 0.08f), 0.2f);
         var matFlagWhite = GetOrCreateMaterial("Bourguiba_FlagWhite.mat", new Color(0.96f, 0.96f, 0.96f), 0.2f);
+        if (matFlagRed.HasProperty("_Cull")) matFlagRed.SetFloat("_Cull", 0f);
+        if (matFlagWhite.HasProperty("_Cull")) matFlagWhite.SetFloat("_Cull", 0f);
         var matCafeUmbrella = GetOrCreateMaterial("Bourguiba_CafeUmbrella.mat", new Color(0.15f, 0.45f, 0.22f), 0.2f);
-        var matAfricaGlass = GetOrCreateMaterial("Bourguiba_AfricaGlass.mat", new Color(0.11f, 0.19f, 0.28f), 0.9f, 0.4f);
-        var matAfricaFins = GetOrCreateMaterial("Bourguiba_AfricaFins.mat", new Color(0.92f, 0.93f, 0.95f), 0.2f);
+        var matAfricaGlass = GetOrCreateMaterial("Bourguiba_AfricaGlass.mat", new Color(0.10f, 0.18f, 0.20f), 0.75f, 0.1f);
+        var matAfricaFins = GetOrCreateMaterial("Bourguiba_AfricaFins.mat", new Color(0.83f, 0.81f, 0.76f), 0.18f);
+        var matAfricaAwning = GetOrCreateMaterial("Bourguiba_AfricaAwning.mat", new Color(0.36f, 0.08f, 0.11f), 0.12f);
         var matInteriorMinistry = GetOrCreateMaterial("Bourguiba_MinistryStone.mat", new Color(0.78f, 0.75f, 0.70f), 0.15f);
 
         // 2. Find or create root GameObject in scene
@@ -41,6 +56,12 @@ public static class AvenueBourguibaBuilder
         if (existingRoot != null)
         {
             Undo.DestroyObjectImmediate(existingRoot);
+        }
+
+        var oldStreetscape = GameObject.Find("Tunis_Streetscape_Props");
+        if (oldStreetscape != null)
+        {
+            Undo.DestroyObjectImmediate(oldStreetscape);
         }
 
         var root = new GameObject("AvenueBourguiba");
@@ -55,6 +76,10 @@ public static class AvenueBourguibaBuilder
         // 5. Build Central Promenade and Tree Planters
         BuildPromenadePlatform(root.transform, matPavement, matCurb, matSoil, matIronFence, ficusPrefab);
 
+        // Place du 14-Janvier has dense palms and clipped hedges near the Clock Tower,
+        // while the long avenue itself is lined primarily by pollarded ficus trees.
+        BuildPlaceGarden(root.transform, matSoil, matHedge, matIronFence);
+
         // 6. Instantiate Bourguiba Memorial at Eastern Plaza Entrance
         var memorialInstance = (GameObject)PrefabUtility.InstantiatePrefab(memorialPrefab, root.transform);
         memorialInstance.transform.position = new Vector3(-58f, 0.15f, 0f);
@@ -67,9 +92,14 @@ public static class AvenueBourguibaBuilder
         BuildTunisianBunting(root.transform, matFlagRed, matFlagWhite);
 
         // 9. Add Landmark Buildings (Hotel Africa Tower & Ministry of Interior)
-        BuildLandmarkBuildings(root.transform, matAfricaGlass, matAfricaFins, matInteriorMinistry);
+        BuildLandmarkBuildings(root.transform, matAfricaGlass, matAfricaFins, matAfricaAwning, matInteriorMinistry);
+        CorrectAvenueFacadeAssignments();
 
+        RemoveDecorativeColliders(root);
+        SetStaticRecursive(root);
         EditorUtility.SetDirty(root);
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveOpenScenes();
         Debug.Log("<color=green>[AvenueBourguibaBuilder] Avenue Habib Bourguiba successfully constructed and integrated with Clock Tower!</color>");
     }
 
@@ -108,15 +138,13 @@ public static class AvenueBourguibaBuilder
             mat.SetFloat("_Metallic", metallic);
             EditorUtility.SetDirty(mat);
         }
+        mat.enableInstancing = true;
         return mat;
     }
 
     private static GameObject CreateFicusTreePrefab(Material matTrunk, Material matFoliage)
     {
         string prefabPath = PREFAB_DIR + "FicusTree_Bourguiba.prefab";
-        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-        if (existing != null) return existing;
-
         var treeRoot = new GameObject("FicusTree_Bourguiba");
 
         // Trunk: gnarled cylinder
@@ -127,42 +155,15 @@ public static class AvenueBourguibaBuilder
         trunk.transform.localScale = new Vector3(0.55f, 1.8f, 0.55f);
         trunk.GetComponent<Renderer>().sharedMaterial = matTrunk;
 
-        // Trunk root flair
-        var rootFlair = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        rootFlair.name = "RootFlair";
-        rootFlair.transform.SetParent(treeRoot.transform);
-        rootFlair.transform.localPosition = new Vector3(0f, 0.3f, 0f);
-        rootFlair.transform.localScale = new Vector3(0.85f, 0.3f, 0.85f);
-        rootFlair.GetComponent<Renderer>().sharedMaterial = matTrunk;
-
-        // Foliage Crown: dense rounded manicured ficus canopy (4 overlapping spheres)
+        // One dense, low-poly crown reads as the clipped ficus wall seen in Street View
+        // and keeps the long avenue within its renderer budget.
         var crownCenter = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         crownCenter.name = "Canopy_Center";
         crownCenter.transform.SetParent(treeRoot.transform);
-        crownCenter.transform.localPosition = new Vector3(0f, 4.2f, 0f);
-        crownCenter.transform.localScale = new Vector3(4.8f, 3.2f, 4.8f);
+        crownCenter.transform.localPosition = new Vector3(0f, 4.6f, 0f);
+        crownCenter.transform.localScale = new Vector3(5.6f, 3.2f, 5.2f);
         crownCenter.GetComponent<Renderer>().sharedMaterial = matFoliage;
-
-        var crownTop = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        crownTop.name = "Canopy_Top";
-        crownTop.transform.SetParent(treeRoot.transform);
-        crownTop.transform.localPosition = new Vector3(0f, 5.0f, 0f);
-        crownTop.transform.localScale = new Vector3(3.6f, 2.2f, 3.6f);
-        crownTop.GetComponent<Renderer>().sharedMaterial = matFoliage;
-
-        var crownEast = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        crownEast.name = "Canopy_East";
-        crownEast.transform.SetParent(treeRoot.transform);
-        crownEast.transform.localPosition = new Vector3(1.2f, 3.8f, 0f);
-        crownEast.transform.localScale = new Vector3(3.2f, 2.5f, 3.2f);
-        crownEast.GetComponent<Renderer>().sharedMaterial = matFoliage;
-
-        var crownWest = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        crownWest.name = "Canopy_West";
-        crownWest.transform.SetParent(treeRoot.transform);
-        crownWest.transform.localPosition = new Vector3(-1.2f, 3.8f, 0f);
-        crownWest.transform.localScale = new Vector3(3.2f, 2.5f, 3.2f);
-        crownWest.GetComponent<Renderer>().sharedMaterial = matFoliage;
+        Object.DestroyImmediate(crownCenter.GetComponent<Collider>());
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(treeRoot, prefabPath);
         Object.DestroyImmediate(treeRoot);
@@ -298,90 +299,157 @@ public static class AvenueBourguibaBuilder
     {
         var promenadeRoot = new GameObject("Promenade_Structure");
         promenadeRoot.transform.SetParent(parent);
-
-        // Main walking mall extends from X = -40m (Clock Tower roundabout opening) to X = -320m (past Hotel Africa)
-        float startX = -40f;
-        float endX = -320f;
-        float length = Mathf.Abs(endX - startX);
-        float centerX = (startX + endX) * 0.5f;
-        float promenadeWidth = 15.5f;
-
-        // Paved Walkway slab
-        var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        slab.name = "Promenade_PavedSlab";
-        slab.transform.SetParent(promenadeRoot.transform);
-        slab.transform.localPosition = new Vector3(centerX, 0.08f, 0f);
-        slab.transform.localScale = new Vector3(length, 0.16f, promenadeWidth);
-        slab.GetComponent<Renderer>().sharedMaterial = matPavement;
-
-        // Curbs (North edge and South edge)
-        var curbNorth = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        curbNorth.name = "Curb_North";
-        curbNorth.transform.SetParent(promenadeRoot.transform);
-        curbNorth.transform.localPosition = new Vector3(centerX, 0.12f, (promenadeWidth * 0.5f) + 0.15f);
-        curbNorth.transform.localScale = new Vector3(length, 0.24f, 0.35f);
-        curbNorth.GetComponent<Renderer>().sharedMaterial = matCurb;
-
-        var curbSouth = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        curbSouth.name = "Curb_South";
-        curbSouth.transform.SetParent(promenadeRoot.transform);
-        curbSouth.transform.localPosition = new Vector3(centerX, 0.12f, (-promenadeWidth * 0.5f) - 0.15f);
-        curbSouth.transform.localScale = new Vector3(length, 0.24f, 0.35f);
-        curbSouth.GetComponent<Renderer>().sharedMaterial = matCurb;
-
-        // Planter Beds and Ficus Trees in 2 parallel rows flanking the central walk
-        // Row Z = +5.2m (North side) and Z = -5.2m (South side)
-        float treeSpacing = 9.2f;
-        float treeStartX = -68f; // Behind the memorial plaza
-        float treeEndX = -315f;
-
+        var plantersRoot = new GameObject("Tree_Planter_Beds");
+        plantersRoot.transform.SetParent(promenadeRoot.transform);
         var treesRoot = new GameObject("Ficus_Trees_DoubleAvenue");
         treesRoot.transform.SetParent(promenadeRoot.transform);
 
-        var plantersRoot = new GameObject("Tree_Planter_Beds");
-        plantersRoot.transform.SetParent(promenadeRoot.transform);
-
-        for (float x = treeStartX; x >= treeEndX; x -= treeSpacing)
+        for (int i = 0; i < AvenuePath.Length - 1; i++)
         {
+            Vector3 start = AvenuePath[i];
+            Vector3 end = AvenuePath[i + 1];
+            Vector3 tangent = (end - start).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, tangent).normalized;
+            Quaternion rotation = Quaternion.FromToRotation(Vector3.right, tangent);
+            float length = Vector3.Distance(start, end);
+            Vector3 center = (start + end) * 0.5f;
+
+            var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            slab.name = $"Promenade_PavedSlab_{i:00}";
+            slab.transform.SetParent(promenadeRoot.transform);
+            slab.transform.localPosition = center + Vector3.up * 0.08f;
+            slab.transform.localRotation = rotation;
+            slab.transform.localScale = new Vector3(length + 0.5f, 0.16f, PromenadeWidth);
+            slab.GetComponent<Renderer>().sharedMaterial = matPavement;
+
+            CreatePathCurb(promenadeRoot.transform, $"Curb_North_{i:00}",
+                center + right * (PromenadeWidth * 0.5f + 0.15f), rotation, length, matCurb);
+            CreatePathCurb(promenadeRoot.transform, $"Curb_South_{i:00}",
+                center - right * (PromenadeWidth * 0.5f + 0.15f), rotation, length, matCurb);
+            CreatePathPlantingStrip(plantersRoot.transform, center + right * 6.5f,
+                right, rotation, length, matSoil, matFence, $"North_{i:00}");
+            CreatePathPlantingStrip(plantersRoot.transform, center - right * 6.5f,
+                right, rotation, length, matSoil, matFence, $"South_{i:00}");
+        }
+
+        // Planter Beds and Ficus Trees in 2 parallel rows flanking the central walk
+        // Street View shows two dense rows enclosing a broad central pedestrian strip.
+        float treeSpacing = 8.5f;
+        float pathLength = GetPathLength();
+
+        for (float distance = 28f; distance <= pathLength - 5f; distance += treeSpacing)
+        {
+            SamplePath(distance, out Vector3 center, out Vector3 tangent, out Vector3 right);
+            Quaternion rotation = Quaternion.FromToRotation(Vector3.right, tangent);
+
             // North Tree and Planter
-            CreateTreeWithPlanter(new Vector3(x, 0.15f, 5.2f), plantersRoot.transform, treesRoot.transform, matSoil, matFence, ficusPrefab);
+            PlaceFicusTree(center + right * 6.5f + Vector3.up * 0.15f,
+                rotation, treesRoot.transform, ficusPrefab);
 
             // South Tree and Planter
-            CreateTreeWithPlanter(new Vector3(x, 0.15f, -5.2f), plantersRoot.transform, treesRoot.transform, matSoil, matFence, ficusPrefab);
+            PlaceFicusTree(center - right * 6.5f + Vector3.up * 0.15f,
+                rotation, treesRoot.transform, ficusPrefab);
         }
     }
 
-    private static void CreateTreeWithPlanter(Vector3 pos, Transform planterParent, Transform treeParent, Material matSoil, Material matFence, GameObject ficusPrefab)
+    private static void CreatePathCurb(Transform parent, string name, Vector3 center, Quaternion rotation, float length, Material material)
     {
-        // Soil bed
-        var planter = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        planter.name = "PlanterSoil";
-        planter.transform.SetParent(planterParent);
-        planter.transform.position = new Vector3(pos.x, pos.y + 0.02f, pos.z);
-        planter.transform.localScale = new Vector3(6.5f, 0.05f, 2.6f);
-        planter.GetComponent<Renderer>().sharedMaterial = matSoil;
+        var curb = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        curb.name = name;
+        curb.transform.SetParent(parent);
+        curb.transform.localPosition = center + Vector3.up * 0.12f;
+        curb.transform.localRotation = rotation;
+        curb.transform.localScale = new Vector3(length + 0.5f, 0.24f, 0.35f);
+        curb.GetComponent<Renderer>().sharedMaterial = material;
+    }
 
-        // Low protective green fence border around the bed
-        var fenceN = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        fenceN.name = "Fence_Border";
-        fenceN.transform.SetParent(planterParent);
-        fenceN.transform.position = new Vector3(pos.x, pos.y + 0.18f, pos.z + 1.35f);
-        fenceN.transform.localScale = new Vector3(6.6f, 0.35f, 0.08f);
-        fenceN.GetComponent<Renderer>().sharedMaterial = matFence;
+    private static void CreatePathPlantingStrip(
+        Transform parent,
+        Vector3 center,
+        Vector3 right,
+        Quaternion rotation,
+        float length,
+        Material soil,
+        Material fence,
+        string suffix)
+    {
+        var bed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bed.name = $"PlanterSoil_{suffix}";
+        bed.transform.SetParent(parent);
+        bed.transform.position = center + Vector3.up * 0.17f;
+        bed.transform.rotation = rotation;
+        bed.transform.localScale = new Vector3(length + 0.5f, 0.05f, 2.8f);
+        bed.GetComponent<Renderer>().sharedMaterial = soil;
 
-        var fenceS = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        fenceS.name = "Fence_Border";
-        fenceS.transform.SetParent(planterParent);
-        fenceS.transform.position = new Vector3(pos.x, pos.y + 0.18f, pos.z - 1.35f);
-        fenceS.transform.localScale = new Vector3(6.6f, 0.35f, 0.08f);
-        fenceS.GetComponent<Renderer>().sharedMaterial = matFence;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var border = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            border.name = $"Fence_Border_{suffix}_{side}";
+            border.transform.SetParent(parent);
+            border.transform.position = center + right * side * 1.45f + Vector3.up * 0.35f;
+            border.transform.rotation = rotation;
+            border.transform.localScale = new Vector3(length + 0.5f, 0.7f, 0.08f);
+            border.GetComponent<Renderer>().sharedMaterial = fence;
+        }
+    }
 
-        // Tree
+    private static void BuildPlaceGarden(Transform parent, Material soil, Material hedge, Material fence)
+    {
+        var gardenRoot = new GameObject("Place14Janvier_PalmGardens");
+        gardenRoot.transform.SetParent(parent, false);
+
+        var palmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Streetscape/Avenue_Palm.prefab");
+        float[] gardenZ = { -14.5f, 14.5f };
+        foreach (float z in gardenZ)
+        {
+            var bed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bed.name = z > 0f ? "PalmGarden_North" : "PalmGarden_South";
+            bed.transform.SetParent(gardenRoot.transform, false);
+            bed.transform.localPosition = new Vector3(-38f, 0.06f, z);
+            bed.transform.localScale = new Vector3(48f, 0.12f, 9f);
+            bed.GetComponent<Renderer>().sharedMaterial = soil;
+
+            for (int i = 0; i < 4; i++)
+            {
+                float x = -22f - i * 10.5f;
+                if (palmPrefab != null)
+                {
+                    var palm = (GameObject)PrefabUtility.InstantiatePrefab(palmPrefab, gardenRoot.transform);
+                    palm.name = $"DatePalm_{(z > 0f ? "North" : "South")}_{i:00}";
+                    palm.transform.localPosition = new Vector3(x, 0.12f, z);
+                    palm.transform.localRotation = Quaternion.Euler(0f, i * 37f, 0f);
+                }
+
+                var clippedHedge = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                clippedHedge.name = "Clipped_Hedge";
+                clippedHedge.transform.SetParent(gardenRoot.transform, false);
+                clippedHedge.transform.localPosition = new Vector3(x - 4.8f, 0.65f, z);
+                clippedHedge.transform.localScale = new Vector3(4.5f, 1.1f, 2.2f);
+                clippedHedge.GetComponent<Renderer>().sharedMaterial = hedge;
+            }
+
+            CreateGardenFence(gardenRoot.transform, new Vector3(-38f, 0.35f, z - 4.65f), new Vector3(49f, 0.7f, 0.1f), fence);
+            CreateGardenFence(gardenRoot.transform, new Vector3(-38f, 0.35f, z + 4.65f), new Vector3(49f, 0.7f, 0.1f), fence);
+        }
+    }
+
+    private static void CreateGardenFence(Transform parent, Vector3 position, Vector3 scale, Material material)
+    {
+        var fenceObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        fenceObject.name = "Garden_Fence";
+        fenceObject.transform.SetParent(parent, false);
+        fenceObject.transform.localPosition = position;
+        fenceObject.transform.localScale = scale;
+        fenceObject.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+    private static void PlaceFicusTree(Vector3 pos, Quaternion rotation, Transform treeParent, GameObject ficusPrefab)
+    {
         var tree = (GameObject)PrefabUtility.InstantiatePrefab(ficusPrefab, treeParent);
         tree.transform.position = pos;
         // Subtle random rotation for natural foliage variety
         float rot = Mathf.Sin(pos.x * 0.4f) * 180f;
-        tree.transform.rotation = Quaternion.Euler(0f, rot, 0f);
+        tree.transform.rotation = rotation * Quaternion.Euler(0f, rot, 0f);
     }
 
     private static void BuildStreetFurniture(Transform parent, Material matLamp, Material matBench, Material matUmbrella)
@@ -390,47 +458,58 @@ public static class AvenueBourguibaBuilder
         furnitureRoot.transform.SetParent(parent);
 
         // Parisian curved street lamp posts placed every 24 meters along the promenade
-        for (float x = -48f; x >= -315f; x -= 22f)
+        float pathLength = GetPathLength();
+        for (float distance = 8f; distance <= pathLength - 4f; distance += 22f)
         {
-            CreateLampPost(new Vector3(x, 0.15f, 7.2f), furnitureRoot.transform, matLamp);
-            CreateLampPost(new Vector3(x, 0.15f, -7.2f), furnitureRoot.transform, matLamp);
+            SamplePath(distance, out Vector3 center, out Vector3 tangent, out Vector3 right);
+            Quaternion rotation = Quaternion.FromToRotation(Vector3.right, tangent);
+            CreateLampPost(center + right * 8.6f + Vector3.up * 0.15f,
+                rotation, true, furnitureRoot.transform, matLamp);
+            CreateLampPost(center - right * 8.6f + Vector3.up * 0.15f,
+                rotation, false, furnitureRoot.transform, matLamp);
 
             // Benches nestled between tree planters
-            CreateBench(new Vector3(x - 5f, 0.15f, 3.4f), furnitureRoot.transform, matBench, 0f);
-            CreateBench(new Vector3(x - 5f, 0.15f, -3.4f), furnitureRoot.transform, matBench, 180f);
+            CreateBench(center + right * 3.8f + Vector3.up * 0.15f,
+                rotation, furnitureRoot.transform, matBench);
+            CreateBench(center - right * 3.8f + Vector3.up * 0.15f,
+                rotation * Quaternion.Euler(0f, 180f, 0f), furnitureRoot.transform, matBench);
         }
 
         // Sidewalk cafe terraces along the North side (Bourguiba cafes with green umbrellas)
         var cafeRoot = new GameObject("Cafe_Terraces");
         cafeRoot.transform.SetParent(furnitureRoot.transform);
 
-        float[] cafePositionsX = new float[] { -85f, -115f, -150f, -190f };
-        foreach (float cx in cafePositionsX)
+        float[] cafeDistances = { 55f, 90f, 130f, 175f, 225f, 285f, 350f, 420f };
+        foreach (float distance in cafeDistances)
         {
+            SamplePath(distance, out Vector3 center, out Vector3 tangent, out Vector3 right);
+            Quaternion rotation = Quaternion.FromToRotation(Vector3.right, tangent);
             for (int r = 0; r < 3; r++)
             {
                 var umb = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 umb.name = "Cafe_Umbrella";
                 umb.transform.SetParent(cafeRoot.transform);
-                umb.transform.position = new Vector3(cx + (r * 3.5f), 1.8f, 13.5f);
+                umb.transform.position = center + tangent * (r * 3.5f) + right * 17f + Vector3.up * 1.8f;
+                umb.transform.rotation = rotation;
                 umb.transform.localScale = new Vector3(2.8f, 0.15f, 2.8f);
                 umb.GetComponent<Renderer>().sharedMaterial = matUmbrella;
 
                 var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 pole.name = "Umbrella_Pole";
                 pole.transform.SetParent(cafeRoot.transform);
-                pole.transform.position = new Vector3(cx + (r * 3.5f), 0.9f, 13.5f);
+                pole.transform.position = center + tangent * (r * 3.5f) + right * 17f + Vector3.up * 0.9f;
                 pole.transform.localScale = new Vector3(0.08f, 0.9f, 0.08f);
                 pole.GetComponent<Renderer>().sharedMaterial = matBench;
             }
         }
     }
 
-    private static void CreateLampPost(Vector3 pos, Transform parent, Material matLamp)
+    private static void CreateLampPost(Vector3 pos, Quaternion rotation, bool positiveSide, Transform parent, Material matLamp)
     {
         var lampObj = new GameObject("Parisian_LampPost");
         lampObj.transform.SetParent(parent);
         lampObj.transform.position = pos;
+        lampObj.transform.rotation = rotation;
 
         // Base & Column
         var column = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -441,7 +520,7 @@ public static class AvenueBourguibaBuilder
         column.GetComponent<Renderer>().sharedMaterial = matLamp;
 
         // Curved arm arching inward toward promenade
-        float inwardZ = (pos.z > 0f) ? -0.7f : 0.7f;
+        float inwardZ = positiveSide ? -0.7f : 0.7f;
         var arm = GameObject.CreatePrimitive(PrimitiveType.Cube);
         arm.name = "ArchedArm";
         arm.transform.SetParent(lampObj.transform);
@@ -458,13 +537,13 @@ public static class AvenueBourguibaBuilder
         lantern.GetComponent<Renderer>().sharedMaterial = matLamp;
     }
 
-    private static void CreateBench(Vector3 pos, Transform parent, Material matBench, float rotY)
+    private static void CreateBench(Vector3 pos, Quaternion rotation, Transform parent, Material matBench)
     {
         var bench = GameObject.CreatePrimitive(PrimitiveType.Cube);
         bench.name = "Boulevard_Bench";
         bench.transform.SetParent(parent);
         bench.transform.position = new Vector3(pos.x, pos.y + 0.35f, pos.z);
-        bench.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
+        bench.transform.rotation = rotation;
         bench.transform.localScale = new Vector3(2.2f, 0.45f, 0.65f);
         bench.GetComponent<Renderer>().sharedMaterial = matBench;
     }
@@ -474,52 +553,127 @@ public static class AvenueBourguibaBuilder
         var buntingRoot = new GameObject("Tunisian_Flag_Bunting");
         buntingRoot.transform.SetParent(parent);
 
-        // Strings crisscross across the promenade every 18 meters from X = -45m to X = -280m
-        for (float x = -45f; x >= -280f; x -= 18f)
+        // Strings crisscross across the promenade at regular measured intervals.
+        float pathLength = GetPathLength();
+        var flagStripMesh = GetOrCreateBuntingMesh();
+        for (float distance = 5f; distance <= pathLength - 15f; distance += 18f)
         {
+            SamplePath(distance, out Vector3 center, out Vector3 tangent, out Vector3 right);
             var cable = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             cable.name = "Bunting_Cable";
             cable.transform.SetParent(buntingRoot.transform);
-            cable.transform.position = new Vector3(x, 5.3f, 0f);
-            cable.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            cable.transform.localScale = new Vector3(0.04f, 7.5f, 0.04f);
+            cable.transform.position = center + Vector3.up * 5.3f;
+            cable.transform.up = right;
+            cable.transform.localScale = new Vector3(0.04f, PromenadeWidth * 0.5f, 0.04f);
             cable.GetComponent<Renderer>().sharedMaterial = matRed;
 
-            // Hang 10 alternating red and white pennants along each cross cable
-            for (int p = 0; p < 10; p++)
-            {
-                float flagZ = -6.5f + (p * 1.45f);
-                var flag = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                flag.name = "Flag_Pennant";
-                flag.transform.SetParent(buntingRoot.transform);
-                // Slight droop toward the middle
-                float sag = Mathf.Cos((flagZ / 7.5f) * Mathf.PI * 0.5f) * 0.6f;
-                flag.transform.position = new Vector3(x, 5.1f - sag, flagZ);
-                flag.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
-                flag.transform.localScale = new Vector3(0.65f, 0.5f, 1f);
-                flag.GetComponent<Renderer>().sharedMaterial = (p % 2 == 0) ? matRed : matWhite;
-            }
+            var flags = new GameObject("Flag_Pennants");
+            flags.transform.SetParent(buntingRoot.transform);
+            flags.transform.position = center + Vector3.up * 5.1f;
+            flags.transform.rotation = Quaternion.FromToRotation(Vector3.right, right);
+            flags.AddComponent<MeshFilter>().sharedMesh = flagStripMesh;
+            flags.AddComponent<MeshRenderer>().sharedMaterials = new[] { matRed, matRed };
         }
     }
 
-    private static void BuildLandmarkBuildings(Transform parent, Material matAfricaGlass, Material matAfricaFins, Material matMinistry)
+    private static Mesh GetOrCreateBuntingMesh()
+    {
+        const string path = BOURGUIBA_DIR + "Bourguiba_BuntingStrip.asset";
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (mesh == null)
+        {
+            mesh = new Mesh { name = "Bourguiba_BuntingStrip" };
+            AssetDatabase.CreateAsset(mesh, path);
+        }
+
+        var vertices = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var redTriangles = new List<int>();
+        var whiteTriangles = new List<int>();
+        for (int p = 0; p < 10; p++)
+        {
+            float x = -8.5f + p * 1.9f;
+            float sag = Mathf.Cos((x / 9f) * Mathf.PI * 0.5f) * 0.6f;
+            int start = vertices.Count;
+            vertices.Add(new Vector3(x - 0.35f, -sag, 0f));
+            vertices.Add(new Vector3(x + 0.35f, -sag, 0f));
+            vertices.Add(new Vector3(x, -sag - 0.55f, 0f));
+            normals.Add(Vector3.back);
+            normals.Add(Vector3.back);
+            normals.Add(Vector3.back);
+            uvs.Add(new Vector2(0f, 1f));
+            uvs.Add(new Vector2(1f, 1f));
+            uvs.Add(new Vector2(0.5f, 0f));
+
+            var triangles = p % 2 == 0 ? redTriangles : whiteTriangles;
+            triangles.AddRange(new[] { start, start + 1, start + 2 });
+        }
+
+        mesh.Clear();
+        mesh.SetVertices(vertices);
+        mesh.SetNormals(normals);
+        mesh.SetUVs(0, uvs);
+        mesh.subMeshCount = 2;
+        mesh.SetTriangles(redTriangles, 0);
+        mesh.SetTriangles(whiteTriangles, 1);
+        mesh.RecalculateBounds();
+        EditorUtility.SetDirty(mesh);
+        return mesh;
+    }
+
+    private static void BuildLandmarkBuildings(Transform parent, Material matAfricaGlass, Material matAfricaConcrete, Material matAfricaAwning, Material matMinistry)
     {
         var landmarksRoot = new GameObject("Avenue_Landmark_Buildings");
         landmarksRoot.transform.SetParent(parent);
 
         // 1. Hotel Africa Skyscraper (Iconic 22-story dark blue tower visible in background)
         // Position: X = -255m, Z = -42m (South side of Bourguiba)
+        Vector3 hotelPosition = new Vector3(-255f, 0f, -42f);
+        float hotelWidth = 26f;
+        float hotelDepth = 18f;
+        var osmHotel = GameObject.Find("فندق أفريقا زوالي");
+        var osmHotelRenderer = osmHotel != null ? osmHotel.GetComponent<Renderer>() : null;
+        if (osmHotelRenderer != null)
+        {
+            hotelPosition = new Vector3(osmHotelRenderer.bounds.center.x, 0f, osmHotelRenderer.bounds.center.z);
+            hotelWidth = Mathf.Clamp(osmHotelRenderer.bounds.size.x * 0.8f, 26f, 38f);
+            hotelDepth = Mathf.Clamp(osmHotelRenderer.bounds.size.z * 0.4f, 18f, 26f);
+            osmHotelRenderer.enabled = false;
+            EditorUtility.SetDirty(osmHotelRenderer);
+        }
+
         var hotelAfrica = new GameObject("Hotel_Africa_Tower");
         hotelAfrica.transform.SetParent(landmarksRoot.transform);
-        hotelAfrica.transform.position = new Vector3(-255f, 0f, -42f);
+        hotelAfrica.transform.position = hotelPosition;
 
         // Main glass tower shaft (height 72m, 22 floors)
         var towerBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
         towerBody.name = "Tower_CurtainWall";
         towerBody.transform.SetParent(hotelAfrica.transform);
         towerBody.transform.localPosition = new Vector3(0f, 36f, 0f);
-        towerBody.transform.localScale = new Vector3(26f, 72f, 18f);
-        towerBody.GetComponent<Renderer>().sharedMaterial = matAfricaGlass;
+        towerBody.transform.localScale = new Vector3(hotelWidth, 72f, hotelDepth);
+        towerBody.GetComponent<Renderer>().sharedMaterial = matAfricaConcrete;
+
+        // Narrow dark window bands framed by pale concrete reproduce the hotel's
+        // repetitive modernist grid without requiring hundreds of unique materials.
+        for (int floor = 0; floor < 21; floor++)
+        {
+            float y = 4.6f + floor * 3.2f;
+            var windowsNorth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            windowsNorth.name = $"WindowBand_North_{floor:00}";
+            windowsNorth.transform.SetParent(hotelAfrica.transform);
+            windowsNorth.transform.localPosition = new Vector3(0f, y, hotelDepth * 0.5f + 0.08f);
+            windowsNorth.transform.localScale = new Vector3(hotelWidth - 2.5f, 1.45f, 0.18f);
+            windowsNorth.GetComponent<Renderer>().sharedMaterial = matAfricaGlass;
+
+            var windowsSouth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            windowsSouth.name = $"WindowBand_South_{floor:00}";
+            windowsSouth.transform.SetParent(hotelAfrica.transform);
+            windowsSouth.transform.localPosition = new Vector3(0f, y, -hotelDepth * 0.5f - 0.08f);
+            windowsSouth.transform.localScale = new Vector3(hotelWidth - 2.5f, 1.45f, 0.18f);
+            windowsSouth.GetComponent<Renderer>().sharedMaterial = matAfricaGlass;
+        }
 
         // White vertical structural ribs along the facade
         for (int f = -4; f <= 4; f++)
@@ -527,9 +681,9 @@ public static class AvenueBourguibaBuilder
             var finN = GameObject.CreatePrimitive(PrimitiveType.Cube);
             finN.name = "Vertical_Fin_North";
             finN.transform.SetParent(hotelAfrica.transform);
-            finN.transform.localPosition = new Vector3(f * 2.8f, 36f, 9.2f);
+            finN.transform.localPosition = new Vector3(f * (hotelWidth - 2f) / 8f, 36f, hotelDepth * 0.5f + 0.2f);
             finN.transform.localScale = new Vector3(0.35f, 72f, 0.6f);
-            finN.GetComponent<Renderer>().sharedMaterial = matAfricaFins;
+            finN.GetComponent<Renderer>().sharedMaterial = matAfricaConcrete;
         }
 
         // Rooftop Penthouse and Antenna
@@ -537,15 +691,29 @@ public static class AvenueBourguibaBuilder
         roofScreen.name = "Roof_Penthouse";
         roofScreen.transform.SetParent(hotelAfrica.transform);
         roofScreen.transform.localPosition = new Vector3(0f, 74f, 0f);
-        roofScreen.transform.localScale = new Vector3(20f, 4f, 14f);
-        roofScreen.GetComponent<Renderer>().sharedMaterial = matAfricaFins;
+        roofScreen.transform.localScale = new Vector3(hotelWidth - 6f, 4f, hotelDepth - 4f);
+        roofScreen.GetComponent<Renderer>().sharedMaterial = matAfricaConcrete;
 
         var antenna = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         antenna.name = "Communications_Antenna";
         antenna.transform.SetParent(hotelAfrica.transform);
         antenna.transform.localPosition = new Vector3(0f, 82f, 0f);
         antenna.transform.localScale = new Vector3(0.4f, 6f, 0.4f);
-        antenna.GetComponent<Renderer>().sharedMaterial = matAfricaFins;
+        antenna.GetComponent<Renderer>().sharedMaterial = matAfricaConcrete;
+
+        var podium = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        podium.name = "Hotel_Africa_Podium";
+        podium.transform.SetParent(hotelAfrica.transform);
+        podium.transform.localPosition = new Vector3(0f, 2.2f, 0f);
+        podium.transform.localScale = new Vector3(hotelWidth + 5f, 4.4f, hotelDepth + 5f);
+        podium.GetComponent<Renderer>().sharedMaterial = matAfricaConcrete;
+
+        var awning = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        awning.name = "Burgundy_Entrance_Awning";
+        awning.transform.SetParent(hotelAfrica.transform);
+        awning.transform.localPosition = new Vector3(0f, 3.2f, hotelDepth * 0.5f + 3.2f);
+        awning.transform.localScale = new Vector3(hotelWidth - 6f, 0.35f, 2.5f);
+        awning.GetComponent<Renderer>().sharedMaterial = matAfricaAwning;
 
         // 2. Ministry of Interior (Ministère de l'Intérieur)
         // Position: X = -135m, Z = -32m (South side)
@@ -570,5 +738,103 @@ public static class AvenueBourguibaBuilder
             louver.transform.localScale = new Vector3(53f, 0.4f, 0.8f);
             louver.GetComponent<Renderer>().sharedMaterial = matMinistry;
         }
+    }
+
+    private static void RemoveDecorativeColliders(GameObject root)
+    {
+        string[] decorativeNames =
+        {
+            "Canopy", "Flag", "Bunting", "Cable", "Umbrella", "Louver",
+            "WindowBand", "Vertical_Fin", "Antenna", "Clipped_Hedge"
+        };
+
+        foreach (var collider in root.GetComponentsInChildren<Collider>(true))
+        {
+            foreach (string decorativeName in decorativeNames)
+            {
+                if (!collider.name.Contains(decorativeName)) continue;
+                Object.DestroyImmediate(collider);
+                break;
+            }
+        }
+    }
+
+    private static void CorrectAvenueFacadeAssignments()
+    {
+        var colonial = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/Generated/Facades/Colonial_BeauxArts_Facade.mat");
+        if (colonial == null) return;
+
+        var builder = Object.FindAnyObjectByType<MedinaBuilder>(FindObjectsInactive.Include);
+        var buildings = builder != null ? builder.transform.Find("Buildings") : null;
+        if (buildings == null) return;
+
+        // Street View shows a mostly pale, continuous 4-8 floor street wall along
+        // both sides of the avenue, with Hotel Africa handled as a separate landmark.
+        foreach (Transform building in buildings)
+        {
+            var renderer = building.GetComponent<Renderer>();
+            if (renderer == null || renderer.sharedMaterials.Length == 0) continue;
+            if (DistanceToPath(renderer.bounds.center) > 48f) continue;
+
+            var materials = renderer.sharedMaterials;
+            materials[0] = colonial;
+            renderer.sharedMaterials = materials;
+            EditorUtility.SetDirty(renderer);
+        }
+    }
+
+    private static float GetPathLength()
+    {
+        float length = 0f;
+        for (int i = 0; i < AvenuePath.Length - 1; i++)
+            length += Vector3.Distance(AvenuePath[i], AvenuePath[i + 1]);
+        return length;
+    }
+
+    private static void SamplePath(float distance, out Vector3 position, out Vector3 tangent, out Vector3 right)
+    {
+        float remaining = Mathf.Clamp(distance, 0f, GetPathLength());
+        for (int i = 0; i < AvenuePath.Length - 1; i++)
+        {
+            Vector3 start = AvenuePath[i];
+            Vector3 end = AvenuePath[i + 1];
+            float segmentLength = Vector3.Distance(start, end);
+            if (remaining <= segmentLength || i == AvenuePath.Length - 2)
+            {
+                tangent = (end - start).normalized;
+                position = Vector3.Lerp(start, end, segmentLength > 0f ? remaining / segmentLength : 0f);
+                right = Vector3.Cross(Vector3.up, tangent).normalized;
+                return;
+            }
+            remaining -= segmentLength;
+        }
+
+        tangent = Vector3.left;
+        right = Vector3.forward;
+        position = AvenuePath[AvenuePath.Length - 1];
+    }
+
+    private static float DistanceToPath(Vector3 point)
+    {
+        float closest = float.MaxValue;
+        Vector2 point2D = new Vector2(point.x, point.z);
+        for (int i = 0; i < AvenuePath.Length - 1; i++)
+        {
+            Vector2 start = new Vector2(AvenuePath[i].x, AvenuePath[i].z);
+            Vector2 end = new Vector2(AvenuePath[i + 1].x, AvenuePath[i + 1].z);
+            Vector2 segment = end - start;
+            float t = segment.sqrMagnitude > 0f
+                ? Mathf.Clamp01(Vector2.Dot(point2D - start, segment) / segment.sqrMagnitude)
+                : 0f;
+            closest = Mathf.Min(closest, Vector2.Distance(point2D, start + segment * t));
+        }
+        return closest;
+    }
+
+    private static void SetStaticRecursive(GameObject root)
+    {
+        foreach (var child in root.GetComponentsInChildren<Transform>(true))
+            child.gameObject.isStatic = true;
     }
 }

@@ -216,6 +216,9 @@ public class MedinaMapManager : MonoBehaviour
                 var pts = new List<Vector2>();
                 foreach (var g in el["geometry"])
                 {
+                    if (g == null || g.Type != JTokenType.Object || g["lat"] == null || g["lon"] == null)
+                        continue;
+
                     Vector3 w = GeoUtils.ToWorld((double)g["lat"], (double)g["lon"]);
                     pts.Add(new Vector2(w.x, w.z));
 

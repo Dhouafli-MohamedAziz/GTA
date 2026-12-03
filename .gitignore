@@ -20,3 +20,12 @@ sysinfo.txt
 # Local tooling and asset-import staging are not part of the Unity project.
 /opencode.json
 /_tmp_assets/
+/.mcp.json
+/Assets/_Recovery/
+
+# Procedural city output: rebuilt in ~20 s with Tunisia > City > Build Tunis Centre-Ville (GTA).
+/Assets/Generated/City/Meshes/
+/Assets/Generated/City/Meshes.meta
+
+# Playwright MCP captures (contain Google Maps imagery: design reference only, never ship or commit).
+/.playwright-mcp/

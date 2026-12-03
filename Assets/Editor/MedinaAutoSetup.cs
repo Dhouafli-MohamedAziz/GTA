@@ -13,12 +13,21 @@ public static class MedinaAutoSetup
 
     static void AutoCheckScene()
     {
+        // Never touch the scene while entering/inside Play mode: this ran on every domain reload
+        // and rebuilt the legacy Medina on top of the new city each time Play was pressed.
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
         var activeScene = SceneManager.GetActiveScene();
         if (!activeScene.isLoaded) return;
 
+        // The procedural Tunis centre-ville replaces the legacy MedinaCity blockout.
+        if (FindIncludingInactive("TunisCentreVille") != null) return;
+
         bool needsSave = false;
 
-        if (GameObject.Find("MedinaCity") == null)
+        // GameObject.Find ignores inactive objects, so a deliberately disabled MedinaCity
+        // used to look "missing" and got rebuilt. Search inactive objects too.
+        if (FindIncludingInactive("MedinaCity") == null)
         {
             SetupCompleteScene(false);
             return;
@@ -43,6 +52,13 @@ public static class MedinaAutoSetup
             EditorSceneManager.SaveOpenScenes();
             Debug.Log("<color=green><b>[Medina]</b> MapManager auto-added to scene and saved!</color>");
         }
+    }
+
+    static GameObject FindIncludingInactive(string name)
+    {
+        foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+            if (root.name == name) return root;
+        return null;
     }
 
     [MenuItem("Medina/Setup Complete Scene", false, 0)]
