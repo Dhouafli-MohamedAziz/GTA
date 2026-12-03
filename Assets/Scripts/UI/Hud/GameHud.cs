@@ -24,9 +24,9 @@ namespace Tunisia.UI
 
         UIDocument doc;
         VisualElement root, jobPanel, subtitleBox, toastBox, phone, phoneScreen, promptBox;
-        Label objective, photoHint;
+        Label objective, photoHint, walletLabel;
         VisualElement photoBar, timeBox, walletBox;
-        string storyText;
+        string storyText, lastSave;
         bool photoActive, photoClean;
         Label prompt, clock, dayLine, wallet, walletDelta, jobTitle, jobObjective, jobMeter, jobHint, subSpeaker, subSpoken, subText, toast;
         float subtitleUntil, toastUntil, deltaUntil, promptUntil;
@@ -57,6 +57,7 @@ namespace Tunisia.UI
             EventBus.Subscribe<AchievementUnlocked>(OnAchievement);
             EventBus.Subscribe<StoryObjective>(OnStory);
             EventBus.Subscribe<PhotoModeChanged>(OnPhotoMode);
+            EventBus.Subscribe<GameSaved>(OnSaved);
         }
 
         void OnDisable()
@@ -73,6 +74,7 @@ namespace Tunisia.UI
             EventBus.Unsubscribe<AchievementUnlocked>(OnAchievement);
             EventBus.Unsubscribe<StoryObjective>(OnStory);
             EventBus.Unsubscribe<PhotoModeChanged>(OnPhotoMode);
+            EventBus.Unsubscribe<GameSaved>(OnSaved);
             if (phoneOpen) SetPhone(false);
         }
 
@@ -168,6 +170,13 @@ namespace Tunisia.UI
             if (phoneOpen) RenderPhone();
         }
 
+        void OnSaved(GameSaved e)
+        {
+            lastSave = e.Clock;
+            if (e.Manual && built) OnToast(new ToastShown { Text = Loc.Format("game.saved", e.Clock), Seconds = 2.5f });
+            if (phoneOpen && screen == "game") RenderPhone();
+        }
+
         void OnStory(StoryObjective e)
         {
             storyText = e.Text;
@@ -192,7 +201,12 @@ namespace Tunisia.UI
 
         void OnJobStats(JobStatsChanged e) { jobs[e.JobId] = e; if (phoneOpen) RenderPhone(); }
 
-        void OnLanguage(LanguageChanged e) { lastMinute = -1; RenderPhone(); }
+        void OnLanguage(LanguageChanged e)
+        {
+            lastMinute = -1;
+            if (walletLabel != null) walletLabel.text = Loc.Get("hud.wallet");
+            RenderPhone();
+        }
 
         static void Set(Label l, string text)
         {
@@ -236,6 +250,24 @@ namespace Tunisia.UI
                     phoneScreen.Add(AppButton(Loc.Get("phone.achievements") + "  " + achievements.Count + "/" + AchievementDefs.All.Length, new Color(0.55f, 0.3f, 0.55f), () => Show("achievements")));
                     phoneScreen.Add(AppButton(Loc.Get("phone.photo"), new Color(0.85f, 0.45f, 0.25f), () => { SetPhone(false); EventBus.Publish(new PhotoModeRequested()); }));
                     phoneScreen.Add(AppButton(Loc.Get("phone.language"), Green, () => Show("language")));
+                    phoneScreen.Add(AppButton(Loc.Get("phone.game"), Muted, () => Show("game")));
+                    break;
+
+                case "game":
+                    var g = Card();
+                    g.Add(Text(Loc.Format("game.lastsave", lastSave ?? Loc.Get("game.never")), 15, Ink, true));
+                    g.Add(Text(Loc.Get("game.autosave"), 13, Muted, false));
+                    phoneScreen.Add(g);
+                    phoneScreen.Add(AppButton(Loc.Get("game.save"), Blue, () => EventBus.Publish(new SaveRequested())));
+                    phoneScreen.Add(AppButton(Loc.Get("game.new"), Red, () => Show("newgame")));
+                    break;
+
+                case "newgame":
+                    var w = Card();
+                    w.Add(Text(Loc.Get("game.newconfirm"), 16, Ink, true));
+                    phoneScreen.Add(w);
+                    phoneScreen.Add(AppButton(Loc.Get("game.yes"), Red, () => { SetPhone(false); EventBus.Publish(new SaveRequested { NewGame = true }); }));
+                    phoneScreen.Add(AppButton(Loc.Get("game.no"), Muted, () => Show("game")));
                     break;
 
                 case "jobs":
@@ -320,7 +352,8 @@ namespace Tunisia.UI
             walletBox = Panel();
             Place(walletBox, right: 28, top: 24);
             walletBox.style.alignItems = Align.FlexEnd;
-            walletBox.Add(Text(Loc.Get("hud.wallet"), 13, Muted, false));
+            walletLabel = Text(Loc.Get("hud.wallet"), 13, Muted, false);
+            walletBox.Add(walletLabel);
             wallet = Text("—", 28, Ink, true);
             walletDelta = Text("", 16, Green, true);
             walletBox.Add(wallet); walletBox.Add(walletDelta);
@@ -448,15 +481,15 @@ namespace Tunisia.UI
         static Button AppButton(string text, Color color, System.Action onClick)
         {
             var b = new Button(onClick) { text = text };
-            b.style.height = 64;
-            b.style.fontSize = 19;
+            b.style.height = 54;
+            b.style.fontSize = 18;
             b.style.unityFontStyleAndWeight = FontStyle.Bold;
             b.style.unityTextAlign = TextAnchor.MiddleLeft;
             b.style.color = Color.white;
             b.style.backgroundColor = color;
             Radius(b, 16);
             b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0; b.style.borderLeftWidth = 0; b.style.borderRightWidth = 0;
-            b.style.marginLeft = 0; b.style.marginRight = 0; b.style.marginBottom = 12;
+            b.style.marginLeft = 0; b.style.marginRight = 0; b.style.marginBottom = 10;
             b.style.paddingLeft = 18;
             return b;
         }

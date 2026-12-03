@@ -10,7 +10,7 @@ namespace Tunisia.Game
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         public int version = CurrentVersion;
         public double totalHours;
         public int millimes;
@@ -21,6 +21,16 @@ namespace Tunisia.Game
         [Tooltip("Running tallies for achievements (taxi hails, Khalti's calls...).")]
         public List<Counter> counters = new List<Counter>();
         public string savedAtUtc;
+
+        // Version 2: where things were left. A version 1 save has none of these and starts at the spawn.
+        public bool hasPlayer;
+        public Vector3 playerPosition;
+        public float playerYaw;
+        public bool hasTaxi;
+        public Vector3 taxiPosition;
+        public float taxiYaw;
+        [Tooltip("Loc.Language, or -1 when not chosen.")]
+        public int language = -1;
 
         [Serializable]
         public struct JobProgress { public string jobId; public int completed; public int bestScore; }
@@ -86,7 +96,23 @@ namespace Tunisia.Game
     /// JSON saves in Application.persistentDataPath (one slot for now).
     public static class SaveSystem
     {
-        public static string DefaultPath => Path.Combine(Application.persistentDataPath, "ahla_tunis_save.json");
+        public static string DefaultPath => PathOverride ?? Path.Combine(Application.persistentDataPath, "ahla_tunis_save.json");
+        /// Tests and tools point saves elsewhere so they never touch the player's own file.
+        public static string PathOverride;
+        /// True once a save has been loaded this session (a returning player: no welcome texts).
+        public static bool Loaded { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Loaded = false; PathOverride = null; }
+
+        public static bool Exists(string path = null) => File.Exists(path ?? DefaultPath);
+
+        public static void Delete(string path = null)
+        {
+            path = path ?? DefaultPath;
+            if (File.Exists(path)) File.Delete(path);
+            Loaded = false;
+        }
 
         public static string ToJson(SaveData data) => JsonUtility.ToJson(data, true);
 
@@ -100,25 +126,35 @@ namespace Tunisia.Game
             return data;
         }
 
-        public static void Save(string path = null)
+        public static void Save(string path = null) => Write(GameState.Capture(WorldClock.Current != null ? WorldClock.Current.TotalHours : 0.0), path);
+
+        public static void Write(SaveData data, string path = null)
         {
-            var clock = WorldClock.Current;
-            var data = GameState.Capture(clock != null ? clock.TotalHours : 0.0);
             path = path ?? DefaultPath;
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             string tmp = path + ".tmp";
             File.WriteAllText(tmp, ToJson(data));
             if (File.Exists(path)) File.Delete(path);
             File.Move(tmp, path);   // never leave a half-written save
         }
 
-        public static bool Load(string path = null)
+        public static bool Load(string path = null) => Read(path) is SaveData data && Apply(data);
+
+        /// The save on disk, or null if there is none or it can't be read (a broken file is left as it is).
+        public static SaveData Read(string path = null)
         {
             path = path ?? DefaultPath;
-            if (!File.Exists(path)) return false;
-            var data = FromJson(File.ReadAllText(path));
-            if (data == null) return false;
+            if (!File.Exists(path)) return null;
+            try { return FromJson(File.ReadAllText(path)); }
+            catch (Exception e) { Debug.LogWarning("Save could not be read, starting fresh: " + e.Message); return null; }
+        }
+
+        public static bool Apply(SaveData data)
+        {
             GameState.Apply(data);
             WorldClock.Current?.Restore(data.totalHours);
+            Loaded = true;
             return true;
         }
     }

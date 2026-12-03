@@ -83,6 +83,11 @@ namespace Tunisia.EditorTools.City
             var cam = Camera.main;
             if (cam != null && Object.FindAnyObjectByType<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
 
+            // Saving: loads on start, autosaves, and answers the phone's Partie app.
+            var save = GameObject.Find("Save");
+            if (save == null) save = new GameObject("Save");
+            if (save.GetComponent<Tunisia.Game.SaveDirector>() == null) save.AddComponent<Tunisia.Game.SaveDirector>();
+
             // Photo mode and the "One day in Tunis" story.
             if (jobs.GetComponent<Tunisia.Game.Photo.PhotoMode>() == null) jobs.AddComponent<Tunisia.Game.Photo.PhotoMode>();
             if (jobs.GetComponent<Tunisia.Game.Story.DayStory>() == null) jobs.AddComponent<Tunisia.Game.Story.DayStory>();

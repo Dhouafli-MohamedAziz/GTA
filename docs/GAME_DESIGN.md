@@ -131,6 +131,23 @@ Finishing unlocks "One day in Tunis", and Khalti sends a last message. The step 
   - Marché Central in the morning.
 - Collecting all five unlocks "Picture postcard".
 
+## Saving
+**Built** (`SaveDirector` on the `Save` object; `SaveSystem` and `GameState` in `Assets/Scripts/Game/Save`). There is one slot: `ahla_tunis_save.json` in `Application.persistentDataPath`.
+- **Load.** The save loads before any other system starts (execution order -450, just after the clock). Every system's `Start` therefore already sees the loaded wallet, counters and time.
+- **What it restores:**
+  - the clock, wallet, reputation and collectibles (achievements, postcards, Le Pacha's spots),
+  - job progress and the counters (including the story step),
+  - the language,
+  - where the player and the uncle's taxi were left. A player saved inside a car is put back on the pavement beside it.
+- **When it saves:**
+  - after a fare, an achievement, a story step, a new day or a language change, at most once every 5 seconds;
+  - every 3 minutes regardless;
+  - when the game is paused, loses focus or quits.
+  Each write goes to a temporary file first, so a crash never leaves a half-written save.
+- **Phone, Partie app:** shows the last save time and has *Save now* and *New game*. New game asks for confirmation, wipes the slot and reloads the scene.
+- **Returning players** don't get the welcome texts again.
+- **Version handling:** version 1 saves (before the player position was stored) still load and start at the spawn. A broken file, or one from a newer build, starts a fresh game without touching the file.
+
 ## Sound
 **Built so far** (`Assets/Scripts/Audio`, `AudioDirector` on the `Audio` object): every sound is generated in code at start-up by `ProceduralAudio`, so there are no third-party recordings to license yet. Gameplay code never touches audio: it publishes a `SoundCue` (Core) and the director plays it, in 2D or on a pool of eight 3D voices.
 - **City bed:** low traffic rumble, looping, whose loudness follows the day (`AudioDirector.BedLevel`): quiet before dawn, morning rush, the midday lull, the evening rush, the kharja, then night.

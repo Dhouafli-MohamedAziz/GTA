@@ -49,6 +49,12 @@ namespace Tunisia.Core
     /// Photo mode opened or closed. Clean = hide everything for the frame being captured.
     public struct PhotoModeChanged : IGameEvent { public bool Active; public bool Clean; public string Hint; }
 
+    /// The phone asks to save now, or to wipe the save and start a new game.
+    public struct SaveRequested : IGameEvent { public bool NewGame; }
+
+    /// The game was saved (Clock is the game time, for the phone's "saved at").
+    public struct GameSaved : IGameEvent { public string Clock; public bool Manual; }
+
     /// Something (the phone's camera app) asks for photo mode.
     public struct PhotoModeRequested : IGameEvent { }
 }

@@ -90,6 +90,19 @@ namespace Tunisia.Core
             { "ach.one_day.name",          new[] { "Nhar fi Tounes", "Une journée à Tunis", "One day in Tunis" } },
             { "ach.one_day.desc",          new[] { "Mel 3ayta mta3 Khalti lel kharja.", "De l'appel de Khalti à la kharja du soir.", "From Khalti's call to the evening kharja." } },
 
+            // Saving
+            { "phone.newgame",             new[] { "Partie jdida", "Nouvelle partie", "New game" } },
+            { "phone.game",                new[] { "El partie", "Partie", "Game" } },
+            { "game.save",                 new[] { "Sajjel taw", "Sauvegarder", "Save now" } },
+            { "game.saved",                new[] { "Tsajlet ({0})", "Partie sauvegardée ({0})", "Game saved ({0})" } },
+            { "game.lastsave",             new[] { "Ekher tasjil : {0}", "Dernière sauvegarde : {0}", "Last saved: {0}" } },
+            { "game.never",                new[] { "7atta chay", "jamais", "never" } },
+            { "game.autosave",             new[] { "El partie tetsajjel wa7adha.", "La partie se sauvegarde toute seule.", "The game saves by itself." } },
+            { "game.new",                  new[] { "Partie jdida", "Nouvelle partie", "New game" } },
+            { "game.newconfirm",           new[] { "Tfasa5 kol chay w tebda mel lowel?", "Tout effacer et recommencer ?", "Erase everything and start over?" } },
+            { "game.yes",                  new[] { "Ey, nebda mel lowel", "Oui, recommencer", "Yes, start over" } },
+            { "game.no",                   new[] { "Le", "Non", "No" } },
+
             // Photo mode and postcards
             { "phone.photo",               new[] { "Taswira", "Photo", "Camera" } },
             { "photo.controls",            new[] { "ZQSD/WASD tet7arrek · Souris tchouf · Molette zoom · F filtre · Espace tsawwer · Échap tokhrej",
