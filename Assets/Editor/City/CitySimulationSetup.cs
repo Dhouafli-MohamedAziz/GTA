@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using Tunisia.Core;
+using Tunisia.World.City;
+using Tunisia.World.Lighting;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Tunisia.EditorTools.City
+{
+    /// Saves the POI database and puts the simulation objects in the scene: the WorldClock, the
+    /// POI registry, and the time-of-day lighting on the sun. Runs after every city build, and from
+    /// Tunisia ▸ City ▸ Set Up Clock, Sun and POIs.
+    public static class CitySimulationSetup
+    {
+        public const string PoiDatabasePath = "Assets/Generated/City/TunisCity_Pois.asset";
+        const string ConfigPath = "Assets/Data/GameConfig.asset";
+        const string MaterialSetPath = "Assets/Generated/City/CityMaterialSet.asset";
+
+        [MenuItem("Tunisia/City/Set Up Clock, Sun and POIs", false, 121)]
+        static void SetUpMenu()
+        {
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(TunisCityBuildMenu.JsonPath);
+            if (json != null) SavePoiDatabase(RebuildPoisWithoutCafes(json.text));
+            EnsureSceneObjects();
+        }
+
+        /// Writes the POIs into the database asset, keeping its GUID so scene references survive.
+        public static PoiDatabase SavePoiDatabase(List<CityPoi> pois)
+        {
+            var db = AssetDatabase.LoadAssetAtPath<PoiDatabase>(PoiDatabasePath);
+            if (db == null)
+            {
+                db = ScriptableObject.CreateInstance<PoiDatabase>();
+                AssetDatabase.CreateAsset(db, PoiDatabasePath);
+            }
+            db.pois = pois;
+            EditorUtility.SetDirty(db);
+            AssetDatabase.SaveAssetIfDirty(db);
+            return db;
+        }
+
+        public static void EnsureSceneObjects()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            var db = AssetDatabase.LoadAssetAtPath<PoiDatabase>(PoiDatabasePath);
+            var materialSet = AssetDatabase.LoadAssetAtPath<CityMaterialSet>(MaterialSetPath);
+
+            var sim = GameObject.Find("CitySimulation");
+            if (sim == null) sim = new GameObject("CitySimulation");
+            var clock = Get<WorldClock>(sim);
+            var so = new SerializedObject(clock);
+            so.FindProperty("config").objectReferenceValue = config;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var registry = Get<CityPoiRegistry>(sim);
+            registry.database = db;
+            Get<Tunisia.Game.DebugTools.TimeDebugControls>(sim);
+
+            Light sun = RenderSettings.sun;
+            if (sun == null)
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+                    if (l.type == LightType.Directional) { sun = l; break; }
+            if (sun != null)
+            {
+                var controller = Get<SunController>(sun.gameObject);
+                var glow = Get<NightGlow>(sim);
+                glow.materialSet = materialSet;
+                glow.sun = controller;
+                EditorUtility.SetDirty(glow);
+            }
+            else Debug.LogWarning("[TunisCity] No directional light: time-of-day lighting was not set up.");
+
+            EditorUtility.SetDirty(clock);
+            EditorUtility.SetDirty(registry);
+            EditorSceneManager.MarkSceneDirty(sim.scene);
+        }
+
+        /// Edit-mode preview of a time of day (for captures): lights the scene as the SunController
+        /// and NightGlow would in Play mode. Dispose the result to restore the scene and materials.
+        public static System.IDisposable PreviewTime(float hour, int dayOffset = 0)
+        {
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            var sun = Object.FindAnyObjectByType<SunController>();
+            if (config == null || sun == null) throw new System.InvalidOperationException("Run Set Up Clock, Sun and POIs first.");
+            var restore = new Restore(sun);
+            var time = WorldTime.At(config.StartDate, dayOffset * 24.0 + hour, config.originLat, config.originLon, config.utcOffsetHours);
+            sun.Apply(time, config.originLat, config.originLon, config.utcOffsetHours);
+
+            if (restore.sky != null)
+            {
+                var sky = new Material(restore.sky) { hideFlags = HideFlags.DontSave };
+                sky.SetFloat("_Exposure", sun.skyExposure.Evaluate(SunController.ElevationT(sun.SunElevation)));
+                RenderSettings.skybox = sky;
+                restore.tempSky = sky;
+            }
+            var glow = Object.FindAnyObjectByType<NightGlow>();
+            if (glow != null && glow.materialSet != null)
+                foreach (var s in glow.slots)
+                {
+                    var m = glow.materialSet.Get(s.material);
+                    if (m == null || restore.emission.ContainsKey(m)) continue;
+                    Color c = m.GetColor("_EmissionColor");
+                    restore.emission[m] = c;
+                    m.SetColor("_EmissionColor", c * Mathf.Lerp(s.night, s.day, sun.Daylight));
+                }
+            return restore;
+        }
+
+        sealed class Restore : System.IDisposable
+        {
+            readonly Light light; readonly Quaternion rot; readonly Color color; readonly float intensity;
+            readonly Color sky0, eq, ground, fog; readonly float fogDensity, reflection;
+            public readonly Material sky; public Material tempSky;
+            public readonly Dictionary<Material, Color> emission = new Dictionary<Material, Color>();
+
+            public Restore(SunController sun)
+            {
+                light = sun.GetComponent<Light>();
+                rot = light.transform.rotation; color = light.color; intensity = light.intensity;
+                sky0 = RenderSettings.ambientSkyColor; eq = RenderSettings.ambientEquatorColor; ground = RenderSettings.ambientGroundColor;
+                fog = RenderSettings.fogColor; fogDensity = RenderSettings.fogDensity; reflection = RenderSettings.reflectionIntensity;
+                sky = RenderSettings.skybox;
+            }
+
+            public void Dispose()
+            {
+                light.transform.rotation = rot; light.color = color; light.intensity = intensity;
+                RenderSettings.ambientSkyColor = sky0; RenderSettings.ambientEquatorColor = eq; RenderSettings.ambientGroundColor = ground;
+                RenderSettings.fogColor = fog; RenderSettings.fogDensity = fogDensity; RenderSettings.reflectionIntensity = reflection;
+                RenderSettings.skybox = sky;
+                if (tempSky != null) Object.DestroyImmediate(tempSky);
+                foreach (var kv in emission) kv.Key.SetColor("_EmissionColor", kv.Value);
+            }
+        }
+
+        static T Get<T>(GameObject go) where T : Component
+        {
+            var c = go.GetComponent<T>();
+            return c != null ? c : go.AddComponent<T>();
+        }
+
+        /// The menu path cannot rerun the generator, so it keeps the cafés already in the database.
+        static List<CityPoi> RebuildPoisWithoutCafes(string json)
+        {
+            var city = OsmCity.Parse(json, TunisCityGenerator.OriginLat, TunisCityGenerator.OriginLon, TunisCityGenerator.QueryRect());
+            var pois = PoiCatalog.FromOsm(json, city, TunisCityGenerator.OriginLat, TunisCityGenerator.OriginLon);
+            var existing = AssetDatabase.LoadAssetAtPath<PoiDatabase>(PoiDatabasePath);
+            if (existing != null)
+                foreach (var p in existing.pois) if (p.id.StartsWith("cafe_")) pois.Add(p);
+            return pois;
+        }
+    }
+}

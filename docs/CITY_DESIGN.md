@@ -39,11 +39,22 @@ Generated meshes live in `Assets/Generated/City/Meshes/` and are git-ignored: re
 | `PropGenerator` | Avenue cast-iron lanterns, modern street lights, traffic lights, ficus, palms, benches, café terraces, flag bunting. |
 | `TunisCityGenerator` | Orchestrates: OSM buildings, street-frontage infill lots, block-interior fill, props, scene assembly. |
 | `CityStreamer` | Detail streaming (see below). |
-| `ClockHands` | Drives the four clock dials from the system time. |
+| `ClockHands` | Drives the four clock dials from the game's `WorldClock` (the computer clock in edit mode). |
+| `Poi/PoiCatalog` | Points of interest: OSM `amenity`/`shop`/`tourism`/`historic` tags, café terraces placed by the generator (grouped into fictional cafés), and hand-placed landmarks. Business names become generic; monuments keep their real names. Each POI has a sidewalk frontage point and opening hours (`PoiSchedule`). |
+| `Poi/PoiDatabase`, `CityPoiRegistry` | The POIs are saved to `Assets/Generated/City/TunisCity_Pois.asset` on every build; systems read them through `CityPoiRegistry.Database`. |
+
+### Time of day (`Tunisia.Core` + `Tunisia.World.Lighting`)
+- `WorldClock` (on the `CitySimulation` object) runs game time from `GameConfig`: the day length, start date and hour, and UTC+1. It publishes `HourChanged`, `PhaseChanged` and `DayChanged` on the `EventBus`.
+- Phases: Night, Dawn, Morning, MiddayLull (13–16), Afternoon, Maghrib, EveningKharja (until 23:00). Dawn and maghrib follow the real sunrise and sunset (`SolarMath`, within a few minutes of published Tunis times).
+- `SunController` (on the directional light) follows the real sun path over Tunis and grades the sun, a moon after dark, the trilight ambient, fog, reflections and sky exposure. It uses a runtime copy of the sky material.
+- `NightGlow` raises the emission of the lamp glass, shopfronts, clock dials and traffic lights at night. It changes the shared materials only in Play mode and restores them afterwards.
+- Debug: F3 overlay, F6 +1 h, F7 next phase, F8 1× / 10× / 60× (`TimeDebugControls`, editor and development builds only).
+- Edit-mode captures: `using (CitySimulationSetup.PreviewTime(18.5f)) CityShowcase.Capture(...)`.
 
 Editor side (`Assets/Editor/City`): `CityTextureFactory` (procedural tileable PBR textures,
 incl. pseudo-script shop signs and the Tunisian flag), `CityMaterialLibrary` (URP materials),
-`TunisCityBuildMenu` (menu, mesh packing, GTA look, `CityShowcase.Capture` for review renders).
+`TunisCityBuildMenu` (menu, mesh packing, GTA look, `CityShowcase.Capture` for review renders),
+`CitySimulationSetup` (POI database, the `CitySimulation` object, sun and night-glow wiring, `PreviewTime`).
 
 ## Streaming (performance)
 

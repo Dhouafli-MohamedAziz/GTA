@@ -56,11 +56,7 @@ namespace Tunisia.World.City
         {
             var city = new OsmCity();
             var root = JObject.Parse(json);
-            double cosLat = System.Math.Cos(originLat * System.Math.PI / 180.0);
-            const double R = 6378137.0;
-            Vector2 W(double lat, double lon) => new Vector2(
-                (float)((lon - originLon) * System.Math.PI / 180.0 * R * cosLat),
-                (float)((lat - originLat) * System.Math.PI / 180.0 * R));
+            Vector2 W(double lat, double lon) => Project(lat, lon, originLat, originLon);
 
             float minX = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxZ = float.MinValue;
             var bounds = root["bounds"];
@@ -176,6 +172,16 @@ namespace Tunisia.World.City
                 }
             }
             return city;
+        }
+
+        /// Local metres (x = east, y = north) of a latitude/longitude, relative to the origin.
+        public static Vector2 Project(double lat, double lon, double originLat, double originLon)
+        {
+            const double R = 6378137.0;
+            double cosLat = System.Math.Cos(originLat * System.Math.PI / 180.0);
+            return new Vector2(
+                (float)((lon - originLon) * System.Math.PI / 180.0 * R * cosLat),
+                (float)((lat - originLat) * System.Math.PI / 180.0 * R));
         }
 
         static float? ParseMeters(string s)

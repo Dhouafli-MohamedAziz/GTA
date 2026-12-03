@@ -67,6 +67,8 @@ namespace Tunisia.EditorTools.City
 
                 PlaceMemorial(root.transform);
                 DisableStaticBatching(root);
+                CitySimulationSetup.SavePoiDatabase(stats.Pois);
+                CitySimulationSetup.EnsureSceneObjects();
                 EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
                 Debug.Log($"<color=#7CFC00>[TunisCity]</color> Built in {sw.Elapsed.TotalSeconds:F1}s — {stats}");
                 return stats;

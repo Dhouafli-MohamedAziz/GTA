@@ -20,6 +20,10 @@ namespace Tunisia.World.City
     {
         public int OsmBuildings, InfillBuildings, Landmarks, GroundTiles, Lamps, Trees, TrafficLights;
         public long Lod0Vertices, Lod1Vertices;
+        /// Café terrace chairs placed along the avenue (x/z); grouped into café POIs.
+        public readonly List<Vector2> CafeSpots = new List<Vector2>();
+        /// Points of interest for the PoiDatabase (OSM tags + cafés + hand-placed landmarks).
+        public readonly List<CityPoi> Pois = new List<CityPoi>();
         public override string ToString() =>
             $"OSM buildings {OsmBuildings}, infill {InfillBuildings}, landmarks {Landmarks}, ground tiles {GroundTiles}, " +
             $"lamps {Lamps}, trees {Trees}, traffic lights {TrafficLights}, LOD0 verts {Lod0Vertices:N0}, LOD1 verts {Lod1Vertices:N0}";
@@ -208,6 +212,10 @@ namespace Tunisia.World.City
                 var go = MakeRendererObject($"Props_{kv.Key.x}_{kv.Key.y}", propsRoot, kv.Value, ctx, ShadowCastingMode.On);
                 AddCullLod(go, 0.12f);
             }
+
+            ctx.Progress("Points of interest", 0.99f);
+            stats.Pois.AddRange(PoiCatalog.FromOsm(json, city, OriginLat, OriginLon));
+            stats.Pois.AddRange(PoiCatalog.CafesFromSpots(stats.CafeSpots, city));
 
             ctx.Progress("Done", 1f);
             return stats;
@@ -584,7 +592,7 @@ namespace Tunisia.World.City
                             if (rng.Chance(0.5f) && f.SampleCar(p) > 2.2f && f.OccAt(p) < 0 && f.OccAt(p + right * 1.6f) != StreetField.OccFree && Free(p, 2.6f))
                             {
                                 PropGenerator.CafeSet(props.At(p), At(p), (int)(g * 7), rng.Chance(0.7f) ? M.AwningGreen : M.AwningRed);
-                                taken.Add(p);
+                                taken.Add(p); stats.CafeSpots.Add(p);
                             }
                         }
 

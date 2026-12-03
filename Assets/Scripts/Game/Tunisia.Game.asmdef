@@ -8,7 +8,8 @@
         "Tunisia.Vehicles",
         "Tunisia.AI",
         "Tunisia.Audio",
-        "Tunisia.UI"
+        "Tunisia.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

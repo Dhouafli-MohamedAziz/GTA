@@ -100,9 +100,13 @@ public class CitySceneTests
         Vector3 p = player.transform.position;
         Assert.That(new Vector2(p.x, p.z).magnitude, Is.GreaterThan(35f), "The spawn is on the Clock Tower island.");
 
-        var physics = scene.GetPhysicsScene();
-        Assert.That(physics.Raycast(p + Vector3.up * 5f, Vector3.down, out var hit, 50f), Is.True, "No ground under the spawn.");
-        Assert.That(hit.collider.name, Does.StartWith("Ground"), $"The spawn lands on {hit.collider.name}, not walkable ground.");
+        // The player's own CharacterController is in the way, so take the first hit below it.
+        var hits = new RaycastHit[8];
+        int n = scene.GetPhysicsScene().Raycast(p + Vector3.up * 5f, Vector3.down, hits, 50f);
+        var ground = hits.Take(n).Where(h => h.collider.transform.root != player.transform)
+            .OrderBy(h => h.distance).Select(h => h.collider).FirstOrDefault();
+        Assert.That(ground, Is.Not.Null, "No ground under the spawn.");
+        Assert.That(ground.name, Does.StartWith("Ground"), $"The spawn lands on {ground.name}, not walkable ground.");
     }
 
     [Test]

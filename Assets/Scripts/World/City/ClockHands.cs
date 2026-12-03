@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Tunisia.World.City
 {
-    /// Drives the four dials of the Tunis clock tower from the local system time.
+    /// Drives the four dials of the Tunis clock tower from the game's WorldClock
+    /// (the computer's clock in edit mode).
     [ExecuteAlways]
     public sealed class ClockHands : MonoBehaviour
     {
@@ -28,6 +29,7 @@ namespace Tunisia.World.City
             if (hourBase == null || hourBase.Length != hourHands.Length || minuteBase.Length != minuteHands.Length) CacheBase();
             float hours;
             if (fixedTime >= 0f) hours = fixedTime;
+            else if (Tunisia.Core.WorldClock.Current != null) hours = Tunisia.Core.WorldClock.Current.Now.Hour;
             else
             {
                 var now = System.DateTime.Now;

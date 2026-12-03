@@ -1,0 +1,999 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd05f36afa4862c498c57b54398c3674, type: 3}
+  m_Name: TunisCity_Pois
+  m_EditorClassIdentifier: Tunisia.World::Tunisia.World.City.PoiDatabase
+  pois:
+  - id: osm_93263080
+    osmId: 93263080
+    type: 17
+    nameFr: Station de bus
+    nameAr: "\u0645\u062D\u0637\u0629 \u0643\u064A\u0631\u0627\u0646"
+    position: {x: 343.78253, y: 0, z: -2.860911}
+    center: {x: 380.9849, y: 0, z: 0.2398428}
+    medina: 0
+    schedule:
+      open: 5
+      close: 23
+      closedOn: 0
+  - id: osm_93263808
+    osmId: 93263808
+    type: 17
+    nameFr: Station de bus
+    nameAr: "\u0645\u062D\u0637\u0629 \u0643\u064A\u0631\u0627\u0646"
+    position: {x: 345.7079, y: 0, z: -12.957589}
+    center: {x: 361.69263, y: 0, z: -12.658616}
+    medina: 0
+    schedule:
+      open: 5
+      close: 23
+      closedOn: 0
+  - id: osm_93264413
+    osmId: 93264413
+    type: 17
+    nameFr: Station de bus
+    nameAr: "\u0645\u062D\u0637\u0629 \u0643\u064A\u0631\u0627\u0646"
+    position: {x: 347.46387, y: 0, z: -22.108051}
+    center: {x: 390.35645, y: 0, z: -16.192938}
+    medina: 0
+    schedule:
+      open: 5
+      close: 23
+      closedOn: 0
+  - id: osm_94346632
+    osmId: 94346632
+    type: 6
+    nameFr: Galerie marchande
+    nameAr: "\u0645\u0631\u0643\u0632 \u062A\u062C\u0627\u0631\u064A"
+    position: {x: -290.4342, y: 0, z: 144.94911}
+    center: {x: -260.99808, y: 0, z: 167.36887}
+    medina: 0
+    schedule:
+      open: 10
+      close: 21
+      closedOn: 0
+  - id: osm_95130030
+    osmId: 95130030
+    type: 10
+    nameFr: "Th\xE9\xE2tre Municipal de Tunis"
+    nameAr: "\u0627\u0644\u0645\u0633\u0631\u062D \u0627\u0644\u0628\u0644\u062F\u064A \u0628\u062A\u0648\u0646\u0633"
+    position: {x: -493.6469, y: 0, z: -151.68164}
+    center: {x: -483.05072, y: 0, z: -117.44577}
+    medina: 0
+    schedule:
+      open: 17
+      close: 23.5
+      closedOn: 2
+  - id: osm_95130038
+    osmId: 95130038
+    type: 6
+    nameFr: Galerie marchande
+    nameAr: "\u0645\u0631\u0643\u0632 \u062A\u062C\u0627\u0631\u064A"
+    position: {x: -493.6469, y: 0, z: -151.68164}
+    center: {x: -457.75375, y: 0, z: -154.60794}
+    medina: 0
+    schedule:
+      open: 10
+      close: 21
+      closedOn: 0
+  - id: osm_95130058
+    osmId: 95130058
+    type: 2
+    nameFr: "March\xE9 Central de Tunis"
+    nameAr: "\u0627\u0644\u0633\u0648\u0642 \u0627\u0644\u0645\u0631\u0643\u0632\u064A"
+    position: {x: -799.11096, y: 0, z: -261.97806}
+    center: {x: -815.92017, y: 0, z: -325.2633}
+    medina: 0
+    schedule:
+      open: 7
+      close: 14
+      closedOn: 2
+  - id: osm_100080966
+    osmId: 100080966
+    type: 13
+    nameFr: "Cath\xE9drale Grecque Orthodoxe"
+    nameAr: "\u0627\u0644\u0643\u0646\u064A\u0633\u0629 \u0627\u0644\u0623\u0631\u062A\u0648\u062F\u0643\u0633\u064A\u0629 \u0627\u0644\u064A\u0648\u0646\u0627\u0646\u064A\u0629"
+    position: {x: -667.26337, y: 0, z: 48.63555}
+    center: {x: -655.9447, y: 0, z: 46.946777}
+    medina: 0
+    schedule:
+      open: 8
+      close: 18
+      closedOn: 0
+  - id: osm_100080986
+    osmId: 100080986
+    type: 13
+    nameFr: "Cath\xE9drale Saint-Vincent-de-Paul de Tunis"
+    nameAr: "\u0643\u0627\u062A\u062F\u0631\u0627\u0626\u064A\u0629 \u062A\u0648\u0646\u0633"
+    position: {x: -657.8598, y: 0, z: -53.353134}
+    center: {x: -648.03046, y: 0, z: -9.378425}
+    medina: 0
+    schedule:
+      open: 8
+      close: 18
+      closedOn: 0
+  - id: osm_100081011
+    osmId: 100081011
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: 107.015915, y: 0, z: -114.88263}
+    center: {x: 101.70166, y: 0, z: -96.93005}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_100081035
+    osmId: 100081035
+    type: 8
+    nameFr: Bureau de poste
+    nameAr: "\u0628\u0648\u0633\u0637\u0629"
+    position: {x: 189.0057, y: 0, z: -129.57492}
+    center: {x: 193.0553, y: 0, z: -97.880455}
+    medina: 0
+    schedule:
+      open: 8
+      close: 17
+      closedOn: 1
+  - id: osm_100081070
+    osmId: 100081070
+    type: 4
+    nameFr: Boutique
+    nameAr: "\u062D\u0627\u0646\u0648\u062A"
+    position: {x: -245.27505, y: 0, z: -63.64312}
+    center: {x: -233.41878, y: 0, z: -74.64417}
+    medina: 0
+    schedule:
+      open: 9.5
+      close: 20
+      closedOn: 1
+  - id: osm_100081077
+    osmId: 100081077
+    type: 4
+    nameFr: Boutique
+    nameAr: "\u062D\u0627\u0646\u0648\u062A"
+    position: {x: -662.14813, y: 0, z: -42.84917}
+    center: {x: -671.09766, y: 0, z: -42.4827}
+    medina: 0
+    schedule:
+      open: 9.5
+      close: 20
+      closedOn: 1
+  - id: osm_100081078
+    osmId: 100081078
+    type: 11
+    nameFr: "Cin\xE9ma"
+    nameAr: "\u0633\u064A\u0646\u0645\u0627"
+    position: {x: -333.9568, y: 0, z: -73.55382}
+    center: {x: -318.89377, y: 0, z: -104.646996}
+    medina: 0
+    schedule:
+      open: 14
+      close: 24
+      closedOn: 0
+  - id: osm_100081085
+    osmId: 100081085
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: 7.904546, y: 0, z: -108.63393}
+    center: {x: -19.526144, y: 0, z: -84.1195}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_100081111
+    osmId: 100081111
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: 63.176098, y: 0, z: -92.05392}
+    center: {x: 76.68432, y: 0, z: -59.312614}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_100081141
+    osmId: 100081141
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -282.1277, y: 0, z: -125.55253}
+    center: {x: -270.61017, y: 0, z: -95.92525}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_100202973
+    osmId: 100202973
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: -87.43399, y: 0, z: 154.28928}
+    center: {x: -61.04139, y: 0, z: 179.24284}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_109465243
+    osmId: 109465243
+    type: 15
+    nameFr: Bab El Bhar
+    nameAr: "\u0628\u0627\u0628 \u0628\u062D\u0631"
+    position: {x: -947.76404, y: 0, z: -119.87996}
+    center: {x: -944.0369, y: 0, z: -120.17257}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_110150904
+    osmId: 110150904
+    type: 18
+    nameFr: Parking
+    nameAr: "\u0628\u0627\u0631\u0643\u064A\u0646\u063A"
+    position: {x: -1263.1832, y: 0, z: 557.88873}
+    center: {x: -1243.9204, y: 0, z: 510.11713}
+    medina: 1
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_145242746
+    osmId: 145242746
+    type: 18
+    nameFr: Parking
+    nameAr: "\u0628\u0627\u0631\u0643\u064A\u0646\u063A"
+    position: {x: -72.44231, y: 0, z: -222.24213}
+    center: {x: -96.99859, y: 0, z: -246.41125}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_145242793
+    osmId: 145242793
+    type: 4
+    nameFr: Boutique
+    nameAr: "\u062D\u0627\u0646\u0648\u062A"
+    position: {x: -156.61555, y: 0, z: -157.07141}
+    center: {x: -171.32524, y: 0, z: -153.7311}
+    medina: 0
+    schedule:
+      open: 9.5
+      close: 20
+      closedOn: 1
+  - id: osm_158097106
+    osmId: 158097106
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 300.63046, y: 0, z: 53.726597}
+    center: {x: 297.63287, y: 0, z: 57.472027}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097107
+    osmId: 158097107
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 390.7369, y: 0, z: 65.17503}
+    center: {x: 386.95856, y: 0, z: 69.102684}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097113
+    osmId: 158097113
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 359.5142, y: 0, z: 25.220026}
+    center: {x: 367.7282, y: 0, z: 22.29952}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097116
+    osmId: 158097116
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 418.6428, y: 0, z: 68.67826}
+    center: {x: 414.919, y: 0, z: 72.14171}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097118
+    osmId: 158097118
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 343.4364, y: 0, z: 59.16529}
+    center: {x: 339.68756, y: 0, z: 62.850983}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097119
+    osmId: 158097119
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 399.1859, y: 0, z: 66.24852}
+    center: {x: 395.42474, y: 0, z: 70.026634}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097120
+    osmId: 158097120
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 309.0679, y: 0, z: 54.79861}
+    center: {x: 306.08838, y: 0, z: 58.380394}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097125
+    osmId: 158097125
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 348.22058, y: 0, z: 23.772873}
+    center: {x: 353.47882, y: 0, z: 21.591528}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097127
+    osmId: 158097127
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 374.50275, y: 0, z: 27.020908}
+    center: {x: 378.3729, y: 0, z: 25.055792}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097128
+    osmId: 158097128
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 334.81335, y: 0, z: 58.069687}
+    center: {x: 331.04132, y: 0, z: 61.93371}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097129
+    osmId: 158097129
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 407.98578, y: 0, z: 67.366585}
+    center: {x: 404.24933, y: 0, z: 70.948364}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097133
+    osmId: 158097133
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 292.7245, y: 0, z: 52.7221}
+    center: {x: 289.69614, y: 0, z: 56.690563}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097136
+    osmId: 158097136
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 317.48123, y: 0, z: 55.86756}
+    center: {x: 314.54034, y: 0, z: 59.161858}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097138
+    osmId: 158097138
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 326.44193, y: 0, z: 57.00606}
+    center: {x: 322.6535, y: 0, z: 60.998634}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097140
+    osmId: 158097140
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 269.02963, y: 0, z: 51.048595}
+    center: {x: 272.6621, y: 0, z: 54.740246}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_158097142
+    osmId: 158097142
+    type: 1
+    nameFr: "Kiosque \xE0 fleurs"
+    nameAr: "\u0643\u0634\u0643 \u0648\u0631\u062F"
+    position: {x: 282.77258, y: 0, z: 51.45767}
+    center: {x: 279.73065, y: 0, z: 55.530617}
+    medina: 0
+    schedule:
+      open: 8
+      close: 22
+      closedOn: 0
+  - id: osm_171961101
+    osmId: 171961101
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -440.26602, y: 0, z: -26.127506}
+    center: {x: -483.11035, y: 0, z: -14.242216}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_202326348
+    osmId: 202326348
+    type: 4
+    nameFr: Boutique
+    nameAr: "\u062D\u0627\u0646\u0648\u062A"
+    position: {x: -289.25323, y: 0, z: -474.8268}
+    center: {x: -314.6004, y: 0, z: -484.75342}
+    medina: 0
+    schedule:
+      open: 9.5
+      close: 20
+      closedOn: 1
+  - id: osm_225656384
+    osmId: 225656384
+    type: 9
+    nameFr: "H\xF4tel du Lac"
+    nameAr: "\u0641\u0646\u062F\u0642 \u0627\u0644\u0628\u062D\u064A\u0631\u0629"
+    position: {x: 106.44771, y: 0, z: 210.27309}
+    center: {x: 98.795685, y: 0, z: 183.73776}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_253062059
+    osmId: 253062059
+    type: 18
+    nameFr: Parking
+    nameAr: "\u0628\u0627\u0631\u0643\u064A\u0646\u063A"
+    position: {x: 2.0054247, y: 0, z: -250.9093}
+    center: {x: -16.913057, y: 0, z: -204.50343}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_253397881
+    osmId: 253397881
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -335.79034, y: 0, z: -514.24414}
+    center: {x: -323.36844, y: 0, z: -534.7388}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_253397882
+    osmId: 253397882
+    type: 18
+    nameFr: Parking
+    nameAr: "\u0628\u0627\u0631\u0643\u064A\u0646\u063A"
+    position: {x: -259.03967, y: 0, z: -504.86655}
+    center: {x: -242.59631, y: 0, z: -517.5644}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_334546875
+    osmId: 334546875
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -924.6254, y: 0, z: -58.85569}
+    center: {x: -938.16406, y: 0, z: -52.248913}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_379587676
+    osmId: 379587676
+    type: 14
+    nameFr: Dar Bach Hamba
+    nameAr: "\u062F\u0627\u0631 \u0628\u0627\u0634 \u062D\u0627\u0645\u0628\u0629"
+    position: {x: -1148.8109, y: 0, z: -460.91333}
+    center: {x: -1131.7341, y: 0, z: -446.58875}
+    medina: 1
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_438290521
+    osmId: 438290521
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -205.25746, y: 0, z: 1.6702869}
+    center: {x: -218.38321, y: 0, z: 11.062931}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_506414585
+    osmId: 506414585
+    type: 12
+    nameFr: Sidi Al-Hariri
+    nameAr: "\u0633\u064A\u062F\u064A \u0627\u0644\u062D\u0627\u0631\u064A"
+    position: {x: -1177.4067, y: 0, z: 462.45203}
+    center: {x: -1163.5265, y: 0, z: 466.1231}
+    medina: 1
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_525900429
+    osmId: 525900429
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -566.44604, y: 0, z: 429.44928}
+    center: {x: -530.9325, y: 0, z: 450.8164}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_525921936
+    osmId: 525921936
+    type: 5
+    nameFr: "Sup\xE9rette"
+    nameAr: "\u0639\u0637\u0631\u064A\u0629"
+    position: {x: -896.8647, y: 0, z: -157.1595}
+    center: {x: -884.6998, y: 0, z: -140.37166}
+    medina: 0
+    schedule:
+      open: 8.5
+      close: 21
+      closedOn: 0
+  - id: osm_526128448
+    osmId: 526128448
+    type: 0
+    nameFr: "Caf\xE9"
+    nameAr: "\u0642\u0647\u0648\u0629"
+    position: {x: 252.02351, y: 0, z: -228.37029}
+    center: {x: 241.2322, y: 0, z: -232.20131}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: osm_526162370
+    osmId: 526162370
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -494.07, y: 0, z: -252.60172}
+    center: {x: -518.6563, y: 0, z: -236.83223}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_526162373
+    osmId: 526162373
+    type: 8
+    nameFr: Bureau de poste
+    nameAr: "\u0628\u0648\u0633\u0637\u0629"
+    position: {x: -378.40985, y: 0, z: -381.2001}
+    center: {x: -355.04584, y: 0, z: -339.9163}
+    medina: 0
+    schedule:
+      open: 8
+      close: 17
+      closedOn: 1
+  - id: osm_665962761
+    osmId: 665962761
+    type: 4
+    nameFr: Boutique
+    nameAr: "\u062D\u0627\u0646\u0648\u062A"
+    position: {x: 518.2641, y: 0, z: -85.24177}
+    center: {x: 480.6377, y: 0, z: -117.90737}
+    medina: 0
+    schedule:
+      open: 9.5
+      close: 20
+      closedOn: 1
+  - id: osm_667760281
+    osmId: 667760281
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: 336.6346, y: 0, z: 5.793378}
+    center: {x: 311.17563, y: 0, z: -12.411329}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_667760282
+    osmId: 667760282
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: 43.81689, y: 0, z: -81.425095}
+    center: {x: 60.68301, y: 0, z: -74.37255}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_667760283
+    osmId: 667760283
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: 27.636974, y: 0, z: -32.91607}
+    center: {x: 48.101738, y: 0, z: -39.645325}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_671873753
+    osmId: 671873753
+    type: 5
+    nameFr: "Sup\xE9rette"
+    nameAr: "\u0639\u0637\u0631\u064A\u0629"
+    position: {x: -757.79236, y: 0, z: -150.95917}
+    center: {x: -727.24335, y: 0, z: -166.58739}
+    medina: 0
+    schedule:
+      open: 8.5
+      close: 21
+      closedOn: 0
+  - id: osm_672055741
+    osmId: 672055741
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: -100.793594, y: 0, z: 102.225174}
+    center: {x: -71.738045, y: 0, z: 119.507545}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_672867828
+    osmId: 672867828
+    type: 13
+    nameFr: "\xC9glise r\xE9form\xE9e de Tunisie"
+    nameAr: "\u0627\u0644\u0643\u0646\u064A\u0633\u0629 \u0627\u0644\u0625\u0646\u062C\u064A\u0644\u064A\u0629 \u0628\u062A\u0648\u0646\u0633"
+    position: {x: -713.42975, y: 0, z: -502.24432}
+    center: {x: -705.19806, y: 0, z: -506.2254}
+    medina: 0
+    schedule:
+      open: 8
+      close: 18
+      closedOn: 0
+  - id: osm_672867829
+    osmId: 672867829
+    type: 10
+    nameFr: "Th\xE9\xE2tre Al Hamra"
+    nameAr: "\u0645\u0633\u0631\u062D"
+    position: {x: -930.27246, y: 0, z: -406.24213}
+    center: {x: -908.9487, y: 0, z: -424.97803}
+    medina: 0
+    schedule:
+      open: 17
+      close: 23.5
+      closedOn: 2
+  - id: osm_672983588
+    osmId: 672983588
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -419.18033, y: 0, z: -212.27016}
+    center: {x: -432.62152, y: 0, z: -226.07877}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_673871489
+    osmId: 673871489
+    type: 12
+    nameFr: "Mosqu\xE9e Al-Falah"
+    nameAr: "\u0645\u0633\u062C\u062F \u0627\u0644\u0641\u0644\u0627\u062D"
+    position: {x: -63.220455, y: 0, z: -540.2069}
+    center: {x: -71.80677, y: 0, z: -528.1464}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_693978660
+    osmId: 693978660
+    type: 5
+    nameFr: "Sup\xE9rette"
+    nameAr: "\u0639\u0637\u0631\u064A\u0629"
+    position: {x: -952.6057, y: 0, z: 393.53302}
+    center: {x: -941.78894, y: 0, z: 385.60452}
+    medina: 0
+    schedule:
+      open: 8.5
+      close: 21
+      closedOn: 0
+  - id: osm_698355840
+    osmId: 698355840
+    type: 6
+    nameFr: Galerie marchande
+    nameAr: "\u0645\u0631\u0643\u0632 \u062A\u062C\u0627\u0631\u064A"
+    position: {x: -980.4722, y: 0, z: -187.00423}
+    center: {x: -990.59576, y: 0, z: -223.01375}
+    medina: 0
+    schedule:
+      open: 10
+      close: 21
+      closedOn: 0
+  - id: osm_698355841
+    osmId: 698355841
+    type: 9
+    nameFr: "H\xF4tel"
+    nameAr: "\u0646\u0632\u0644"
+    position: {x: -799.4974, y: 0, z: 9.832147}
+    center: {x: -804.89746, y: 0, z: 29.056614}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: osm_700726127
+    osmId: 700726127
+    type: 5
+    nameFr: "Sup\xE9rette"
+    nameAr: "\u0639\u0637\u0631\u064A\u0629"
+    position: {x: -221.53098, y: 0, z: 162.20123}
+    center: {x: -248.63977, y: 0, z: 179.54276}
+    medina: 0
+    schedule:
+      open: 8.5
+      close: 21
+      closedOn: 0
+  - id: osm_700726128
+    osmId: 700726128
+    type: 7
+    nameFr: Banque
+    nameAr: "\u0628\u0646\u0643"
+    position: {x: -405.90503, y: 0, z: 466.53607}
+    center: {x: -420.3902, y: 0, z: 436.82657}
+    medina: 0
+    schedule:
+      open: 8
+      close: 16
+      closedOn: 65
+  - id: osm_1118103849
+    osmId: 1118103849
+    type: 13
+    nameFr: "\xC9glise de Saint Georges"
+    nameAr: "\u0627\u0644\u0643\u0646\u064A\u0633\u0629 \u0627\u0644\u0625\u0646\u0642\u0644\u064A\u0643\u0627\u0646\u064A\u0629 \u0633\u0627\u0646 \u062C\u0648\u0631\u062C"
+    position: {x: -1145.97, y: 0, z: 343.23358}
+    center: {x: -1121.3082, y: 0, z: 333.3722}
+    medina: 1
+    schedule:
+      open: 8
+      close: 18
+      closedOn: 0
+  - id: osm_1234639928
+    osmId: 1234639928
+    type: 3
+    nameFr: Restaurant
+    nameAr: "\u0645\u0637\u0639\u0645"
+    position: {x: -1292.3314, y: 0, z: -236.31374}
+    center: {x: -1298.3049, y: 0, z: -244.55334}
+    medina: 1
+    schedule:
+      open: 12
+      close: 23
+      closedOn: 0
+  - id: osm_1249913713
+    osmId: 1249913713
+    type: 16
+    nameFr: "\xC9cole"
+    nameAr: "\u0645\u062F\u0631\u0633\u0629"
+    position: {x: -430.80588, y: 0, z: -11.249886}
+    center: {x: -407.22556, y: 0, z: 2.7848425}
+    medina: 0
+    schedule:
+      open: 8
+      close: 17
+      closedOn: 65
+  - id: landmark_clock_tower
+    osmId: 0
+    type: 14
+    nameFr: L'Horloge du 14 Janvier
+    nameAr: "\u0633\u0627\u0639\u0629 14 \u062C\u0627\u0646\u0641\u064A"
+    position: {x: -34, y: 0, z: -9.5}
+    center: {x: 0, y: 0, z: 0}
+    medina: 0
+    schedule:
+      open: 0
+      close: 24
+      closedOn: 0
+  - id: cafe_00
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 El Kharja"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
+    position: {x: -263.67682, y: 0, z: -14.065969}
+    center: {x: -263.67682, y: 0, z: -14.065969}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_01
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 Yasmine"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
+    position: {x: 638.2582, y: 0, z: 104.26833}
+    center: {x: 638.2582, y: 0, z: 104.26833}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_02
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 des Cousins"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
+    position: {x: 612.5528, y: 0, z: 100.365036}
+    center: {x: 612.5528, y: 0, z: 100.365036}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_03
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 El Houma"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
+    position: {x: 577.94946, y: 0, z: 95.110596}
+    center: {x: 577.94946, y: 0, z: 95.110596}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_04
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 Chkobba"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
+    position: {x: 274.53537, y: 0, z: 52.124756}
+    center: {x: 274.53537, y: 0, z: 52.124756}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_05
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 du Ficus"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
+    position: {x: 579.2438, y: 0, z: 66.56988}
+    center: {x: 579.2438, y: 0, z: 66.56988}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_06
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 Bambalouni"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
+    position: {x: 117.520645, y: 0, z: 35.94764}
+    center: {x: 117.520645, y: 0, z: 35.94764}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_07
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 Capucin"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
+    position: {x: -67.38442, y: 0, z: -29.798296}
+    center: {x: -67.38442, y: 0, z: -29.798296}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_08
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 Les \xC9tourneaux"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
+    position: {x: 88.55884, y: 0, z: 31.600893}
+    center: {x: 88.55884, y: 0, z: 31.600893}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_09
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 Ahla w Sahla"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
+    position: {x: 51.47386, y: 0, z: 26.037174}
+    center: {x: 51.47386, y: 0, z: 26.037174}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0

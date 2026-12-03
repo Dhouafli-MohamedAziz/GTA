@@ -17,7 +17,9 @@ Verify visual changes with real renders. Don't reason about the visuals without 
 ## Steps
 1. **Rebuild** (only if the generator changed):
    `Tunisia.EditorTools.City.TunisCityBuildMenu.Build(false)`. Pass `true` when the texture factory changed.
-2. **Set the time of day.** Once `WorldClock` exists, set it directly, e.g. `WorldClock.Instance.SetTime(18.5f)` plus a lighting refresh. Until then, captures show the fixed daytime look from `CityLook.Apply()`.
+2. **Set the time of day.** In edit mode, wrap captures in
+   `using (Tunisia.EditorTools.City.CitySimulationSetup.PreviewTime(18.5f)) { ... }`. It lights the scene like the
+   `SunController` and `NightGlow`, then restores it. In Play mode, call `Tunisia.Core.WorldClock.Current.SkipTo(18.5f)`.
 3. **Capture** with
    `Tunisia.EditorTools.City.CityShowcase.Capture(file, pos, lookAt, fov, w, h)`.
    - Write the files to `Temp/Showcase/<label>_<hh>.png`. `Temp/` is git-ignored.
