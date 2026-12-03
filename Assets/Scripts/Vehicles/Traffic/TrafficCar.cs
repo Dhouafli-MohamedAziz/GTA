@@ -22,6 +22,11 @@ namespace Tunisia.Vehicles
 
         LaneGraph graph;
         System.Random rng;
+        float holdTimer;
+
+        /// Stops the car where it is for a while (a driver talking to someone at the kerb).
+        public void Hold(float seconds) => holdTimer = Mathf.Max(holdTimer, seconds);
+        public bool Holding => holdTimer > 0f;
 
         public void Init(LaneGraph g, int laneIndex, float along, TrafficKind k, int seed)
         {
@@ -46,6 +51,7 @@ namespace Tunisia.Vehicles
             if (graph == null) return;
             float limit = graph.lanes[lane].speed * temperament;
             float target = TargetSpeed(limit, gapAhead, leaderSpeed);
+            if (holdTimer > 0f) { holdTimer -= dt; target = 0f; }
             speed = Mathf.MoveTowards(speed, target, (target > speed ? Accel : Brake) * dt);
             distance += speed * dt;
             while (distance > graph.lanes[lane].length)

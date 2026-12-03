@@ -23,9 +23,10 @@ namespace Tunisia.UI
         static readonly Color Muted = new Color(0.114f, 0.208f, 0.341f, 0.7f);
 
         UIDocument doc;
-        VisualElement root, jobPanel, subtitleBox, toastBox, phone, phoneScreen;
-        Label clock, dayLine, wallet, walletDelta, jobTitle, jobObjective, jobMeter, jobHint, subSpeaker, subSpoken, subText, toast;
-        float subtitleUntil, toastUntil, deltaUntil;
+        VisualElement root, jobPanel, subtitleBox, toastBox, phone, phoneScreen, promptBox;
+        Label prompt, clock, dayLine, wallet, walletDelta, jobTitle, jobObjective, jobMeter, jobHint, subSpeaker, subSpoken, subText, toast;
+        float subtitleUntil, toastUntil, deltaUntil, promptUntil;
+        readonly HashSet<string> achievements = new HashSet<string>();
         int lastMinute = -1;
         bool built, phoneOpen, hasWeather;
         WeatherKind weather;
@@ -48,6 +49,8 @@ namespace Tunisia.UI
             EventBus.Subscribe<PhoneMessage>(OnMessage);
             EventBus.Subscribe<JobStatsChanged>(OnJobStats);
             EventBus.Subscribe<LanguageChanged>(OnLanguage);
+            EventBus.Subscribe<PromptShown>(OnPrompt);
+            EventBus.Subscribe<AchievementUnlocked>(OnAchievement);
         }
 
         void OnDisable()
@@ -60,6 +63,8 @@ namespace Tunisia.UI
             EventBus.Unsubscribe<PhoneMessage>(OnMessage);
             EventBus.Unsubscribe<JobStatsChanged>(OnJobStats);
             EventBus.Unsubscribe<LanguageChanged>(OnLanguage);
+            EventBus.Unsubscribe<PromptShown>(OnPrompt);
+            EventBus.Unsubscribe<AchievementUnlocked>(OnAchievement);
             if (phoneOpen) SetPhone(false);
         }
 
@@ -84,6 +89,7 @@ namespace Tunisia.UI
             float t = Time.unscaledTime;
             subtitleBox.style.display = t < subtitleUntil ? DisplayStyle.Flex : DisplayStyle.None;
             toastBox.style.display = t < toastUntil ? DisplayStyle.Flex : DisplayStyle.None;
+            promptBox.style.display = t < promptUntil && !phoneOpen ? DisplayStyle.Flex : DisplayStyle.None;
             walletDelta.style.opacity = Mathf.Clamp01((deltaUntil - t) / 0.6f);
 
             if (GameInput.PhonePressed) SetPhone(!phoneOpen);
@@ -140,6 +146,20 @@ namespace Tunisia.UI
             if (built) { OnToast(new ToastShown { Text = "" + Loc.Get(e.FromKey), Seconds = 3f }); RenderPhone(); }
         }
 
+        void OnPrompt(PromptShown e)
+        {
+            if (!built) return;
+            prompt.text = e.Text;
+            promptUntil = Time.unscaledTime + 0.25f;
+        }
+
+        void OnAchievement(AchievementUnlocked e)
+        {
+            achievements.Add(e.Id);
+            if (!e.Silent && built) OnToast(new ToastShown { Text = Loc.Format("ach.unlocked", Loc.Get(AchievementDefs.NameKey(e.Id))), Seconds = 5f });
+            if (phoneOpen) RenderPhone();
+        }
+
         void OnJobStats(JobStatsChanged e) { jobs[e.JobId] = e; if (phoneOpen) RenderPhone(); }
 
         void OnLanguage(LanguageChanged e) { lastMinute = -1; RenderPhone(); }
@@ -183,6 +203,7 @@ namespace Tunisia.UI
                 case "home":
                     phoneScreen.Add(AppButton(Loc.Get("phone.jobs"), Yellow, () => Show("jobs")));
                     phoneScreen.Add(AppButton(Loc.Get("phone.messages") + (unread > 0 ? "  (" + unread + ")" : ""), Blue, () => Show("messages")));
+                    phoneScreen.Add(AppButton(Loc.Get("phone.achievements") + "  " + achievements.Count + "/" + AchievementDefs.All.Length, new Color(0.55f, 0.3f, 0.55f), () => Show("achievements")));
                     phoneScreen.Add(AppButton(Loc.Get("phone.language"), Green, () => Show("language")));
                     break;
 
@@ -206,6 +227,22 @@ namespace Tunisia.UI
                         if (sub != null) card2.Add(Text(sub, 13, Muted, false));
                         phoneScreen.Add(card2);
                     }
+                    break;
+
+                case "achievements":
+                    var list = new ScrollView();
+                    list.style.flexGrow = 1;
+                    foreach (var id in AchievementDefs.All)
+                    {
+                        bool got = achievements.Contains(id);
+                        var a = Card();
+                        a.style.marginBottom = 6; a.style.paddingTop = 8; a.style.paddingBottom = 8;
+                        a.style.opacity = got ? 1f : 0.55f;
+                        a.Add(Text(got ? Loc.Get(AchievementDefs.NameKey(id)) : Loc.Get("ach.locked"), 15, got ? Ink : Muted, true));
+                        a.Add(Text(got ? Loc.Get(AchievementDefs.DescKey(id)) : "", 12, Muted, false));
+                        list.Add(a);
+                    }
+                    phoneScreen.Add(list);
                     break;
 
                 case "language":
@@ -280,6 +317,17 @@ namespace Tunisia.UI
             subtitleBox.Add(subSpeaker); subtitleBox.Add(subSpoken); subtitleBox.Add(subText);
             subtitleBox.style.display = DisplayStyle.None;
             root.Add(subtitleBox);
+
+            // Above the subtitles: interaction prompt ("E: hail the taxi").
+            promptBox = Panel();
+            promptBox.style.position = Position.Absolute;
+            promptBox.style.bottom = 150; promptBox.style.left = Length.Percent(40); promptBox.style.right = Length.Percent(40);
+            promptBox.style.alignItems = Align.Center;
+            promptBox.style.backgroundColor = new Color(0.114f, 0.208f, 0.341f, 0.85f);
+            prompt = Text("", 16, Color.white, true);
+            promptBox.Add(prompt);
+            promptBox.style.display = DisplayStyle.None;
+            root.Add(promptBox);
 
             // Top centre: notices.
             toastBox = Panel();

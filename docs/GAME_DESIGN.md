@@ -97,6 +97,13 @@ Every feature must serve at least one pillar.
 12. **Cheat code `AHLA`** spawns a Peugeot 404 bâchée.
 13. **"Radio Harissa FM".** A fictional car radio with parody ads.
 
+**Built so far** (`Assets/Scripts/Game/EasterEggs`, on the `EasterEggs` object; unlocks are saved as `ach.<id>` collectibles and listed in the phone's Achievements app, `AchievementDefs`):
+- **Taxi lottery** (`TaxiLottery`): on foot near a passing taxi jaune, press E to hail it. It stops, and the driver refuses 88 % of the time with one of four excuses. "First-try taxi" needs a yes on your very first hail; "Taxi lottery" comes after ten refusals.
+- **Khalti calls** (`KhaltiCalls`): between 08:00 and 22:00, at most every 2.5 game hours, always at a bad moment (mid-fare or in the rain), sometimes otherwise. Three calls mid-fare unlock "Klit?".
+- **Le Pacha** (`LePacha`): the orange cat naps in a different one of seven spots each day (the market, theatre, church, gate, clock tower, a café and a hotel nearest the centre, snapped to the pavement). Pet him with E. Finding all seven spots unlocks "The Pacha's friend".
+- **Cheat code AHLA** (`CheatCodes`): spawns a pale-blue Peugeot 404 bâchée you can drive (slowly).
+- **Neighbourhood cabbie:** ten fares in Uncle Hédi's taxi.
+
 ## Milestones
 **Order:** M0 → (M1 + M2 time of day) → NPC sim, traffic, taxi job, phone → events and easter eggs → audio → polish.
 

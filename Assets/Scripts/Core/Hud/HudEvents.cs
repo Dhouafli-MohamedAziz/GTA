@@ -14,6 +14,10 @@ namespace Tunisia.Core
         public float Seconds;
     }
 
+    /// An interaction prompt above the subtitles ("E: hail the taxi"). Keep publishing it every
+    /// frame while it applies; the HUD hides it shortly after it stops arriving.
+    public struct PromptShown : IGameEvent { public string Text; }
+
     /// A short notice at the top of the screen ("Paid 3,400 DT").
     public struct ToastShown : IGameEvent { public string Text; public float Seconds; }
 

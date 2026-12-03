@@ -12,6 +12,7 @@ namespace Tunisia.Game
         void Start()
         {
             EventBus.Publish(new WalletChanged { Millimes = GameState.Wallet.millimes });
+            Achievements.PublishUnlocked();
             if (!welcomeMessages) return;
             EventBus.Publish(new PhoneMessage { FromKey = "msg.uncle.name", TextKey = "msg.uncle.taxi" });
             EventBus.Publish(new PhoneMessage { FromKey = "msg.khalti.name", TextKey = "msg.khalti.welcome" });

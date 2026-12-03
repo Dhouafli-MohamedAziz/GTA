@@ -26,6 +26,20 @@ namespace Tunisia.Vehicles
 
         public IReadOnlyList<TrafficCar> Cars => cars;
 
+        /// The nearest active traffic car of a kind within maxDistance (null if none).
+        public TrafficCar Nearest(Vector3 p, float maxDistance, TrafficKind kind)
+        {
+            TrafficCar best = null;
+            float bestD = maxDistance * maxDistance;
+            foreach (var c in cars)
+            {
+                if (!c.gameObject.activeSelf || c.kind != kind) continue;
+                float d = (c.transform.position - p).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
         void Start()
         {
             rng = new System.Random(seed);

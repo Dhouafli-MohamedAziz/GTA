@@ -23,6 +23,7 @@ namespace Tunisia.Game.Jobs
         GameObject pickupBeam, dropoffBeam, passenger;
         float hudTimer, lineTimer, roughCooldown;
         bool moodLineSaid;
+        int lastOffPanel = -1;   // 0 hidden, 1 "press E" shown: avoids republishing every frame
         static Material beamYellow, beamGreen;
 
         public TaxiShiftLogic Logic => logic;
@@ -52,8 +53,8 @@ namespace Tunisia.Game.Jobs
 
             if (logic.State == TaxiState.Off)
             {
-                if (inTaxi && GameInput.InteractPressed) logic.Start();
-                Hud(inTaxi, inTaxi ? Loc.Get("taxi.hint.start") : null);
+                if (inTaxi && GameInput.InteractPressed) { logic.Start(); lastOffPanel = -1; return; }
+                if (lastOffPanel != (inTaxi ? 1 : 0)) { lastOffPanel = inTaxi ? 1 : 0; Hud(inTaxi, inTaxi ? Loc.Get("taxi.hint.start") : null); }
                 return;
             }
 
@@ -166,6 +167,7 @@ namespace Tunisia.Game.Jobs
             progress.completed++;
             progress.bestScore = Mathf.Max(progress.bestScore, f.Total);
             GameState.Jobs[JobId] = progress;
+            if (progress.completed >= 10) Achievements.Unlock("taxi_10");
             Say(f.tip > 0 ? "pax.thanks" : "pax.late");
             Toast(Loc.Format("taxi.paid", Wallet.Format(f.Total), Wallet.Format(f.tip)));
             PublishStats();
@@ -177,7 +179,7 @@ namespace Tunisia.Game.Jobs
             logic.Stop();
             ClearMarkers();
             Toast((reasonKey != null ? Loc.Get(reasonKey) + "\n" : "") + Loc.Format("taxi.ended", rides, Wallet.Format(earned)));
-            Hud(taxi.isOccupied, taxi.isOccupied ? Loc.Get("taxi.hint.start") : null);
+            lastOffPanel = -1;
         }
 
         void Hud(bool active, string hint)

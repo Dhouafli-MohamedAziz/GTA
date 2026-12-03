@@ -60,6 +60,21 @@ namespace Tunisia.EditorTools.City
             shift.graph = AssetDatabase.LoadAssetAtPath<LaneGraph>(CitySimulationSetup.LaneGraphPath);
             EditorUtility.SetDirty(shift);
             EditorUtility.SetDirty(doc);
+
+            // Easter eggs: AHLA cheat, taxi lottery, Khalti's calls, Le Pacha.
+            var eggs = GameObject.Find("EasterEggs");
+            if (eggs == null) eggs = new GameObject("EasterEggs");
+            if (eggs.GetComponent<Tunisia.Game.EasterEggs.CheatCodes>() == null) eggs.AddComponent<Tunisia.Game.EasterEggs.CheatCodes>();
+            var lottery = eggs.GetComponent<Tunisia.Game.EasterEggs.TaxiLottery>();
+            if (lottery == null) lottery = eggs.AddComponent<Tunisia.Game.EasterEggs.TaxiLottery>();
+            lottery.traffic = Object.FindAnyObjectByType<TrafficManager>();
+            var khalti = eggs.GetComponent<Tunisia.Game.EasterEggs.KhaltiCalls>();
+            if (khalti == null) khalti = eggs.AddComponent<Tunisia.Game.EasterEggs.KhaltiCalls>();
+            khalti.taxiShift = shift;
+            khalti.weather = Object.FindAnyObjectByType<Tunisia.World.Lighting.WeatherController>();
+            if (eggs.GetComponent<Tunisia.Game.EasterEggs.LePacha>() == null) eggs.AddComponent<Tunisia.Game.EasterEggs.LePacha>();
+            EditorUtility.SetDirty(lottery);
+            EditorUtility.SetDirty(khalti);
             EditorSceneManager.MarkSceneDirty(hud.scene);
         }
 
