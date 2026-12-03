@@ -56,7 +56,7 @@ namespace Tunisia.Game.Events
     {
         EventContext ctx;
         readonly List<TrafficCar> convoy = new List<TrafficCar>();
-        float life = 150f, honk = 2f;
+        float life = 150f, honk = 2f, drum = 0f, beep = 0.5f;
 
         public bool Begin(EventContext c)
         {
@@ -92,6 +92,17 @@ namespace Tunisia.Game.Events
             life -= dt;
             if (convoy.Count == 0 || convoy[0] == null) return false;
             float d = ctx.DistanceToPlayer(convoy[0].transform.position);
+            if (d < 90f && (beep -= dt) <= 0f)
+            {
+                beep = 2.2f + (float)ctx.rng.NextDouble() * 2f;
+                var car = convoy[ctx.rng.Next(convoy.Count)];
+                if (car != null) SoundCue.At("horn_double", car.transform.position + Vector3.up);
+            }
+            if (d < 70f && (drum -= dt) <= 0f)
+            {
+                drum = 4.3f;   // two bars of maqsum, from the open window of the second car
+                if (convoy.Count > 1 && convoy[1] != null) SoundCue.At("darbouka", convoy[1].transform.position + Vector3.up, 0.9f);
+            }
             if (d < 45f && (honk -= dt) <= 0f)
             {
                 honk = 7f;

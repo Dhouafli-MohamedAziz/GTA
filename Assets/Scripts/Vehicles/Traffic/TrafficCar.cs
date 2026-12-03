@@ -32,6 +32,8 @@ namespace Tunisia.Vehicles
         /// Stops the car where it is for a while (a driver talking to someone at the kerb).
         public void Hold(float seconds) => holdTimer = Mathf.Max(holdTimer, seconds);
         public bool Holding => holdTimer > 0f;
+        /// Seconds until this driver may honk again.
+        public float honkCooldown = 2f;
 
         public void Init(LaneGraph g, int laneIndex, float along, TrafficKind k, int seed)
         {

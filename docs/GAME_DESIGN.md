@@ -110,6 +110,16 @@ Every feature must serve at least one pillar.
 - **Cheat code AHLA** (`CheatCodes`): spawns a pale-blue Peugeot 404 bâchée you can drive (slowly).
 - **Neighbourhood cabbie:** ten fares in Uncle Hédi's taxi.
 
+## Sound
+**Built so far** (`Assets/Scripts/Audio`, `AudioDirector` on the `Audio` object): every sound is generated in code at start-up by `ProceduralAudio`, so there are no third-party recordings to license yet. Gameplay code never touches audio: it publishes a `SoundCue` (Core) and the director plays it, in 2D or on a pool of eight 3D voices.
+- **City bed:** low traffic rumble, looping, whose loudness follows the day (`AudioDirector.BedLevel`): quiet before dawn, morning rush, the midday lull, the evening rush, the kharja, then night.
+- **Rain** fades in while it pours (`WeatherChanged`).
+- **Cars:** each driveable car has an engine note whose pitch follows speed. H (gamepad left shoulder) honks. A traffic driver held up by the player honks, and those queued behind join in now and then. The taxi you hail gives a short toot.
+- **Wedding zaffa:** double-toot horns from the convoy and a maqsum darbouka from the second car.
+- **Le Pacha** meows when petted. Coins sound when you are paid, the phone buzzes with each message, and a chime plays for an achievement.
+- **The adhan** is never synthesised. `AudioDirector.adhan` is reserved for a licensed recording, to be played as distant ambience at prayer times (not wired yet).
+- Not yet: area zones (souk calls, the copper souk), mixer snapshots, the café malouf radio, starlings, and swapping in CC0 field recordings.
+
 ## Milestones
 **Order:** M0 → (M1 + M2 time of day) → NPC sim, traffic, taxi job, phone → events and easter eggs → audio → polish.
 

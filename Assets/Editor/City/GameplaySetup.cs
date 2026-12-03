@@ -76,6 +76,13 @@ namespace Tunisia.EditorTools.City
             EditorUtility.SetDirty(lottery);
             EditorUtility.SetDirty(khalti);
 
+            // Sound: the procedural soundscape, and an ear on the main camera.
+            var audio = GameObject.Find("Audio");
+            if (audio == null) audio = new GameObject("Audio");
+            if (audio.GetComponent<Tunisia.Audio.AudioDirector>() == null) audio.AddComponent<Tunisia.Audio.AudioDirector>();
+            var cam = Camera.main;
+            if (cam != null && Object.FindAnyObjectByType<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
+
             // Random street events.
             var director = jobs.GetComponent<Tunisia.Game.Events.EventDirector>();
             if (director == null) director = jobs.AddComponent<Tunisia.Game.Events.EventDirector>();

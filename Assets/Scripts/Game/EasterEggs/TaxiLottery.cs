@@ -35,6 +35,7 @@ namespace Tunisia.Game.EasterEggs
             if (!GameInput.InteractPressed) return;
             cooldown = 3f;
             taxi.Hold(3f);
+            SoundCue.At("horn_short", taxi.transform.position + Vector3.up);
             var outcome = Hail(rng, GameState.Count("taxi_hails"));
             if (outcome.accepted)
             {

@@ -82,6 +82,7 @@ namespace Tunisia.Game.EasterEggs
             GameState.Collectibles.Add("pacha." + spotIndex);
             for (int i = 0; i < SpotCount; i++) if (GameState.Collectibles.Contains("pacha." + i)) found++;
             Speech.Say("egg.pacha.name", "egg.pacha.meow", 2.5f);
+            SoundCue.At("meow", cat.transform.position + Vector3.up * 0.3f);
             Speech.Toast(Loc.Format("egg.pacha.found", found));
             Achievements.Unlock("le_pacha");
             if (found >= SpotCount) Achievements.Unlock("le_pacha_7");

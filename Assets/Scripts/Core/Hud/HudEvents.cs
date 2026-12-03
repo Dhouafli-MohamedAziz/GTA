@@ -27,6 +27,19 @@ namespace Tunisia.Core
     /// Progress of a job for the phone's Jobs app.
     public struct JobStatsChanged : IGameEvent { public string JobId; public int Completed; public int Earned; }
 
+    /// A sound to play: Id names a cue known to the audio module ("horn", "horn_double",
+    /// "darbouka", "meow"...). Positional cues play in 3D at Position.
+    public struct SoundCue : IGameEvent
+    {
+        public string Id;
+        public UnityEngine.Vector3 Position;
+        public bool Positional;
+        public float Volume;   // 0 means the default
+
+        public static void Play(string id) => EventBus.Publish(new SoundCue { Id = id });
+        public static void At(string id, UnityEngine.Vector3 p, float volume = 0f) => EventBus.Publish(new SoundCue { Id = id, Position = p, Positional = true, Volume = volume });
+    }
+
     /// The phone was opened or closed (systems pause input while it is open).
     public struct PhoneToggled : IGameEvent { public bool Open; }
 }

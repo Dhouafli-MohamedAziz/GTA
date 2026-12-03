@@ -7,7 +7,8 @@
         "Unity.AI.Navigation",
         "Tunisia.AI",
         "Tunisia.Game",
-        "Tunisia.Vehicles"
+        "Tunisia.Vehicles",
+        "Tunisia.Audio"
     ],
     "includePlatforms": [
         "Editor"

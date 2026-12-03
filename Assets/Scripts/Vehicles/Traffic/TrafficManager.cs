@@ -115,8 +115,10 @@ namespace Tunisia.Vehicles
             {
                 if (!c.gameObject.activeSelf) continue;
                 float gap = Leader(c, out float leaderSpeed);
-                gap = Mathf.Min(gap, PlayerGap(c));
+                float blocked = PlayerGap(c);
+                gap = Mathf.Min(gap, blocked);
                 c.Drive(dt, gap, leaderSpeed);
+                Honk(c, dt, blocked < 12f);
             }
         }
 
@@ -144,6 +146,18 @@ namespace Tunisia.Vehicles
                     }
             }
             return best;
+        }
+
+        /// Warm chaos: a driver stopped by the player honks; the cars queued behind join in.
+        void Honk(TrafficCar c, float dt, bool blockedByPlayer)
+        {
+            if (c.speed > 0.6f || c.Holding) { c.honkCooldown = Mathf.Max(c.honkCooldown, 1f); return; }
+            if ((c.honkCooldown -= dt) > 0f) return;
+            float d = Vector3.Distance(c.transform.position, player.position);
+            if (!blockedByPlayer && d > 45f) return;
+            c.honkCooldown = blockedByPlayer ? Random.Range(2f, 5f) : Random.Range(4f, 10f);
+            if (!blockedByPlayer && Random.value > 0.5f) return;
+            Tunisia.Core.SoundCue.At(Random.value < 0.6f ? "horn_short" : "horn", c.transform.position + Vector3.up);
         }
 
         /// Things traffic brakes for besides other traffic: the player's taxi and other driveable cars.

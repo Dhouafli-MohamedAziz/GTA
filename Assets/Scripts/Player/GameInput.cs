@@ -72,6 +72,11 @@ namespace Tunisia.Player
             (Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
 
+        /// Horn while driving: H, or the gamepad's left shoulder.
+        public static bool HornPressed =>
+            (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame) ||
+            (Gamepad.current != null && Gamepad.current.leftShoulder.wasPressedThisFrame);
+
         /// Handbrake / brake while driving (the Jump binding: Space, gamepad A).
         public static bool BrakeHeld => Held(jump);
     }

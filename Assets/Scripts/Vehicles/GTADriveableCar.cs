@@ -33,8 +33,15 @@ namespace Tunisia.Vehicles
         private float currentSteer = 0f;
         private Rigidbody rb;
 
+        AudioSource engine;
+        float hornCooldown;
+
         void Awake()
         {
+            engine = gameObject.AddComponent<AudioSource>();
+            engine.clip = Tunisia.Audio.ProceduralAudio.ToClip("Engine", Tunisia.Audio.ProceduralAudio.Engine());
+            engine.loop = true; engine.spatialBlend = 1f; engine.minDistance = 3f; engine.maxDistance = 60f;
+            engine.volume = 0f; engine.playOnAwake = false;
             rb = GetComponent<Rigidbody>();
             if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
             rb.mass = 1350f;
@@ -49,6 +56,8 @@ namespace Tunisia.Vehicles
         void OnEnable() { if (!TrafficManager.Obstacles.Contains(transform)) TrafficManager.Obstacles.Add(transform); }
         void OnDisable() => TrafficManager.Obstacles.Remove(transform);
 
+        void OnDestroy() { if (engine != null && engine.clip != null) Destroy(engine.clip); }
+
         void OnCollisionEnter(Collision c)
         {
             float impact = c.relativeVelocity.magnitude;
@@ -60,6 +69,21 @@ namespace Tunisia.Vehicles
 
         void Update()
         {
+            // Engine note follows speed; idles quietly when someone is inside.
+            if (engine != null)
+            {
+                float target = isOccupied ? 0.35f + 0.35f * Mathf.Clamp01(Mathf.Abs(currentSpeed) / maxSpeed) : 0f;
+                engine.volume = Mathf.MoveTowards(engine.volume, target, Time.deltaTime);
+                engine.pitch = 0.8f + 1.6f * Mathf.Clamp01(Mathf.Abs(currentSpeed) / maxSpeed);
+                if (engine.volume > 0f && !engine.isPlaying) engine.Play();
+                else if (engine.volume <= 0f && engine.isPlaying) engine.Stop();
+            }
+            hornCooldown -= Time.deltaTime;
+            if (isOccupied && hornCooldown <= 0f && Tunisia.Player.GameInput.HornPressed)
+            {
+                hornCooldown = 0.3f;
+                Tunisia.Core.SoundCue.At("horn", transform.position + transform.forward * 2f);
+            }
             if (!isOccupied) return;
 
             // Visual wheel rotation
