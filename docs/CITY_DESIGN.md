@@ -64,6 +64,12 @@ incl. pseudo-script shop signs and the Tunisian flag), `CityMaterialLibrary` (UR
 - **`CityResident`** loops plan → walk → stay → plan using `ResidentPlanner` (one of the three nearest open places of the chosen type within 300 m, or a stroll).
 - **`PedestrianCrowd`** sizes the crowd to `GameConfig.maxPedestrians × CrowdDensity` (morning rush 0.8, midday lull 0.5 / 0.3 in summer, kharja 1.0, night 0.06), spawns on pavements out of sight, and recycles people more than 90 m from the player. Bodies are tinted capsules until the M3 characters.
 
+### Traffic (`Tunisia.Vehicles`)
+- **Lane graph** (`LaneGraph`, saved by every city build to `Assets/Generated/City/TunisCity_Lanes.asset`, ~1 300 lanes): OSM car roads split at junctions, one lane per direction offset to the right (one-way streets and roundabouts down the middle, in their legal direction). Each lane lists the lanes leaving its end junction; no U-turns except at dead ends. Speed limits per road class (primary 50 km/h, residential ~30).
+- **`TrafficCar`** is kinematic: it follows its lane, keeps `MinGap + speed × headway` to the car ahead (`TargetSpeed`), brakes for the player standing in front, and takes a random exit at each junction. Taxis drive a little keener.
+- **`TrafficManager`** (on the `Traffic` object) keeps `GameConfig.maxTrafficCars × Density(time)` cars around the player (rush hours 7:00–9:30 and 16:30–19:30, quiet nights), spawning them 45–160 m away out of view and recycling them beyond 200 m. Mix: 35 % taxis jaunes, 12 % white louages with a red band, 8 % bâchée pickups, the rest private cars. Bodies are placeholder boxes until real vehicle models arrive.
+- Not yet: traffic lights, lane changes, double parking, honking.
+
 ## Streaming (performance)
 
 Every building keeps only a silhouette (LOD1) and a collider in the scene (~2.9 M vertices for

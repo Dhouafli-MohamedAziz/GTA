@@ -15,6 +15,7 @@ namespace Tunisia.EditorTools.City
     {
         public const string PoiDatabasePath = "Assets/Generated/City/TunisCity_Pois.asset";
         public const string StreetLightsPath = "Assets/Generated/City/TunisCity_StreetLights.asset";
+        public const string LaneGraphPath = "Assets/Generated/City/TunisCity_Lanes.asset";
         const string ConfigPath = "Assets/Data/GameConfig.asset";
         const string MaterialSetPath = "Assets/Generated/City/CityMaterialSet.asset";
 
@@ -22,7 +23,7 @@ namespace Tunisia.EditorTools.City
         static void SetUpMenu()
         {
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>(TunisCityBuildMenu.JsonPath);
-            if (json != null) SavePoiDatabase(RebuildPoisWithoutCafes(json.text));
+            if (json != null) { SavePoiDatabase(RebuildPoisWithoutCafes(json.text)); SaveLaneGraph(json.text); }
             EnsureSceneObjects();
         }
 
@@ -53,6 +54,21 @@ namespace Tunisia.EditorTools.City
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssetIfDirty(set);
             return set;
+        }
+
+        public static LaneGraph SaveLaneGraph(string json)
+        {
+            var city = OsmCity.Parse(json, TunisCityGenerator.OriginLat, TunisCityGenerator.OriginLon, TunisCityGenerator.QueryRect());
+            var graph = AssetDatabase.LoadAssetAtPath<LaneGraph>(LaneGraphPath);
+            if (graph == null)
+            {
+                graph = ScriptableObject.CreateInstance<LaneGraph>();
+                AssetDatabase.CreateAsset(graph, LaneGraphPath);
+            }
+            graph.lanes = LaneGraph.Build(city);
+            EditorUtility.SetDirty(graph);
+            AssetDatabase.SaveAssetIfDirty(graph);
+            return graph;
         }
 
         public static void EnsureSceneObjects()
@@ -92,6 +108,13 @@ namespace Tunisia.EditorTools.City
                 EditorUtility.SetDirty(weather);
             }
             else Debug.LogWarning("[TunisCity] No directional light: time-of-day lighting was not set up.");
+
+            // Traffic on the lane graph.
+            var traffic = GameObject.Find("Traffic");
+            if (traffic == null) traffic = new GameObject("Traffic");
+            var manager = Get<Tunisia.Vehicles.TrafficManager>(traffic);
+            manager.graph = AssetDatabase.LoadAssetAtPath<LaneGraph>(LaneGraphPath);
+            EditorUtility.SetDirty(manager);
 
             // Residents: the crowd gets the default personas (created once, then tuned in the Inspector).
             var crowd = Object.FindAnyObjectByType<Tunisia.AI.PedestrianCrowd>();
