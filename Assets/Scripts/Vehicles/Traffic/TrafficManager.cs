@@ -110,13 +110,23 @@ namespace Tunisia.Vehicles
             return best;
         }
 
-        /// Gap to the player when they stand in front of the car (drivers brake, and honk).
+        /// Things traffic brakes for besides other traffic: the player's taxi and other driveable cars.
+        public static readonly List<Transform> Obstacles = new List<Transform>();
+
+        /// Gap to the player, or a driveable car, standing in the car's path (drivers brake, and honk).
         float PlayerGap(TrafficCar c)
         {
-            Vector3 to = player.position - c.transform.position; to.y = 0f;
+            float best = Gap(c, player.position, 1.6f);
+            foreach (var o in Obstacles) if (o != null) best = Mathf.Min(best, Gap(c, o.position, 2f) - 2.2f);
+            return best;
+        }
+
+        static float Gap(TrafficCar c, Vector3 p, float halfWidth)
+        {
+            Vector3 to = p - c.transform.position; to.y = 0f;
             float ahead = Vector3.Dot(to, c.transform.forward);
             float side = Mathf.Abs(Vector3.Dot(to, c.transform.right));
-            return ahead > 0f && ahead < 25f && side < 1.6f ? ahead - c.Length * 0.5f : 60f;
+            return ahead > 0f && ahead < 25f && side < halfWidth ? ahead - c.Length * 0.5f : 60f;
         }
 
         int ActiveCount()
@@ -193,23 +203,11 @@ namespace Tunisia.Vehicles
         {
             var go = new GameObject($"Traffic_{kind}_{cars.Count:00}");
             go.transform.SetParent(transform, false);
-            Color body = kind == TrafficKind.TaxiJaune ? new Color(0.98f, 0.78f, 0.05f)
-                       : kind == TrafficKind.Louage ? new Color(0.95f, 0.95f, 0.93f)
+            Color body = kind == TrafficKind.TaxiJaune ? CarBodies.TaxiYellow
+                       : kind == TrafficKind.Louage ? CarBodies.LouageWhite
                        : CarColors[rng.Next(CarColors.Length)];
-            bool van = kind == TrafficKind.Louage;
-            float len = van ? 5.2f : 4.3f, h = van ? 1.25f : 0.75f;
-            Part(go, new Vector3(0, 0.35f + h * 0.5f, 0), new Vector3(1.75f, h, len), body);
-            if (kind == TrafficKind.Pickup)
-                Part(go, new Vector3(0, 1.35f, 0.6f), new Vector3(1.6f, 0.6f, 1.6f), body);
-            else
-                Part(go, new Vector3(0, 0.35f + h + 0.3f, van ? 0.2f : -0.2f), new Vector3(1.55f, 0.6f, van ? len * 0.85f : 2.2f), new Color(0.18f, 0.22f, 0.26f));
-            if (kind == TrafficKind.Louage)   // the coloured band that tells louages apart
-                Part(go, new Vector3(0, 0.95f, 0), new Vector3(1.77f, 0.18f, len * 0.98f), new Color(0.75f, 0.1f, 0.1f));
-            if (kind == TrafficKind.TaxiJaune)  // roof sign
-                Part(go, new Vector3(0, 1.85f, -0.2f), new Vector3(0.6f, 0.18f, 0.25f), Color.white);
-            foreach (var x in new[] { -0.8f, 0.8f })
-                foreach (var z in new[] { -len * 0.32f, len * 0.32f })
-                    Part(go, new Vector3(x, 0.33f, z), new Vector3(0.22f, 0.66f, 0.66f), new Color(0.08f, 0.08f, 0.08f));
+            CarBodies.Build(go.transform, kind, body, MaterialFor);
+            float len = CarBodies.LengthOf(kind);
             var box = go.AddComponent<BoxCollider>();
             box.size = new Vector3(1.8f, 1.6f, len);
             box.center = new Vector3(0, 0.9f, 0);
@@ -219,21 +217,10 @@ namespace Tunisia.Vehicles
             return car;
         }
 
-        void Part(GameObject parent, Vector3 pos, Vector3 size, Color color)
+        Material MaterialFor(Color color)
         {
-            var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(p.GetComponent<Collider>());
-            p.transform.SetParent(parent.transform, false);
-            p.transform.localPosition = pos;
-            p.transform.localScale = size;
-            if (!materials.TryGetValue(color, out var m))
-            {
-                m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Traffic_" + ColorUtility.ToHtmlStringRGB(color) };
-                m.SetColor("_BaseColor", color);
-                m.SetFloat("_Smoothness", 0.7f);
-                materials[color] = m;
-            }
-            p.GetComponent<Renderer>().sharedMaterial = m;
+            if (!materials.TryGetValue(color, out var m)) materials[color] = m = CarBodies.NewMaterial(color);
+            return m;
         }
 
         void OnDestroy() { foreach (var m in materials.Values) if (m != null) Destroy(m); }

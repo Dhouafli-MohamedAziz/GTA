@@ -67,6 +67,11 @@ namespace Tunisia.Player
         public static bool MapPressed => Pressed(mapToggle);
         public static bool PreviousPressed => Pressed(previous);
         public static bool NextPressed => Pressed(next);
+        /// Opens or closes the phone: P, or the gamepad's Menu/Start button (Tab and Select open the map).
+        public static bool PhonePressed =>
+            (Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame) ||
+            (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
+
         /// Handbrake / brake while driving (the Jump binding: Space, gamepad A).
         public static bool BrakeHeld => Held(jump);
     }

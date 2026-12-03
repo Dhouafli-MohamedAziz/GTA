@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using Tunisia.Game;
+using Tunisia.Game.Jobs;
+using Tunisia.UI;
+using Tunisia.Vehicles;
+using Tunisia.World.City;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Tunisia.EditorTools.City
+{
+    /// Puts the gameplay layer in the scene: the HUD (UI Toolkit), the game session, the uncle's
+    /// taxi jaune parked on Avenue Bourguiba next to the spawn, and the taxi job. Idempotent; run
+    /// by the city build through CitySimulationSetup.EnsureSceneObjects.
+    public static class GameplaySetup
+    {
+        const string ThemePath = "Assets/UI/AhlaRuntimeTheme.tss";
+        const string PanelPath = "Assets/UI/AhlaPanelSettings.asset";
+        const string VehicleFolder = "Assets/Data/Vehicles";
+
+        [MenuItem("Tunisia/Game/Set Up HUD and Taxi Job")]
+        public static void Run()
+        {
+            EnsureGameplayObjects();
+            EditorSceneManager.SaveOpenScenes();
+        }
+
+        public static void EnsureGameplayObjects()
+        {
+            var sim = GameObject.Find("CitySimulation");
+            if (sim != null && sim.GetComponent<GameSession>() == null) sim.AddComponent<GameSession>();
+            var debugTime = sim != null ? sim.GetComponent<Tunisia.Game.DebugTools.TimeDebugControls>() : null;
+            if (debugTime != null) { debugTime.showOverlay = false; EditorUtility.SetDirty(debugTime); }
+
+            // HUD
+            var hud = GameObject.Find("HUD");
+            if (hud == null) hud = new GameObject("HUD");
+            var doc = hud.GetComponent<UIDocument>();
+            if (doc == null) doc = hud.AddComponent<UIDocument>();
+            doc.panelSettings = PanelSettingsAsset();
+            if (hud.GetComponent<GameHud>() == null) hud.AddComponent<GameHud>();
+
+            // The uncle's taxi, parked at the kerb near the player.
+            var taxi = GameObject.Find("PlayerTaxi");
+            if (taxi == null) taxi = BuildPlayerTaxi();
+            var player = GameObject.FindWithTag("Player");
+            if (player != null && TryKerbSpot(player.transform.position, out var pos, out var rot))
+            {
+                taxi.transform.SetPositionAndRotation(pos, rot);
+            }
+
+            // The taxi job.
+            var jobs = GameObject.Find("Jobs");
+            if (jobs == null) jobs = new GameObject("Jobs");
+            var shift = jobs.GetComponent<TaxiShift>();
+            if (shift == null) shift = jobs.AddComponent<TaxiShift>();
+            shift.taxi = taxi.GetComponent<GTADriveableCar>();
+            shift.graph = AssetDatabase.LoadAssetAtPath<LaneGraph>(CitySimulationSetup.LaneGraphPath);
+            EditorUtility.SetDirty(shift);
+            EditorUtility.SetDirty(doc);
+            EditorSceneManager.MarkSceneDirty(hud.scene);
+        }
+
+        static PanelSettings PanelSettingsAsset()
+        {
+            var ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
+            if (ps != null) return ps;
+            ps = ScriptableObject.CreateInstance<PanelSettings>();
+            ps.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
+            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            ps.referenceResolution = new Vector2Int(1920, 1080);
+            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            ps.match = 0.5f;
+            AssetDatabase.CreateAsset(ps, PanelPath);
+            return ps;
+        }
+
+        static GameObject BuildPlayerTaxi()
+        {
+            var go = new GameObject("PlayerTaxi");
+            var body = new GameObject("Body");
+            body.transform.SetParent(go.transform, false);
+            CarBodies.Build(body.transform, TrafficKind.TaxiJaune, CarBodies.TaxiYellow, MaterialAsset);
+            var box = go.AddComponent<BoxCollider>();
+            box.size = new Vector3(1.8f, 1.5f, CarBodies.LengthOf(TrafficKind.TaxiJaune));
+            box.center = new Vector3(0f, 0.75f, 0f);
+            box.sharedMaterial = Frictionless();
+            var rb = go.AddComponent<Rigidbody>();
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            var car = go.AddComponent<GTADriveableCar>();
+            car.vehicleName = "Taxi jaune";
+            car.maxSpeed = 22f;   // ~80 km/h: the city, not a race track
+            foreach (Transform part in body.transform)
+                if (part.name == "Wheel") (part.localPosition.z > 0 ? car.frontWheels : car.rearWheels).Add(part);
+            return go;
+        }
+
+        /// A kerbside spot on the Avenue Bourguiba carriageway nearest to a position.
+        public static bool TryKerbSpot(Vector3 near, out Vector3 position, out Quaternion rotation)
+        {
+            position = Vector3.zero; rotation = Quaternion.identity;
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(TunisCityBuildMenu.JsonPath);
+            if (json == null) return false;
+            var city = OsmCity.Parse(json.text, TunisCityGenerator.OriginLat, TunisCityGenerator.OriginLon, TunisCityGenerator.QueryRect());
+            var p = new Vector2(near.x, near.z);
+            float best = float.MaxValue;
+            foreach (var r in city.Roads)
+            {
+                if (!r.IsCar || r.Name == null || !r.Name.Contains("Bourguiba")) continue;
+                for (int i = 0; i + 1 < r.Pts.Count; i++)
+                {
+                    Vector2 a = r.Pts[i], b = r.Pts[i + 1], ab = b - a;
+                    if (ab.sqrMagnitude < 25f) continue;
+                    float t = Mathf.Clamp(Vector2.Dot(p - a, ab) / ab.sqrMagnitude, 0.2f, 0.8f);
+                    Vector2 c = a + ab * t, dir = ab.normalized, right = new Vector2(dir.y, -dir.x);
+                    foreach (float side in new[] { 1f, -1f })
+                    {
+                        Vector2 spot = c + right * side * Mathf.Max(1.2f, r.HalfWidth - 1.3f);
+                        float d = Vector2.Distance(spot, p);
+                        if (d >= best) continue;
+                        best = d;
+                        position = new Vector3(spot.x, 0.03f, spot.y);
+                        rotation = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y));
+                    }
+                }
+            }
+            return best < 80f;
+        }
+
+        static readonly Dictionary<Color, Material> cache = new Dictionary<Color, Material>();
+
+        static Material MaterialAsset(Color color)
+        {
+            if (cache.TryGetValue(color, out var cached) && cached != null) return cached;
+            if (!AssetDatabase.IsValidFolder(VehicleFolder)) AssetDatabase.CreateFolder("Assets/Data", "Vehicles");
+            string path = VehicleFolder + "/Car_" + ColorUtility.ToHtmlStringRGB(color) + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = CarBodies.NewMaterial(color); AssetDatabase.CreateAsset(m, path); }
+            return cache[color] = m;
+        }
+
+        static PhysicsMaterial Frictionless()
+        {
+            string path = VehicleFolder + "/CarBody_Frictionless.physicMaterial";
+            var m = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(path);
+            if (m != null) return m;
+            if (!AssetDatabase.IsValidFolder(VehicleFolder)) AssetDatabase.CreateFolder("Assets/Data", "Vehicles");
+            m = new PhysicsMaterial("CarBody") { dynamicFriction = 0f, staticFriction = 0f, frictionCombine = PhysicsMaterialCombine.Minimum };
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+    }
+}

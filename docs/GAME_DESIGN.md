@@ -42,6 +42,15 @@ Every feature must serve at least one pillar.
 5. **Postcard hunt.** Photo-mode collectibles that need the right place *and* time.
 6. **Café life.** The chkobba mini-game and ordering a capucin. Sitting at the café passes time.
 
+**Taxi jaune, as built** (`Assets/Scripts/Game/Jobs`):
+- Uncle Hédi's taxi is parked at the kerb on Avenue Bourguiba next to the spawn (`GameplaySetup`). Get in (Vehicle key), press **E** to start the shift, **E** again to end it; leaving the taxi ends it too.
+- `TaxiShiftLogic` (pure, tested) offers a fare after a few seconds of cruising: a pickup 120–450 m away and a destination 300–1100 m further, named after the nearest POI or the street. A yellow beam and a waving passenger mark the pickup; a green beam marks the destination. Stop within 9 m (< 1.5 m/s) to pick up or drop off.
+- Pay = the meter (`Prices.TaxiFare`: 0.900 DT + 0.650 DT/km, rounded up to 100 millimes) plus a tip: 15 % on time and smooth (20 % for someone in a hurry), nothing when late or after more than two bumps; tourists round up to the dinar. A tipped ride earns +1 reputation. A fare waiting 4 minutes gives up.
+- Passengers speak Derja with a subtitle: hello, then a mood line (in a hurry, chatty, "is the meter on?", lost tourist), "easy, this isn't a rally!" on bumps, thanks or "you took your time…".
+- Not yet: arguments over the meter, the shortcut bonus, the taxi lottery, real passenger models.
+
+**HUD and phone** (`Tunisia.UI.GameHud`, UI Toolkit built in code, `Assets/UI/AhlaPanelSettings.asset`): clock with weekday and weather, wallet with the last change, the job panel, subtitles and notices; the phone (**P** / gamepad Start) has Jobs, Messages (Khalti and Uncle Hédi write on arrival) and Language (Derja / Français / English). All text comes from `Tunisia.Core.Loc`; Derja is written in the Latin chat alphabet (3 = ع, 7 = ح, 9 = ق, 5 = خ) until an Arabic-capable font is added. Everything reaches the HUD through EventBus events (`JobHudChanged`, `SubtitleShown`, `ToastShown`, `PhoneMessage`, `JobStatsChanged`).
+
 **Progression:**
 - Neighbourhood reputation ("wled el houma") instead of a wanted level.
 - Dinars, used to buy unlocks (chechia, Friday jebba, a jersey in club colours).

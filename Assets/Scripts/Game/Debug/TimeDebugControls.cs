@@ -9,7 +9,7 @@ namespace Tunisia.Game.DebugTools
     public sealed class TimeDebugControls : MonoBehaviour
     {
         static readonly float[] Speeds = { 1f, 10f, 60f };
-        public bool showOverlay = true;
+        public bool showOverlay = false;   // the HUD shows the clock; F3 adds the debug line
         int speedIndex;
         GUIStyle style;
 
@@ -53,7 +53,7 @@ namespace Tunisia.Game.DebugTools
             var t = clock.Now;
             string text = $"{t}  {t.Season}  sunrise {Hm(t.Sunrise)} sunset {Hm(t.Sunset)}  ×{clock.speed:0}\n" +
                           "F6 +1h · F7 next phase · F8 speed · F3 hide";
-            GUI.Label(new Rect(12, 8, 900, 44), text, style);
+            GUI.Label(new Rect(28, 130, 900, 44), text, style);
         }
 
         static string Hm(float h) => $"{(int)h:00}:{(int)((h % 1f) * 60f):00}";

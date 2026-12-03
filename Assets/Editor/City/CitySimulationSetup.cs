@@ -127,6 +127,8 @@ namespace Tunisia.EditorTools.City
             EditorUtility.SetDirty(clock);
             EditorUtility.SetDirty(registry);
             EditorSceneManager.MarkSceneDirty(sim.scene);
+
+            GameplaySetup.EnsureGameplayObjects();
         }
 
         /// Edit-mode preview of a time of day (for captures): lights the scene as the SunController

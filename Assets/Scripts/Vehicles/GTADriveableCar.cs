@@ -43,6 +43,21 @@ namespace Tunisia.Vehicles
             rb.centerOfMass = new Vector3(0f, -0.25f, 0f); // Low center of mass prevents flipping
         }
 
+        /// Raised when the occupied car hits something hard (impact speed in m/s). Jobs use it for tips.
+        public event System.Action<float> Bumped;
+
+        void OnEnable() { if (!TrafficManager.Obstacles.Contains(transform)) TrafficManager.Obstacles.Add(transform); }
+        void OnDisable() => TrafficManager.Obstacles.Remove(transform);
+
+        void OnCollisionEnter(Collision c)
+        {
+            float impact = c.relativeVelocity.magnitude;
+            if (isOccupied && impact > 3f && Vector3.Dot(c.GetContact(0).normal, Vector3.up) < 0.6f) Bumped?.Invoke(impact);
+        }
+
+        /// Speed along the ground in m/s, whatever the direction.
+        public float GroundSpeed => rb != null ? new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude : Mathf.Abs(currentSpeed);
+
         void Update()
         {
             if (!isOccupied) return;

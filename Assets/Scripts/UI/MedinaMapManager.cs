@@ -518,11 +518,11 @@ namespace Tunisia.UI
                 }
             }
 
-            // Closed State: Render stylish clickable HUD button in top-left
+            // Closed State: a small clickable hint in the bottom-left (the HUD owns the top corners)
             if (!isMapOpen)
             {
                 GUI.backgroundColor = new Color(0.10f, 0.14f, 0.20f, 0.85f);
-                if (GUI.Button(new Rect(18, 18, 140, 38), "🗺️ [TAB] CARTE", hintStyle))
+                if (GUI.Button(new Rect(18, Screen.height - 56, 140, 38), "[TAB] CARTE", hintStyle))
                 {
                     ToggleMap();
                 }
