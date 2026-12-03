@@ -45,6 +45,7 @@ namespace Tunisia.EditorTools.City
             // The uncle's taxi, parked at the kerb near the player.
             var taxi = GameObject.Find("PlayerTaxi");
             if (taxi == null) taxi = BuildPlayerTaxi();
+            else RebuildTaxiBody(taxi);
             var player = GameObject.FindWithTag("Player");
             if (player != null && TryKerbSpot(player.transform.position, out var pos, out var rot))
             {
@@ -124,6 +125,7 @@ namespace Tunisia.EditorTools.City
             var body = new GameObject("Body");
             body.transform.SetParent(go.transform, false);
             CarBodies.Build(body.transform, TrafficKind.TaxiJaune, CarBodies.TaxiYellow, MaterialAsset);
+            PersistMeshes(body.transform);
             var box = go.AddComponent<BoxCollider>();
             box.size = new Vector3(1.8f, 1.5f, CarBodies.LengthOf(TrafficKind.TaxiJaune));
             box.center = new Vector3(0f, 0.75f, 0f);
@@ -137,6 +139,41 @@ namespace Tunisia.EditorTools.City
             foreach (Transform part in body.transform)
                 if (part.name == "Wheel") (part.localPosition.z > 0 ? car.frontWheels : car.rearWheels).Add(part);
             return go;
+        }
+
+        /// Replaces an older taxi body (the box placeholder) with the current generated one.
+        static void RebuildTaxiBody(GameObject taxi)
+        {
+            var holder = taxi.transform.Find("Body");
+            if (holder == null) return;
+            var mf = holder.GetComponentInChildren<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null && mf.sharedMesh.name.StartsWith("CarBody_")) return;   // already current
+            for (int i = holder.childCount - 1; i >= 0; i--) Object.DestroyImmediate(holder.GetChild(i).gameObject);
+            CarBodies.Build(holder, TrafficKind.TaxiJaune, CarBodies.TaxiYellow, MaterialAsset);
+            PersistMeshes(holder);
+            var car = taxi.GetComponent<GTADriveableCar>();
+            if (car != null)
+            {
+                car.frontWheels.Clear(); car.rearWheels.Clear();
+                foreach (Transform part in holder)
+                    if (part.name == "Wheel") (part.localPosition.z > 0 ? car.frontWheels : car.rearWheels).Add(part);
+                EditorUtility.SetDirty(car);
+            }
+        }
+
+        /// Saves generated car meshes as assets so the scene references them instead of embedding them.
+        static void PersistMeshes(Transform root)
+        {
+            if (!AssetDatabase.IsValidFolder(VehicleFolder)) AssetDatabase.CreateFolder("Assets/Data", "Vehicles");
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+            {
+                var mesh = mf.sharedMesh;
+                if (mesh == null || AssetDatabase.Contains(mesh)) continue;
+                string path = $"{VehicleFolder}/{mesh.name}.asset";
+                var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (existing != null) AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(mesh, path);
+            }
         }
 
         /// A kerbside spot on the Avenue Bourguiba carriageway nearest to a position.

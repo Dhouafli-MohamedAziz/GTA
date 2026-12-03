@@ -11,7 +11,6 @@ namespace Tunisia.Game.EasterEggs
         public const string Ahla = "AHLA";
         string typed = "";
         GameObject bachee;
-        Material paint, glass, tyre, white;
 
         void OnEnable() { if (Keyboard.current != null) Keyboard.current.onTextInput += OnChar; }
         void OnDisable() { if (Keyboard.current != null) Keyboard.current.onTextInput -= OnChar; }
@@ -59,17 +58,17 @@ namespace Tunisia.Game.EasterEggs
             Achievements.Unlock("ahla_404");
         }
 
+        readonly System.Collections.Generic.Dictionary<Color, Material> mats = new System.Collections.Generic.Dictionary<Color, Material>();
+
         Material Mat(Color c)
         {
-            if (c == CarBodies.Glass) return glass != null ? glass : glass = CarBodies.NewMaterial(c);
-            if (c == CarBodies.Tyre) return tyre != null ? tyre : tyre = CarBodies.NewMaterial(c);
-            if (c == Color.white) return white != null ? white : white = CarBodies.NewMaterial(c);
-            return paint != null ? paint : paint = CarBodies.NewMaterial(c);
+            if (!mats.TryGetValue(c, out var m) || m == null) mats[c] = m = CarBodies.NewMaterial(c);
+            return m;
         }
 
         void OnDestroy()
         {
-            foreach (var m in new[] { paint, glass, tyre, white }) if (m != null) Destroy(m);
+            foreach (var m in mats.Values) if (m != null) Destroy(m);
         }
     }
 }
