@@ -7,7 +7,6 @@
         "Tunisia.Player",
         "Tunisia.Vehicles",
         "Tunisia.AI",
-        "Tunisia.Combat",
         "Tunisia.Audio",
         "Tunisia.UI"
     ],

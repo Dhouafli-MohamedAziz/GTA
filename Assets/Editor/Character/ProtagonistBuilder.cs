@@ -294,9 +294,6 @@ namespace Tunisia.EditorTools.Character
                 anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                 if (inst.GetComponent<FootIK>() == null) inst.AddComponent<FootIK>();
 
-                // ---- pistol in the right hand
-                AttachPistol(inst, anim, mats);
-
                 var prefab = PrefabUtility.SaveAsPrefabAsset(inst, PrefabPath);
                 return prefab;
             }
@@ -637,39 +634,6 @@ namespace Tunisia.EditorTools.Character
                 }
         }
 
-        // ---------------------------------------------------------------- pistol
-
-        static void AttachPistol(GameObject inst, Animator anim, Mats mats)
-        {
-            var hand = anim.GetBoneTransform(HumanBodyBones.RightHand);
-            if (hand == null) return;
-            // Pose is solved every frame from the hand bones by ProtagonistController.
-            var pistol = BuildPistolObject(mats);
-            pistol.transform.SetParent(hand, false);
-        }
-
-        static GameObject BuildPistolObject(Mats mats)
-        {
-            var mb = new Tunisia.World.City.MeshBuffer();
-            // Local frame: +Z barrel, +Y up; origin at the grip (where the palm holds it).
-            var R = Vector3.right; var U = Vector3.up; var F = Vector3.forward;
-            mb.Box(Tunisia.World.City.M.Metal, new Vector3(0f, 0.075f, 0.055f), R, U, F, new Vector3(0.015f, 0.019f, 0.095f), true);      // slide
-            mb.Box(Tunisia.World.City.M.Metal, new Vector3(0f, 0.045f, 0.06f), R, U, F, new Vector3(0.014f, 0.012f, 0.08f), true);       // frame
-            mb.Cylinder(Tunisia.World.City.M.Metal, new Vector3(0f, 0.075f, 0.15f), F, 0.006f, 0.006f, 0.004f, 10, true, false);         // muzzle
-            Vector3 gripAxis = (U - F * 0.28f).normalized;
-            Vector3 gripFwd = Vector3.Cross(R, gripAxis);
-            mb.Box(Tunisia.World.City.M.Hands, new Vector3(0f, -0.005f, -0.012f), R, gripAxis, gripFwd, new Vector3(0.016f, 0.055f, 0.022f), true); // grip
-            mb.Box(Tunisia.World.City.M.Metal, new Vector3(0f, 0.022f, 0.035f), R, U, F, new Vector3(0.004f, 0.012f, 0.02f), true);      // trigger guard
-            var mesh = mb.ToMesh("Pistol_Mesh", out var ids, false);
-            string path = Gen + "/Pistol_Mesh.asset";
-            if (AssetDatabase.LoadAssetAtPath<Mesh>(path) != null) AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(mesh, path);
-            var go = new GameObject("Pistol");
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterials = ids.Select(i => i == Tunisia.World.City.M.Hands ? mats.GunGrip : mats.GunMetal).ToArray();
-            return go;
-        }
-
         // ================================================================ animator
 
         static AnimationClip Clip(string n) =>
@@ -879,9 +843,6 @@ namespace Tunisia.EditorTools.Character
             var pc = player.GetComponent<ProtagonistController>();
             if (pc == null) pc = player.AddComponent<ProtagonistController>();
             pc.animator = inst.GetComponent<Animator>();
-            var pistol = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Pistol");
-            pc.pistol = pistol != null ? pistol.gameObject : null;
-            if (pistol != null) pistol.gameObject.SetActive(false);
             EditorUtility.SetDirty(pc);
             EditorSceneManager.MarkSceneDirty(player.scene);
         }

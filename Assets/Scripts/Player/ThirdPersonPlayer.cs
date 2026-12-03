@@ -28,7 +28,7 @@ public class ThirdPersonPlayer : MonoBehaviour
     public Component currentVehicle;
 
     [Header("Character hooks (driven by ProtagonistController)")]
-    [Tooltip("Scales movement speed (crouch, aiming, attacks).")]
+    [Tooltip("Scales movement speed (crouch, interactions).")]
     public float speedMultiplier = 1f;
     [Tooltip("When > 0 the character is pushed forward at this speed (roll / dodge).")]
     public float forcedForwardSpeed = 0f;
@@ -44,6 +44,7 @@ public class ThirdPersonPlayer : MonoBehaviour
     float yaw, pitch = 15f, verticalSpeed, turnVelocity, planarSpeed;
     Vector3 carCamVel;
     Vector3 lastMoveDir = Vector3.forward;
+    Vector3 spawnPoint;
 
     void Start()
     {
@@ -66,6 +67,7 @@ public class ThirdPersonPlayer : MonoBehaviour
             verticalSpeed = 0f;
         }
         if (cc != null) cc.enabled = true;
+        spawnPoint = transform.position;
     }
 
     void Update()
@@ -73,14 +75,7 @@ public class ThirdPersonPlayer : MonoBehaviour
         // If map is open or input is locked, freeze character movement and camera look
         if (isInputLocked) return;
 
-        bool toggleVehicle = false;
-#if ENABLE_INPUT_SYSTEM
-        var kb = Keyboard.current;
-        if (kb != null && kb.fKey.wasPressedThisFrame) toggleVehicle = true;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-        try { if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Return)) toggleVehicle = true; } catch {}
-#endif
+        bool toggleVehicle = Tunisia.Player.GameInput.VehiclePressed;
 
         // 1. Vehicle Driving State
         if (currentVehicle != null)
@@ -99,63 +94,23 @@ public class ThirdPersonPlayer : MonoBehaviour
             if (currentVehicle != null) return;
         }
 
-        float mouseX = 0f;
-        float mouseY = 0f;
-        float h = 0f;
-        float v = 0f;
-        bool jump = false;
-        bool sprint = false;
-        bool turbo = false;
-
+        // Cursor: Escape frees it, a click captures it again.
 #if ENABLE_INPUT_SYSTEM
-        var keyboard = Keyboard.current;
-        var mouse = Mouse.current;
-        if (keyboard != null)
-        {
-            if (keyboard.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
-            // Support both QWERTY (WASD) and AZERTY (ZQSD) + Arrow keys
-            if (keyboard.wKey.isPressed || keyboard.zKey.isPressed || keyboard.upArrowKey.isPressed) v += 1f;
-            if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) v -= 1f;
-            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) h += 1f;
-            if (keyboard.aKey.isPressed || keyboard.qKey.isPressed || keyboard.leftArrowKey.isPressed) h -= 1f;
-            if (keyboard.spaceKey.wasPressedThisFrame) jump = true;
-            if (keyboard.leftShiftKey.isPressed) sprint = true;
-            if (keyboard.leftCtrlKey.isPressed || keyboard.eKey.isPressed) turbo = true;
-        }
-        if (mouse != null)
-        {
-            if (mouse.leftButton.wasPressedThisFrame && !isInputLocked) Cursor.lockState = CursorLockMode.Locked;
-            Vector2 delta = mouse.delta.ReadValue() * 0.1f;
-            mouseX = delta.x;
-            mouseY = delta.y;
-        }
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
 #endif
-
-#if ENABLE_LEGACY_INPUT_MANAGER
-        try
-        {
-            if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
-            if (Input.GetMouseButtonDown(0) && !isInputLocked) Cursor.lockState = CursorLockMode.Locked;
-
-            // Direct key checks for AZERTY (Z, Q) and QWERTY (W, A)
-            if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.Z) || Input.GetKey(KeyCode.UpArrow)) v += 1f;
-            if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) v -= 1f;
-            if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) h += 1f;
-            if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.LeftArrow)) h -= 1f;
-
-            if (Mathf.Abs(mouseX) < 0.001f) mouseX = Input.GetAxis("Mouse X");
-            if (Mathf.Abs(mouseY) < 0.001f) mouseY = Input.GetAxis("Mouse Y");
-            if (!jump) jump = Input.GetButtonDown("Jump") || Input.GetKeyDown(KeyCode.Space);
-            if (!sprint) sprint = Input.GetKey(KeyCode.LeftShift);
-            if (!turbo) turbo = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.E);
-        }
-        catch { }
-#endif
+        Vector2 look = Tunisia.Player.GameInput.Look;
+        Vector2 stick = Tunisia.Player.GameInput.Move;
+        float mouseX = look.x, mouseY = look.y;
+        float h = stick.x, v = stick.y;
+        bool jump = Tunisia.Player.GameInput.JumpPressed;
+        bool sprint = Tunisia.Player.GameInput.SprintHeld;
+        bool turbo = Tunisia.Player.GameInput.TurboHeld;
 
         yaw += mouseX * mouseSensitivity;
         pitch = Mathf.Clamp(pitch - mouseY * mouseSensitivity, -10f, 60f);
 
-        Vector3 input = new Vector3(h, 0f, v).normalized;
+        Vector3 input = Vector3.ClampMagnitude(new Vector3(h, 0f, v), 1f);   // analogue stick: partial tilt = slower
         float targetSpeed = 0f;
 
         Vector3 moveDir = transform.forward;
@@ -175,7 +130,7 @@ public class ThirdPersonPlayer : MonoBehaviour
             float target = Mathf.Atan2(input.x, input.z) * Mathf.Rad2Deg + yaw;
             float angle = Mathf.SmoothDampAngle(transform.eulerAngles.y, target, ref turnVelocity, turnSmoothTime);
             transform.rotation = Quaternion.Euler(0f, angle, 0f);
-            targetSpeed = turbo ? turboSpeed : (sprint ? runSpeed : walkSpeed);
+            targetSpeed = (turbo ? turboSpeed : (sprint ? runSpeed : walkSpeed)) * input.magnitude;
         }
         targetSpeed *= speedMultiplier;
         if (forcedForwardSpeed > 0f) { targetSpeed = forcedForwardSpeed; moveDir = transform.forward; }
@@ -207,11 +162,11 @@ public class ThirdPersonPlayer : MonoBehaviour
         move.y = verticalSpeed;
         cc.Move(move * Time.deltaTime);
 
-        // Void recovery: if character ever falls below map, respawn safely on the promenade
+        // Void recovery: if the character ever falls below the map, return to the scene spawn point
         if (transform.position.y < -10f)
         {
             cc.enabled = false;
-            transform.position = new Vector3(-45f, 1.25f, 0f);
+            transform.position = spawnPoint;
             verticalSpeed = 0f;
             cc.enabled = true;
         }

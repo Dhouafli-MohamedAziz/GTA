@@ -1,0 +1,104 @@
+# Ahla Tunis: game design
+
+A cozy, **non-violent** life-sim set in real Tunis (centre-ville and the eastern Medina). You play a young Tunisian coming home after years abroad. Family and friends keep handing you odd jobs, and through those jobs you rediscover the city. The city runs on a clock: cafés open at dawn, the midday heat empties the streets, the evening *kharja* fills Avenue Bourguiba, and the calendar brings Fridays, Ramadan nights and festivals.
+
+**Target:** a 20–30 minute vertical slice called *"One day in Tunis"*, from dawn to night.
+
+## Pillars: what Tunis is about
+Every feature must serve at least one pillar.
+
+| # | Pillar | Shows up as |
+|---|---|---|
+| 1 | **Two cities, 30 seconds apart** | The French-era Ville Nouvelle (Art Nouveau and Art Deco, ficus-shaded Bourguiba) against the UNESCO Medina (souks, studded blue doors). Bab el Bhar is the threshold. |
+| 2 | **Café culture and the kharja** | Chairs facing the street, capucin and express, chkobba, shisha, people-watching on the evening promenade. |
+| 3 | **Street food** | Brik à l'œuf, lablabi, fricassé, kaskrout, bambalouni, harissa on everything. |
+| 4 | **Warm chaos** | Taxis jaunes, louage callers, Peugeot 103 mopeds, honking choruses, double parking. |
+| 5 | **Light and colour** | White and blue, ficus shade, golden hour, starling murmurations at dusk, jasmine (*mechmoum*) in summer. |
+| 6 | **Hospitality and family** | "Ahla w sahla", the aunt asking "klit?", everyone knows someone. |
+| 7 | **Rhythm** | The adhan, Fridays, Ramadan nights, summer *zmagria* (the diaspora coming home), festivals (the JCC film festival in December). |
+
+## Guardrails
+- **No violence and no politics.** The Combat module has been removed. Satire stays gentle and everyday.
+- **No real brands, companies or clubs.** Use fictional names and signage. Football clubs are shown by colour only (red-yellow, red-white) with no crests.
+- **Religion is respected.** The adhan is ambience only. It is never the punchline of a joke and never a gameplay trigger.
+- **Language:** dialogue and barks in Tunisian Derja, with FR and EN subtitles.
+- **Assets:** CC0 or licensed only, logged in the licence list.
+
+## The protagonist and cast
+- **Protagonist:** the existing original character (olive bomber jacket), back from abroad. Their name is not chosen yet.
+  - The phone is the UI hub: map, jobs, messages, photo mode, achievements.
+- **Khalti (the aunt):** errands, food, phone calls at the worst moments.
+- **The cousin who runs the café:** the café job and the chkobba crowd.
+- **The taxi-driver uncle:** taxi jaune shifts.
+- **The chkobba grandmaster:** has a weakness for a kaskrout.
+- **Street regulars:** a bambalouni seller, a jasmine seller, a shoe-shiner, a kiosk owner.
+- **A lost tourist couple:** they keep turning up and ask for directions.
+
+## Core loop: odd jobs
+1. **Taxi jaune shift.** Fares, chatty passengers, arguments over the meter, a shortcut bonus.
+2. **Mobylette delivery.** Lablabi and fricassé in the lunch rush through the Medina alleys.
+3. **Khalti's errands.** A shopping list at Marché Central and a haggling mini-game in the souk.
+4. **Tourist guide.** Lead the tourists to landmarks and answer short facts quizzes.
+5. **Postcard hunt.** Photo-mode collectibles that need the right place *and* time.
+6. **Café life.** The chkobba mini-game and ordering a capucin. Sitting at the café passes time.
+
+**Progression:**
+- Neighbourhood reputation ("wled el houma") instead of a wanted level.
+- Dinars, used to buy unlocks (chechia, Friday jebba, a jersey in club colours).
+
+## The simulation (main focus)
+- **WorldClock**
+  - Phases: Dawn, Morning, Midday lull, Afternoon, Maghrib, Evening kharja, Night.
+  - It also tracks the weekday, the season, and Ramadan and festival flags.
+  - Every system listens to it through the `EventBus`.
+- **POIs:** cafés, kiosks, Marché Central, the theatre, Bab Bhar, souks. They come from OSM tags plus hand-authored places, and each has opening hours and slots.
+- **NPC personas with daily plans.** Crowd density follows an hourly curve: the morning rush, the summer midday lull, the kharja peak, Friday noon in the Medina.
+- **Traffic** on a lane graph built from OSM roads, with traffic lights, taxis, louages, buses, mopeds and the Peugeot 404 bâchée.
+- **Weather:** mostly sun, rain showers with instant flooding, and the summer chehili (sirocco) dust haze.
+
+## Events
+- **Daily:** cafés open at dawn, adhan ambience, the midday lull, starlings at maghrib, the evening kharja, late-night shisha.
+- **Weekly:** Friday in the Medina; Sunday family strolls on Bourguiba.
+- **Calendar:**
+  - Ramadan nights: iftar hush, then life; zlabia and mkharek; Medina Festival concerts.
+  - JCC: a red carpet at the Théâtre Municipal.
+  - Derby night: fan convoys in club colours.
+  - Summer: jasmine sellers and zmagri cars.
+- **Random:**
+  - a wedding *zaffa* convoy with darbouka,
+  - a cat stealing a fish at the market,
+  - a honk chorus behind a double-parked car,
+  - a lost tourist asking for directions,
+  - a kids' football match,
+  - a rain flash-flood,
+  - a louage caller shouting "Sousse! Sousse! wa7ed!".
+
+## Easter eggs (phone "achievements" tab)
+1. **Taxi lottery.** Most taxis refuse your destination. Achievement: "First-try taxi".
+2. **The Eid sheep** on a balcony, or in the lift, to return to its owner.
+3. **"Professional Observer".** 10 in-game hours on café chairs facing the street.
+4. **The paperwork quest.** "One more photocopy and a *timbre fiscal*." Reward: "Bureaucratic Black Belt".
+5. **Starlings vs. your freshly washed car** under the ficus trees at dusk.
+6. **Harissa power-up.** 30 s of turbo sprint, with sweat and a red screen tint.
+7. **Khalti calls at the worst moment:** "Klit?"
+8. **"Le Pacha".** A legendary orange cat hidden in 7 rotating spots.
+9. **The chkobba grandmaster** only loses if you bring him a kaskrout first.
+10. **Brik à l'œuf mini-game.** Don't drip the yolk on your shirt.
+11. **The football on the balcony.** The grandmother throws it back… or keeps it.
+12. **Cheat code `AHLA`** spawns a Peugeot 404 bâchée.
+13. **"Radio Harissa FM".** A fictional car radio with parody ads.
+
+## Milestones
+**Order:** M0 → (M1 + M2 time of day) → NPC sim, traffic, taxi job, phone → events and easter eggs → audio → polish.
+
+| Milestone | Scope |
+|---|---|
+| **M0 Foundations** | Skills, CLAUDE.md, scene hygiene, modules, combat removed, Input System. |
+| **M1 Simulation core** | WorldClock, POI registry, pedestrian NavMesh, NPC personas, traffic lane graph, economy, weather, saves. |
+| **M2 Graphics** | Time-of-day lighting, night emissives and pooled lights, facade richness and decals, covered souks, starlings and pigeons, GI evaluation, a 60 fps budget. |
+| **M3 Characters** | The cast, NPC outfit variants, Derja / FR / EN dialogue tables. |
+| **M4 Gameplay** | Activities (state machines), progression, the UI Toolkit HUD and phone, a minimap. |
+| **M5 Events** | Daily, weekly and calendar events, and the random-event director. |
+| **M6 Easter eggs** | The list above. |
+| **M7 Audio** | Audio zones, mixer snapshots by area and phase, CC0 or licensed sources. |
+| **M8 Polish** | The "One day in Tunis" slice, a Timeline trailer, photo mode, playtests. |

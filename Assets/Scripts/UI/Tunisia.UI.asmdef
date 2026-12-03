@@ -3,13 +3,20 @@
     "rootNamespace": "Tunisia.UI",
     "references": [
         "Tunisia.Core",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Tunisia.Player",
+        "Tunisia.Vehicles",
+        "Tunisia.World",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],

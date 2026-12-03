@@ -2,7 +2,8 @@
     "name": "Tunisia.Vehicles",
     "rootNamespace": "Tunisia.Vehicles",
     "references": [
-        "Tunisia.Core"
+        "Tunisia.Core",
+        "Tunisia.Player"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -65,4 +65,4 @@ Every building keeps only a silhouette (LOD1) and a collider in the scene (~2.9 
 - OSM has few real footprints downtown; most blocks are procedural infill around real streets.
 - Interiors of the Medina are approximated with courtyard houses; souk covered streets are not modelled yet.
 - Hôtel du Lac is built from OSM; confirm whether it should remain (demolition was planned).
-- The Player spawn (0, 1.1, -18) now sits on the fountain island; move it if needed (gameplay).
+- The Player spawns on the Avenue Bourguiba promenade at (-65, 1.2, -10), facing the Clock Tower. If it falls through the map, it is returned to that spawn point.

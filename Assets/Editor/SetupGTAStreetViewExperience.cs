@@ -2,6 +2,9 @@ using System.IO;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using Tunisia.UI;
+using Tunisia.Vehicles;
+using Tunisia.World.Lighting;
 
 public static class SetupGTAStreetViewExperience
 {

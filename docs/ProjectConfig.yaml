@@ -1,0 +1,9 @@
+# Read by the uw-* skills in .claude/skills (devdavv/unity-ai-workflow).
+architecture_pattern: "so-first"   # ScriptableObject config + the static EventBus in Tunisia.Core; no DI container
+feel_tools:
+  tweening: "none"                 # use async Awaitable; no DOTween or PrimeTween installed
+  feedback_system: "none"
+  audio: "unity"                   # Unity AudioMixer, no FMOD/Wwise
+  camera: "custom"                 # ThirdPersonPlayer orbit/chase camera; no Cinemachine
+mcp:
+  unity_mcp: false                 # this project's Unity MCP has no refresh_unity; see CLAUDE.md (Unity_RunCommand + AssetDatabase.Refresh)
