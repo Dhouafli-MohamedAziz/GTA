@@ -56,14 +56,25 @@ namespace Tunisia.World.City
             ResetLods();
 #if UNITY_EDITOR
             if (!Application.isPlaying) UnityEditor.EditorApplication.update += EditorTick;
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaving += OnSceneSaving;
 #endif
         }
+
+#if UNITY_EDITOR
+        // Streamed LOD0 is DontSave: drop it before a save so LOD groups are not written with
+        // dangling LOD0 entries. The editor tick reloads it on the next frames.
+        void OnSceneSaving(UnityEngine.SceneManagement.Scene scene, string path)
+        {
+            if (this != null && gameObject.scene == scene) UnloadAll();
+        }
+#endif
 
         void OnDisable()
         {
             active.Remove(this);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.update -= EditorTick;
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaving -= OnSceneSaving;
 #endif
             UnloadAll();
         }
