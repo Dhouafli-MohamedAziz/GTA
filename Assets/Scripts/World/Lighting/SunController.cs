@@ -35,6 +35,8 @@ namespace Tunisia.World.Lighting
         /// 0 at night, 1 in full daylight. NightGlow and other systems read this.
         public float Daylight { get; private set; } = 1f;
         public float SunElevation { get; private set; } = 45f;
+        /// The runtime copy of the sky material (null in edit mode); WeatherController greys it.
+        public Material RuntimeSky => runtimeSky;
 
         Light sun;
         Material sourceSky, runtimeSky;

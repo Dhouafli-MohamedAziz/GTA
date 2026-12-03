@@ -86,6 +86,10 @@ namespace Tunisia.EditorTools.City
                 pool.lightSet = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
                 pool.sun = controller;
                 EditorUtility.SetDirty(pool);
+                var weather = Get<WeatherController>(sim);
+                weather.sun = controller;
+                weather.materialSet = materialSet;
+                EditorUtility.SetDirty(weather);
             }
             else Debug.LogWarning("[TunisCity] No directional light: time-of-day lighting was not set up.");
 

@@ -49,6 +49,7 @@ Generated meshes live in `Assets/Generated/City/Meshes/` and are git-ignored: re
 - `SunController` (on the directional light) follows the real sun path over Tunis and grades the sun, a moon after dark, the trilight ambient, fog, reflections and sky exposure. It uses a runtime copy of the sky material.
 - `NightGlow` raises the emission of the lamp glass, shopfronts, clock dials and traffic lights at night. It changes the shared materials only in Play mode and restores them afterwards.
 - `StreetLightPool` lights the 32 lamps nearest the camera with shadowless point lights after dusk (Forward+). The ~900 lamp heads are recorded by `PropGenerator` during the build into `Assets/Generated/City/TunisCity_StreetLights.asset`.
+- `WeatherController` applies the day's `WeatherForecast` (deterministic per day and season): clear most days; cloudy (grey sky, soft shadows); a rain shower of 30 min to 2 h between 07:00 and 18:00 with rain around the camera and roads that dry over 2 game hours; the summer chehili (warm dust haze). Tunis odds: rain on 25% of winter days, 2% in summer; chehili on 15% of summer days. Set `forceKind` and call `Reroll()` to preview (a forced shower lasts all day).
 - Debug: F3 overlay, F6 +1 h, F7 next phase, F8 1× / 10× / 60× (`TimeDebugControls`, editor and development builds only).
 - Edit-mode captures: `using (CitySimulationSetup.PreviewTime(18.5f)) CityShowcase.Capture(...)`.
 
