@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14fe4689ba349be458fb18aa524d347f, type: 3}
+  m_Name: CafeRegular
+  m_EditorClassIdentifier: Tunisia.AI::Tunisia.AI.Persona
+  displayNameFr: "Habitu\xE9 du caf\xE9"
+  crowdShare: 1.4
+  activeIn: -1
+  walkSpeed: {x: 1, y: 1.25}
+  strollWeight: 0.5
+  strollIn: 96
+  visits:
+  - place: 0
+    when: -1
+    weight: 6
+    fridayBonus: 0
+    stayMinutes: {x: 45, y: 150}
+  - place: 1
+    when: 96
+    weight: 0.5
+    fridayBonus: 0
+    stayMinutes: {x: 3, y: 8}
+  - place: 12
+    when: 8
+    weight: 0.5
+    fridayBonus: 4
+    stayMinutes: {x: 20, y: 40}
+  outfitColors:
+  - {r: 0.41960785, g: 0.35686275, b: 0.29411766, a: 1}
+  - {r: 0.5411765, g: 0.47843137, b: 0.4, a: 1}
+  - {r: 0.24705882, g: 0.30980393, b: 0.24705882, a: 1}
+  - {r: 0.7882353, g: 0.7490196, b: 0.65882355, a: 1}

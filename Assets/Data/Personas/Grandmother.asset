@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14fe4689ba349be458fb18aa524d347f, type: 3}
+  m_Name: Grandmother
+  m_EditorClassIdentifier: Tunisia.AI::Tunisia.AI.Persona
+  displayNameFr: Hajja
+  crowdShare: 0.5
+  activeIn: 54
+  walkSpeed: {x: 0.7, y: 0.95}
+  strollWeight: 0.4
+  strollIn: 32
+  visits:
+  - place: 2
+    when: 6
+    weight: 5
+    fridayBonus: 0
+    stayMinutes: {x: 30, y: 60}
+  - place: 12
+    when: 24
+    weight: 1
+    fridayBonus: 3
+    stayMinutes: {x: 20, y: 40}
+  - place: 1
+    when: 4
+    weight: 1
+    fridayBonus: 0
+    stayMinutes: {x: 3, y: 8}
+  outfitColors:
+  - {r: 0.9607843, g: 0.9490196, b: 0.91764706, a: 1}
+  - {r: 0.9137255, g: 0.89411765, b: 0.84705883, a: 1}

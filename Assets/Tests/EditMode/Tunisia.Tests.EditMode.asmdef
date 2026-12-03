@@ -4,7 +4,8 @@
     "references": [
         "Tunisia.Core",
         "Tunisia.World",
-        "Unity.AI.Navigation"
+        "Unity.AI.Navigation",
+        "Tunisia.AI"
     ],
     "includePlatforms": [
         "Editor"

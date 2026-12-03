@@ -29,3 +29,7 @@ sysinfo.txt
 
 # Playwright MCP captures (contain Google Maps imagery: design reference only, never ship or commit).
 /.playwright-mcp/
+
+# Pedestrian NavMesh: baked in ~10 s by the city build (Tunisia > City > Bake Pedestrian NavMesh).
+/Assets/Generated/City/TunisCity_PedestrianNavMesh.asset
+/Assets/Generated/City/TunisCity_PedestrianNavMesh.asset.meta

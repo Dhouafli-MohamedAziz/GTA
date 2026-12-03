@@ -57,6 +57,12 @@ incl. pseudo-script shop signs and the Tunisian flag), `CityMaterialLibrary` (UR
 `TunisCityBuildMenu` (menu, mesh packing, GTA look, `CityShowcase.Capture` for review renders),
 `CitySimulationSetup` (POI database, the `CitySimulation` object, sun and night-glow wiring, `PreviewTime`).
 
+### Residents (`Tunisia.AI`)
+- **Pedestrian NavMesh** (`PedestrianNavMeshBaker`, baked by every city build, ~10 s, git-ignored): sidewalks, plazas, kerbs and Medina alleys are walkable; asphalt is the "Road" area (cost 6), so people cross streets but prefer the pavement; buildings block. Loaded by the `NavMeshSurface` on `CitySimulation`. Long routes (> ~400 m) can come back partial, so trips stay local.
+- **Personas** (`Assets/Data/Personas`, created by `PersonaLibrary`, tune them in the Inspector): commuter, café regular, Khalti at the market, lost tourist, student, Hajja. Each lists which places it visits in which phases, for how long, plus a Friday bonus (the mosque at midday).
+- **`CityResident`** loops plan → walk → stay → plan using `ResidentPlanner` (one of the three nearest open places of the chosen type within 300 m, or a stroll).
+- **`PedestrianCrowd`** sizes the crowd to `GameConfig.maxPedestrians × CrowdDensity` (morning rush 0.8, midday lull 0.5 / 0.3 in summer, kharja 1.0, night 0.06), spawns on pavements out of sight, and recycles people more than 90 m from the player. Bodies are tinted capsules until the M3 characters.
+
 ## Streaming (performance)
 
 Every building keeps only a silhouette (LOD1) and a collider in the scene (~2.9 M vertices for

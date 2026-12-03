@@ -70,6 +70,8 @@ namespace Tunisia.EditorTools.City
                 CitySimulationSetup.SavePoiDatabase(stats.Pois);
                 CitySimulationSetup.SaveStreetLights(stats.StreetLights);
                 CitySimulationSetup.EnsureSceneObjects();
+                EditorUtility.DisplayProgressBar("Tunis Centre-Ville", "Baking the pedestrian NavMesh", 0.99f);
+                PedestrianNavMeshBaker.Bake();
                 EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
                 Debug.Log($"<color=#7CFC00>[TunisCity]</color> Built in {sw.Elapsed.TotalSeconds:F1}s — {stats}");
                 return stats;

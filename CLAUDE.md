@@ -16,7 +16,8 @@ All new code goes into one of these asmdefs and gets a `Tunisia.*` namespace. No
 
 ## Rules learned the hard way
 - **Never mark city objects BatchingStatic.** With the GPU Resident Drawer, they render black in Play mode.
-- **Generated meshes are git-ignored** (`Assets/Generated/City/Meshes`). After cloning, rebuild with *Tunisia > City > Build Tunis Centre-Ville (GTA)*.
+- **Generated meshes and the pedestrian NavMesh are git-ignored** (`Assets/Generated/City/Meshes`, `TunisCity_PedestrianNavMesh.asset`). After cloning, rebuild with *Tunisia > City > Build Tunis Centre-Ville (GTA)*.
+- **The NavMesh path search runs out of nodes on long routes** (> ~400 m comes back `PathPartial`). Keep NPC trips local; don't make the mesh finer.
 - **LOD0 facades are streamed** by `CityStreamer` and are never saved. Teleports and captures must call `CityStreamer.ForceLoadAround(pos, r)` first.
 - **The protagonist's quirks:**
   - The Player root is scaled to (0.7, 1, 0.7), and the avatar counter-scales.

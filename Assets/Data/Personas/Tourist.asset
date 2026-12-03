@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14fe4689ba349be458fb18aa524d347f, type: 3}
+  m_Name: Tourist
+  m_EditorClassIdentifier: Tunisia.AI::Tunisia.AI.Persona
+  displayNameFr: Touriste perdu
+  crowdShare: 0.6
+  activeIn: 124
+  walkSpeed: {x: 0.9, y: 1.2}
+  strollWeight: 1
+  strollIn: -1
+  visits:
+  - place: 14
+    when: 60
+    weight: 4
+    fridayBonus: 0
+    stayMinutes: {x: 10, y: 25}
+  - place: 15
+    when: 28
+    weight: 3
+    fridayBonus: 0
+    stayMinutes: {x: 10, y: 20}
+  - place: 13
+    when: 20
+    weight: 2
+    fridayBonus: 0
+    stayMinutes: {x: 10, y: 20}
+  - place: 0
+    when: -1
+    weight: 2
+    fridayBonus: 0
+    stayMinutes: {x: 20, y: 45}
+  - place: 2
+    when: 4
+    weight: 2
+    fridayBonus: 0
+    stayMinutes: {x: 15, y: 30}
+  - place: 10
+    when: 64
+    weight: 1
+    fridayBonus: 0
+    stayMinutes: {x: 30, y: 90}
+  - place: 9
+    when: 64
+    weight: 1
+    fridayBonus: 0
+    stayMinutes: {x: 30, y: 60}
+  outfitColors:
+  - {r: 0.9098039, g: 0.7529412, b: 0.49019608, a: 1}
+  - {r: 0.60784316, g: 0.75686276, b: 0.7372549, a: 1}
+  - {r: 0.95686275, g: 0.94509804, b: 0.73333335, a: 1}
+  - {r: 0.92941177, g: 0.41568628, b: 0.3529412, a: 1}

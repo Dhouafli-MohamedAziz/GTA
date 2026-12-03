@@ -1,119 +1,166 @@
-using System.Collections;
 using System.Collections.Generic;
+using Tunisia.Core;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// Keeps a fixed-size crowd alive around the player.
-/// Pedestrians that fall too far behind are recycled to a spot out of sight.
-public class PedestrianCrowd : MonoBehaviour
+namespace Tunisia.AI
 {
-    public GameObject[] pedestrianPrefabs;
-    public Transform player;
-    public int count = 40;
-    public float minSpawnDistance = 10f;
-    public float maxSpawnDistance = 60f;
-    public float recycleDistance = 80f;
-
-    readonly List<PedestrianAgent> agents = new List<PedestrianAgent>();
-    Camera cam;
-
-    IEnumerator Start()
+    /// Keeps the streets around the player populated. The crowd size follows the time of day
+    /// (ResidentPlanner.CrowdDensity: rush hour, midday lull, the evening kharja), newcomers get a
+    /// persona that fits the moment, and people who drift too far are recycled out of sight.
+    public class PedestrianCrowd : MonoBehaviour
     {
-        yield return new WaitForSeconds(0.2f);   // let MedinaBuilder bake the NavMesh first
-        cam = Camera.main;
+        public List<Persona> personas = new List<Persona>();
+        public GameObject[] pedestrianPrefabs;
+        public Transform player;
+        [Tooltip("Crowd size at the busiest moment. GameConfig.maxPedestrians overrides it when a clock is present.")]
+        public int count = 45;
+        public float minSpawnDistance = 12f;
+        public float maxSpawnDistance = 70f;
+        public float recycleDistance = 90f;
+        public int seed = 1234;
 
-        if (!player)
-        {
-            var pTag = GameObject.FindWithTag("Player");
-            if (pTag) player = pTag.transform;
-        }
-        if (!player) player = transform;
+        readonly List<CityResident> residents = new List<CityResident>();
+        readonly Dictionary<Color, Material> materials = new Dictionary<Color, Material>();
+        System.Random rng;
+        Camera cam;
+        float nextTick;
 
-        for (int i = 0; i < count; i++)
+        public IReadOnlyList<CityResident> Residents => residents;
+
+        void Start()
         {
-            if (!TryGetSpawnPoint(out var pos, false)) continue;
-            GameObject go;
-            if (pedestrianPrefabs != null && pedestrianPrefabs.Length > 0 && pedestrianPrefabs[0] != null)
+            rng = new System.Random(seed);
+            cam = Camera.main;
+            if (!player)
             {
-                var prefab = pedestrianPrefabs[Random.Range(0, pedestrianPrefabs.Length)];
-                go = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0, 360f), 0), transform);
+                var tagged = GameObject.FindWithTag("Player");
+                if (tagged) player = tagged.transform;
             }
-            else
-            {
-                go = CreateDefaultPedestrian(pos);
-            }
-
-            var ped = go.GetComponent<PedestrianAgent>();
-            if (!ped) ped = go.AddComponent<PedestrianAgent>();
-            agents.Add(ped);
+            if (!player) player = transform;
         }
 
-        while (true)
+        void Update()
         {
-            yield return new WaitForSeconds(1f);
+            if (Time.time < nextTick) return;
+            nextTick = Time.time + 0.5f;
+            var clock = WorldClock.Current;
+            if (clock == null || personas.Count == 0) return;
+
+            int max = clock.Config != null ? clock.Config.maxPedestrians : count;
+            int target = Mathf.RoundToInt(max * ResidentPlanner.CrowdDensity(clock.Now));
+
             Recycle();
-        }
-    }
-
-    GameObject CreateDefaultPedestrian(Vector3 pos)
-    {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        go.name = "Pedestrian";
-        go.transform.position = pos + Vector3.up * 0.9f;
-        go.transform.localScale = new Vector3(0.5f, 0.9f, 0.5f);
-        go.transform.SetParent(transform, true);
-
-        Shader s = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard") ?? Shader.Find("Diffuse");
-        var mat = new Material(s);
-        Color[] djellabaColors = {
-            new Color(0.18f, 0.35f, 0.65f), // Blue
-            new Color(0.85f, 0.82f, 0.75f), // Cream
-            new Color(0.25f, 0.45f, 0.30f), // Olive Green
-            new Color(0.65f, 0.22f, 0.22f), // Reddish Burgundy
-            new Color(0.88f, 0.65f, 0.35f)  // Ochre / Gold
-        };
-        Color col = djellabaColors[Random.Range(0, djellabaColors.Length)];
-        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", col);
-        else if (mat.HasProperty("_Color")) mat.SetColor("_Color", col);
-        go.GetComponent<Renderer>().sharedMaterial = mat;
-
-        go.AddComponent<NavMeshAgent>();
-        go.AddComponent<PedestrianAgent>();
-        return go;
-    }
-
-    void Recycle()
-    {
-        if (!player) return;
-        foreach (var ped in agents)
-        {
-            if (!ped) continue;
-            float d = Vector3.Distance(ped.transform.position, player.position);
-            if (d > recycleDistance && TryGetSpawnPoint(out var pos, true))
-                ped.Teleport(pos);
-        }
-    }
-
-    bool TryGetSpawnPoint(out Vector3 result, bool mustBeOffscreen)
-    {
-        if (!player) { result = Vector3.zero; return false; }
-        for (int i = 0; i < 25; i++)
-        {
-            float angle = Random.Range(0f, Mathf.PI * 2f);
-            float dist = Random.Range(minSpawnDistance, maxSpawnDistance);
-            Vector3 guess = player.position + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * dist;
-
-            if (!NavMesh.SamplePosition(guess, out var hit, 12f, NavMesh.AllAreas)) continue;
-            if (mustBeOffscreen && cam)
+            // Grow a few per tick so the street fills naturally; shrink by sending people off-screen.
+            for (int i = 0; i < 4 && ActiveCount() < target; i++) SpawnOne(clock.Now.Phase, residents.Count == 0 || ActiveCount() < target / 2);
+            for (int i = residents.Count - 1; i >= 0 && ActiveCount() > target; i--)
             {
-                Vector3 vp = cam.WorldToViewportPoint(hit.position);
-                bool visible = vp.z > 0 && vp.x > 0 && vp.x < 1 && vp.y > 0 && vp.y < 1;
-                if (visible) continue;
+                var r = residents[i];
+                if (r != null && r.gameObject.activeSelf && !IsVisible(r.transform.position)) r.gameObject.SetActive(false);
             }
-            result = hit.position;
-            return true;
         }
-        result = Vector3.zero;
-        return false;
+
+        int ActiveCount()
+        {
+            int n = 0;
+            foreach (var r in residents) if (r != null && r.gameObject.activeSelf) n++;
+            return n;
+        }
+
+        void SpawnOne(DayPhase phase, bool allowVisible)
+        {
+            var persona = ResidentPlanner.PickPersona(personas, phase, rng);
+            if (persona == null || !TryGetSpawnPoint(out var pos, !allowVisible)) return;
+
+            CityResident resident = null;
+            foreach (var r in residents)
+                if (r != null && !r.gameObject.activeSelf && r.persona == persona) { resident = r; break; }
+            if (resident == null)
+            {
+                var go = CreateBody(persona, pos);
+                resident = go.GetComponent<CityResident>();
+                if (resident == null) resident = go.AddComponent<CityResident>();
+                residents.Add(resident);
+            }
+            resident.gameObject.SetActive(true);
+            resident.Init(persona, rng.Next());
+            resident.Teleport(pos);
+        }
+
+        GameObject CreateBody(Persona persona, Vector3 pos)
+        {
+            if (pedestrianPrefabs != null && pedestrianPrefabs.Length > 0 && pedestrianPrefabs[0] != null)
+                return Instantiate(pedestrianPrefabs[rng.Next(pedestrianPrefabs.Length)], pos, Quaternion.identity, transform);
+
+            // Placeholder body until the M3 characters: a tinted capsule with a head.
+            var go = new GameObject($"Resident_{persona.name}_{residents.Count:00}");
+            go.transform.SetParent(transform, false);
+            go.transform.position = pos;
+            var agent = go.AddComponent<NavMeshAgent>();
+            agent.baseOffset = 0f;
+            Color outfit = persona.outfitColors.Length > 0 ? persona.outfitColors[rng.Next(persona.outfitColors.Length)] : Color.gray;
+            AddPart(go.transform, PrimitiveType.Capsule, new Vector3(0f, 0.78f, 0f), new Vector3(0.45f, 0.78f, 0.45f), outfit);
+            AddPart(go.transform, PrimitiveType.Sphere, new Vector3(0f, 1.62f, 0f), Vector3.one * 0.24f, new Color(0.62f, 0.45f, 0.34f));
+            return go;
+        }
+
+        void AddPart(Transform parent, PrimitiveType type, Vector3 local, Vector3 scale, Color color)
+        {
+            var part = GameObject.CreatePrimitive(type);
+            Destroy(part.GetComponent<Collider>());
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = local;
+            part.transform.localScale = scale;
+            part.GetComponent<Renderer>().sharedMaterial = MaterialFor(color);
+        }
+
+        Material MaterialFor(Color c)
+        {
+            if (materials.TryGetValue(c, out var m)) return m;
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            m = new Material(shader) { name = "Resident_" + ColorUtility.ToHtmlStringRGB(c) };
+            m.SetColor("_BaseColor", c);
+            materials[c] = m;
+            return m;
+        }
+
+        void OnDestroy()
+        {
+            foreach (var m in materials.Values) if (m != null) Destroy(m);
+        }
+
+        void Recycle()
+        {
+            foreach (var r in residents)
+            {
+                if (r == null || !r.gameObject.activeSelf) continue;
+                if (Vector3.Distance(r.transform.position, player.position) > recycleDistance && TryGetSpawnPoint(out var pos, true))
+                    r.Teleport(pos);
+            }
+        }
+
+        bool IsVisible(Vector3 p)
+        {
+            if (!cam) return false;
+            Vector3 vp = cam.WorldToViewportPoint(p + Vector3.up);
+            return vp.z > 0 && vp.z < 80f && vp.x > -0.05f && vp.x < 1.05f && vp.y > -0.05f && vp.y < 1.05f;
+        }
+
+        bool TryGetSpawnPoint(out Vector3 result, bool mustBeOffscreen)
+        {
+            for (int i = 0; i < 25; i++)
+            {
+                float angle = (float)(rng.NextDouble() * Mathf.PI * 2f);
+                float dist = Mathf.Lerp(minSpawnDistance, maxSpawnDistance, (float)rng.NextDouble());
+                Vector3 guess = player.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * dist;
+                // Pavements only (area 0): nobody appears in the middle of the carriageway.
+                if (!NavMesh.SamplePosition(guess, out var hit, 10f, 1 << 0)) continue;
+                if (mustBeOffscreen && IsVisible(hit.position)) continue;
+                result = hit.position;
+                return true;
+            }
+            result = Vector3.zero;
+            return false;
+        }
     }
 }

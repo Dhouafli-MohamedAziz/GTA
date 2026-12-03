@@ -89,6 +89,14 @@ namespace Tunisia.EditorTools.City
             }
             else Debug.LogWarning("[TunisCity] No directional light: time-of-day lighting was not set up.");
 
+            // Residents: the crowd gets the default personas (created once, then tuned in the Inspector).
+            var crowd = Object.FindAnyObjectByType<Tunisia.AI.PedestrianCrowd>();
+            if (crowd != null)
+            {
+                crowd.personas = PersonaLibrary.EnsureDefaults();
+                EditorUtility.SetDirty(crowd);
+            }
+
             EditorUtility.SetDirty(clock);
             EditorUtility.SetDirty(registry);
             EditorSceneManager.MarkSceneDirty(sim.scene);

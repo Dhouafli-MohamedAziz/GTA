@@ -2,7 +2,8 @@
     "name": "Tunisia.AI",
     "rootNamespace": "Tunisia.AI",
     "references": [
-        "Tunisia.Core"
+        "Tunisia.Core",
+        "Tunisia.World"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

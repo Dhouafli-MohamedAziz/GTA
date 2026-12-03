@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Tunisia.EditorTools.City
+{
+    /// Bakes the pedestrian NavMesh from the generated city: sidewalks, plazas, kerbs and Medina
+    /// alleys are walkable; asphalt is the expensive "Road" area (people cross, but prefer the
+    /// pavement); buildings and landmarks block. The data is loaded at runtime by a NavMeshSurface
+    /// on the CitySimulation object.
+    public static class PedestrianNavMeshBaker
+    {
+        public const string DataPath = "Assets/Generated/City/TunisCity_PedestrianNavMesh.asset";
+        public const int RoadArea = 3;
+        public const float RoadCost = 6f;
+        const string CityRoot = "TunisCentreVille";
+
+        [MenuItem("Tunisia/City/Bake Pedestrian NavMesh", false, 122)]
+        public static void BakeMenu() => Bake();
+
+        public static NavMeshData Bake()
+        {
+            EnsureRoadArea();
+            var root = GameObject.Find(CityRoot);
+            if (root == null) { Debug.LogError("[TunisCity] Build the city before baking the NavMesh."); return null; }
+
+            var sources = new List<NavMeshBuildSource>();
+            var temp = new List<Mesh>();
+            var bounds = new Bounds(Vector3.zero, Vector3.zero);
+            bool first = true;
+            try
+            {
+                // Ground: one source per submesh, so asphalt can get its own area.
+                foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!mf.name.StartsWith("Ground_") || mf.sharedMesh == null) continue;
+                    var mr = mf.GetComponent<MeshRenderer>();
+                    var mesh = mf.sharedMesh;
+                    for (int s = 0; s < mesh.subMeshCount; s++)
+                    {
+                        var sub = ExtractSubmesh(mesh, s);
+                        temp.Add(sub);
+                        string mat = mr != null && s < mr.sharedMaterials.Length && mr.sharedMaterials[s] != null ? mr.sharedMaterials[s].name : "";
+                        sources.Add(new NavMeshBuildSource
+                        {
+                            shape = NavMeshBuildSourceShape.Mesh, sourceObject = sub,
+                            transform = mf.transform.localToWorldMatrix, area = AreaForMaterial(mat)
+                        });
+                    }
+                    var b = mr != null ? mr.bounds : new Bounds(mf.transform.position, Vector3.one);
+                    if (first) { bounds = b; first = false; } else bounds.Encapsulate(b);
+                }
+
+                // Buildings and landmarks block (their colliders, marked not walkable so roofs stay out).
+                foreach (var col in root.GetComponentsInChildren<Collider>(true))
+                {
+                    if (col.name.StartsWith("Ground_") || !(col is MeshCollider mc) || mc.sharedMesh == null) continue;
+                    sources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh, sourceObject = mc.sharedMesh,
+                        transform = mc.transform.localToWorldMatrix, area = 1
+                    });
+                }
+
+                var settings = NavMesh.GetSettingsByID(0);
+                settings.agentRadius = 0.35f;
+                settings.agentHeight = 1.8f;
+                settings.agentClimb = 0.25f;     // kerbs are 15 cm
+                settings.agentSlope = 30f;
+                settings.overrideVoxelSize = true;
+                settings.voxelSize = 0.175f;   // two voxels per agent radius; finer meshes exhaust the path search on long routes
+                settings.overrideTileSize = true;
+                settings.tileSize = 1024;
+                settings.minRegionArea = 4f;
+                bounds.Expand(new Vector3(2f, 20f, 2f));
+
+                var data = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
+                data.name = "TunisCity_PedestrianNavMesh";
+                var existing = AssetDatabase.LoadAssetAtPath<NavMeshData>(DataPath);
+                if (existing != null) AssetDatabase.DeleteAsset(DataPath);
+                AssetDatabase.CreateAsset(data, DataPath);
+                AssetDatabase.SaveAssets();
+                AttachToScene(data);
+                Debug.Log($"[TunisCity] Pedestrian NavMesh baked from {sources.Count} sources.");
+                return data;
+            }
+            finally
+            {
+                foreach (var m in temp) Object.DestroyImmediate(m);
+            }
+        }
+
+        static int AreaForMaterial(string material) => material.Contains("Asphalt") || material.Contains("Marking") ? RoadArea : 0;
+
+        static Mesh ExtractSubmesh(Mesh mesh, int submesh)
+        {
+            var sub = new Mesh { indexFormat = mesh.indexFormat, hideFlags = HideFlags.DontSave };
+            sub.vertices = mesh.vertices;
+            sub.SetTriangles(mesh.GetTriangles(submesh), 0);
+            return sub;
+        }
+
+        /// Loads the baked data through a NavMeshSurface (it adds the data on enable).
+        static void AttachToScene(NavMeshData data)
+        {
+            var sim = GameObject.Find("CitySimulation");
+            if (sim == null) { Debug.LogWarning("[TunisCity] No CitySimulation object; run Set Up Clock, Sun and POIs."); return; }
+            var surface = sim.GetComponent<NavMeshSurface>();
+            if (surface == null) surface = sim.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;   // never baked from here; the data comes from Bake()
+            surface.navMeshData = data;
+            surface.enabled = false; surface.enabled = true;   // reload
+            EditorUtility.SetDirty(surface);
+            EditorSceneManager.MarkSceneDirty(sim.scene);
+        }
+
+        /// Names NavMesh area 3 "Road" with a high cost (Project Settings > Navigation > Areas).
+        public static void EnsureRoadArea()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/NavMeshAreas.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            var areas = so.FindProperty("areas");
+            var road = areas.GetArrayElementAtIndex(RoadArea);
+            if (road.FindPropertyRelative("name").stringValue == "Road" && Mathf.Approximately(road.FindPropertyRelative("cost").floatValue, RoadCost)) return;
+            road.FindPropertyRelative("name").stringValue = "Road";
+            road.FindPropertyRelative("cost").floatValue = RoadCost;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+    }
+}
