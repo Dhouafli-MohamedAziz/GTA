@@ -63,6 +63,12 @@ namespace Tunisia.Core
 
         public void Advance(double hours) => SetTotalHours(totalHours + Math.Max(0.0, hours));
 
+        /// Hours since midnight of the first day (what a save file stores).
+        public double TotalHours => totalHours;
+
+        /// Restores a saved time without replaying the hours in between (events still fire once).
+        public void Restore(double savedTotalHours) => SetTotalHours(Math.Max(0.0, savedTotalHours));
+
         /// Jumps to an hour of the current day, or of the next day when that hour has passed.
         public void SkipTo(float hour)
         {

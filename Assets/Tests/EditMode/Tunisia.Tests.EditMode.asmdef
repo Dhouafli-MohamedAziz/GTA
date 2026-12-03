@@ -5,7 +5,8 @@
         "Tunisia.Core",
         "Tunisia.World",
         "Unity.AI.Navigation",
-        "Tunisia.AI"
+        "Tunisia.AI",
+        "Tunisia.Game"
     ],
     "includePlatforms": [
         "Editor"
