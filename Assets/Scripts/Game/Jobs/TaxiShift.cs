@@ -21,6 +21,8 @@ namespace Tunisia.Game.Jobs
 
         TaxiShiftLogic logic;
         GameObject pickupBeam, dropoffBeam, passenger;
+        Animator passengerAnim;
+        static readonly int TalkHash = Animator.StringToHash("Talk");
         float hudTimer, lineTimer, roughCooldown;
         bool moodLineSaid;
         int lastOffPanel = -1;   // 0 hidden, 1 "press E" shown: avoids republishing every frame
@@ -77,8 +79,13 @@ namespace Tunisia.Game.Jobs
                 var mood = logic.Fare.mood;
                 Say(mood == PassengerMood.Hurry ? "pax.hurry" : mood == PassengerMood.Chatty ? "pax.chatty" : mood == PassengerMood.Tourist ? "pax.tourist" : "pax.meter");
             }
-            if (passenger != null && passenger.activeSelf)   // the waiting passenger waves
-                passenger.transform.localRotation = Quaternion.Euler(0f, Mathf.Sin(Time.time * 3f) * 20f, 0f);
+            if (passenger != null && passenger.activeSelf)   // the waiting passenger watches for the taxi, gesturing
+            {
+                Vector3 to = taxi.transform.position - passenger.transform.position; to.y = 0f;
+                if (to.sqrMagnitude > 0.01f)
+                    passenger.transform.rotation = Quaternion.Slerp(passenger.transform.rotation, Quaternion.LookRotation(to), dt * 3f);
+                if (passengerAnim != null) passengerAnim.SetBool(TalkHash, to.sqrMagnitude < 40f * 40f);
+            }
 
             if ((hudTimer -= dt) <= 0f) { hudTimer = 0.2f; Hud(true, Loc.Get("taxi.hint.end")); }
         }
@@ -141,7 +148,7 @@ namespace Tunisia.Game.Jobs
         {
             var f = logic.Fare;
             pickupBeam = Beam(pickupBeam, f.pickup, ref beamYellow, new Color(1f, 0.82f, 0.2f, 0.35f));
-            if (passenger == null) passenger = BuildPassenger();
+            if (passenger == null) { passenger = BuildPassenger(); passengerAnim = passenger.GetComponentInChildren<Animator>(); }
             passenger.transform.position = f.pickupKerb;
             passenger.SetActive(true);
             Toast(Loc.Format("taxi.pickup", f.pickupName));
@@ -264,6 +271,14 @@ namespace Tunisia.Game.Jobs
 
         GameObject BuildPassenger()
         {
+            var lib = Tunisia.AI.TownsfolkLibrary.Instance;
+            if (lib != null)
+            {
+                var person = lib.Spawn(transform, transform.position, Quaternion.identity, System.Environment.TickCount);
+                person.name = "TaxiPassenger";
+                return person;
+            }
+
             var root = new GameObject("TaxiPassenger");
             root.transform.SetParent(transform, false);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);

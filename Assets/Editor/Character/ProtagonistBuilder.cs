@@ -14,7 +14,7 @@ namespace Tunisia.EditorTools.Character
     /// Universal Base Character (male), with procedurally generated, skinned clothing
     /// (tee, open bomber jacket, jeans, sneakers), hair, beard, pistol, a full animator
     /// using the 46-clip Universal Animation Library, and installs it on the scene Player.
-    public static class ProtagonistBuilder
+    public static partial class ProtagonistBuilder
     {
         const string Root = "Assets/Characters/Protagonist";
         const string Src = Root + "/Source";
@@ -45,7 +45,7 @@ namespace Tunisia.EditorTools.Character
                 EditorUtility.DisplayProgressBar("Protagonist", "Materials", 0.15f);
                 var mats = BuildMaterials();
                 EditorUtility.DisplayProgressBar("Protagonist", "Body, hair and clothing", 0.35f);
-                var prefab = BuildPrefab(mats);
+                var prefab = BuildPrefab(ProtagonistOutfit(mats));
                 EditorUtility.DisplayProgressBar("Protagonist", "Animator", 0.75f);
                 var ctrl = BuildAnimator();
                 var root = PrefabUtility.LoadPrefabContents(PrefabPath);
@@ -113,10 +113,33 @@ namespace Tunisia.EditorTools.Character
             public Material Skin, Eyes, Hair, Tee, Jacket, Rib, Denim, Leather, Sole, GunMetal, GunGrip;
         }
 
-        static Material Mat(string name, Color c, float smooth, Texture2D albedo = null, Texture2D normal = null,
-                            float tile = 1f, bool twoSided = false, float metal = 0f, float bump = 1f)
+        /// What a character wears and looks like: the protagonist, or one of the townsfolk.
+        sealed class Outfit
         {
-            string path = $"{Gen}/M_{name}.mat";
+            public string Name, PrefabPath, MeshPath;
+            public string[] HairStyles = { "Hair_SimpleParted", "Hair_Beard" };
+            public bool LongSleeves, Jacket, Chechia;
+            /// Extra room in the clothes (m) and extra smoothing passes: everyday clothes hang
+            /// looser than the protagonist's fitted ones and hide the base body's muscles.
+            public float Ease;
+            public int Relax;
+            /// 0 = the base body as is; 1 = an everyday build instead of the CC0 base's
+            /// bodybuilder (limbs and torso pulled toward their bones).
+            public float Slim;
+            public Material Skin, Eyes, Hair, Top, JacketMat, Rib, Bottom, Leather, Sole, Hat;
+        }
+
+        static Outfit ProtagonistOutfit(Mats m) => new Outfit
+        {
+            Name = "Protagonist_Tunis", PrefabPath = PrefabPath, MeshPath = Gen + "/Protagonist_Tunis_Mesh.asset",
+            Jacket = true, Skin = m.Skin, Eyes = m.Eyes, Hair = m.Hair, Top = m.Tee, JacketMat = m.Jacket, Rib = m.Rib,
+            Bottom = m.Denim, Leather = m.Leather, Sole = m.Sole,
+        };
+
+        static Material Mat(string name, Color c, float smooth, Texture2D albedo = null, Texture2D normal = null,
+                            float tile = 1f, bool twoSided = false, float metal = 0f, float bump = 1f, string folder = Gen)
+        {
+            string path = $"{folder}/M_{name}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
             m.shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -228,12 +251,12 @@ namespace Tunisia.EditorTools.Character
             }
         }
 
-        static GameObject BuildPrefab(Mats mats)
+        static GameObject BuildPrefab(Outfit o)
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(BodyFbx);
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
             PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            inst.name = "Protagonist_Tunis";
+            inst.name = o.Name;
             try
             {
                 var smrs = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true);
@@ -245,22 +268,22 @@ namespace Tunisia.EditorTools.Character
 
                 var b = new Builder();
                 // ---- body + clothing
-                AddBodyAndClothes(b, body.sharedMesh, bones, bp, mats);
+                AddBodyAndClothes(b, body.sharedMesh, bones, bp, o);
                 // ---- eyes / eyebrows from the body FBX
                 foreach (var s in smrs)
                 {
                     if (s == body) continue;
-                    AddPart(b, s, bp, boneIdx, s.name.StartsWith("Eye") && !s.name.StartsWith("Eyebrow") ? mats.Eyes : mats.Hair);
+                    AddPart(b, s, bp, boneIdx, s.name.StartsWith("Eye") && !s.name.StartsWith("Eyebrow") ? o.Eyes : o.Hair);
                 }
                 // ---- hair and beard
-                foreach (var h in new[] { "Hair_SimpleParted", "Hair_Beard" })
+                foreach (var h in o.HairStyles)
                 {
                     var hi = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>($"{Src}/{h}.fbx"));
-                    foreach (var s in hi.GetComponentsInChildren<SkinnedMeshRenderer>(true)) AddPart(b, s, bp, boneIdx, mats.Hair);
+                    foreach (var s in hi.GetComponentsInChildren<SkinnedMeshRenderer>(true)) AddPart(b, s, bp, boneIdx, o.Hair);
                     Object.DestroyImmediate(hi);
                 }
 
-                var mesh = new Mesh { name = "Protagonist_Tunis_Mesh", indexFormat = IndexFormat.UInt32 };
+                var mesh = new Mesh { name = o.Name + "_Mesh", indexFormat = IndexFormat.UInt32 };
                 mesh.SetVertices(b.V);
                 mesh.SetNormals(b.N);
                 mesh.SetUVs(0, b.UV);
@@ -272,14 +295,14 @@ namespace Tunisia.EditorTools.Character
                 mesh.RecalculateBounds();
                 // Always write a fresh asset: copying over an existing skinned mesh keeps stale
                 // GPU buffer layouts and the renderer refuses to draw it.
-                string meshPath = Gen + "/Protagonist_Tunis_Mesh.asset";
+                string meshPath = o.MeshPath;
                 if (AssetDatabase.LoadAssetAtPath<Mesh>(meshPath) != null) AssetDatabase.DeleteAsset(meshPath);
                 AssetDatabase.CreateAsset(mesh, meshPath);
 
                 // One skinned renderer for everything = one skinning job per frame.
                 body.sharedMesh = mesh;
                 body.sharedMaterials = b.Subs.Select(s => s.mat).ToArray();
-                body.name = "Protagonist_Body";
+                body.name = o.PrefabPath == PrefabPath ? "Protagonist_Body" : o.Name + "_Body";
                 body.quality = SkinQuality.Bone4;
                 body.updateWhenOffscreen = false;
                 body.skinnedMotionVectors = true;
@@ -294,7 +317,7 @@ namespace Tunisia.EditorTools.Character
                 anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                 if (inst.GetComponent<FootIK>() == null) inst.AddComponent<FootIK>();
 
-                var prefab = PrefabUtility.SaveAsPrefabAsset(inst, PrefabPath);
+                var prefab = PrefabUtility.SaveAsPrefabAsset(inst, o.PrefabPath);
                 return prefab;
             }
             finally { Object.DestroyImmediate(inst); }
@@ -344,13 +367,14 @@ namespace Tunisia.EditorTools.Character
 
         enum Garment { Jeans, Tee, Jacket, Shoes }
 
-        static void AddBodyAndClothes(Builder b, Mesh body, Transform[] bones, Matrix4x4[] bp, Mats mats)
+        static void AddBodyAndClothes(Builder b, Mesh body, Transform[] bones, Matrix4x4[] bp, Outfit o)
         {
             var V = body.vertices; var N = body.normals; var UV = body.uv; var W = body.boneWeights;
             var T = body.triangles;
             int vc = V.Length;
             Vector3 J(string name) => bp[System.Array.FindIndex(bones, x => x.name == name)].inverse.MultiplyPoint3x4(Vector3.zero);
             int Bi(string name) => System.Array.FindIndex(bones, x => x.name == name);
+            if (o.Slim > 0f) Slimmed(V, W, bones, J, o.Slim);
 
             Vector3 pelvis = J("pelvis"), neck = J("neck_01");
             float waist = pelvis.z + 0.07f;
@@ -407,13 +431,14 @@ namespace Tunisia.EditorTools.Character
                 // Trunk = torso, pelvis and the top of the thighs, so hems are straight lines by height.
                 bool trunk = r == "torso" || r == "pelvis" || r == "thigh";
                 bool torsoish = trunk || (r == "neck" && p.z < teeCollar);
-                if ((torsoish && p.z > teeHem && p.z < teeCollar) || (r == "torso" && p.z > teeHem) || (r == "upperarm" && tUpper < 0.45f))
+                bool sleeve = o.LongSleeves ? r == "upperarm" || (r == "lowerarm" && tLower < 0.9f) : r == "upperarm" && tUpper < 0.45f;
+                if ((torsoish && p.z > teeHem && p.z < teeCollar) || (r == "torso" && p.z > teeHem) || sleeve)
                     member[Garment.Tee][i] = true;
 
                 // Bomber: open front, full sleeves with knit cuffs, knit hem and collar.
                 bool jTorso = (trunk || (r == "neck" && p.z < jacketCollar)) && p.z > jacketHem;
                 bool opening = false;   // zipped bomber: clean front, tee shows at the collar
-                if ((jTorso && !opening) || r == "upperarm" || (r == "lowerarm" && tLower < 0.88f))
+                if (o.Jacket && ((jTorso && !opening) || r == "upperarm" || (r == "lowerarm" && tLower < 0.88f)))
                 {
                     member[Garment.Jacket][i] = true;
                     rib[i] = (r == "lowerarm" && tLower > 0.76f) || (jTorso && p.z < jacketHem + 0.06f) || (r == "neck");
@@ -449,7 +474,7 @@ namespace Tunisia.EditorTools.Character
             // ---- body: drop triangles fully hidden under clothes (no poke-through, fewer pixels)
             var covered = new bool[vc];
             foreach (var kv in member) for (int i = 0; i < vc; i++) covered[i] |= kv.Value[i];
-            var skin = b.Sub(mats.Skin);
+            var skin = b.Sub(o.Skin);
             int bodyOff = b.V.Count;
             for (int i = 0; i < vc; i++) { b.V.Add(V[i]); b.N.Add(N[i]); b.UV.Add(UV[i]); b.W.Add(W[i]); }
             for (int t = 0; t < T.Length; t += 3)
@@ -457,18 +482,61 @@ namespace Tunisia.EditorTools.Character
                 { skin.Add(T[t] + bodyOff); skin.Add(T[t + 1] + bodyOff); skin.Add(T[t + 2] + bodyOff); }
 
             // ---- shells
-            Shell(b, Garment.Jeans, member, V, UV, W, T, weld, gPos, gNrm, adj, 6,
-                i => hemT[i] > 0.8f ? 0.016f : 0.008f, mats.Denim, null, null);
-            Shell(b, Garment.Tee, member, V, UV, W, T, weld, gPos, gNrm, adj, 10, i => 0.012f, mats.Tee, null, null);
-            Shell(b, Garment.Jacket, member, V, UV, W, T, weld, gPos, gNrm, adj, 24, i => rib[i] ? 0.02f : 0.026f, mats.Jacket, rib, mats.Rib);
+            float e = o.Ease;
+            Shell(b, Garment.Jeans, member, V, UV, W, T, weld, gPos, gNrm, adj, 6 + o.Relax * 2,
+                i => (hemT[i] > 0.8f ? 0.016f : 0.008f) + e * 0.7f, o.Bottom, null, null);
+            Shell(b, Garment.Tee, member, V, UV, W, T, weld, gPos, gNrm, adj, 10 + o.Relax * 2, i => 0.012f + e * 0.8f, o.Top, null, null);
+            Shell(b, Garment.Jacket, member, V, UV, W, T, weld, gPos, gNrm, adj, 24 + o.Relax, i => (rib[i] ? 0.02f : 0.026f) + e * 0.6f, o.JacketMat, rib, o.Rib);
             // Sneakers are modelled, not shrink-wrapped: a shell over bare feet shows toes.
             foreach (string sd in new[] { "_l", "_r" })
-                Sneaker(b, J("foot" + sd), J("ball" + sd), Bi("foot" + sd), Bi("ball" + sd), mats);
+                Sneaker(b, J("foot" + sd), J("ball" + sd), Bi("foot" + sd), Bi("ball" + sd), o);
+            if (o.Chechia) Chechia(b, V, W, Bi("Head"), o.Hat);
+        }
+
+        /// Pulls each vertex toward the bone segments it is skinned to, blended by its weights so
+        /// there are no seams. Head, hands and feet are left alone.
+        static void Slimmed(Vector3[] V, BoneWeight[] W, Transform[] bones, System.Func<string, Vector3> J, float amount)
+        {
+            var seg = new Dictionary<string, (string child, float keep)>
+            {
+                ["pelvis"] = ("spine_01", 0.94f), ["spine_01"] = ("spine_02", 0.86f), ["spine_02"] = ("spine_03", 0.84f),
+                ["spine_03"] = ("neck_01", 0.8f), ["neck_01"] = ("Head", 0.92f),
+                ["clavicle_l"] = ("upperarm_l", 0.84f), ["clavicle_r"] = ("upperarm_r", 0.84f),
+                ["upperarm_l"] = ("lowerarm_l", 0.76f), ["upperarm_r"] = ("lowerarm_r", 0.76f),
+                ["lowerarm_l"] = ("hand_l", 0.86f), ["lowerarm_r"] = ("hand_r", 0.86f),
+                ["thigh_l"] = ("calf_l", 0.84f), ["thigh_r"] = ("calf_r", 0.84f),
+                ["calf_l"] = ("foot_l", 0.9f), ["calf_r"] = ("foot_r", 0.9f),
+            };
+            var a = new Vector3[bones.Length]; var c = new Vector3[bones.Length]; var keep = new float[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                keep[i] = 1f;
+                if (!seg.TryGetValue(bones[i].name, out var sd)) continue;
+                a[i] = J(bones[i].name); c[i] = J(sd.child);
+                keep[i] = Mathf.Lerp(1f, sd.keep, amount);
+            }
+            Vector3 Pulled(Vector3 p, int bi)
+            {
+                if (keep[bi] >= 1f) return p;
+                Vector3 d = c[bi] - a[bi];
+                float t = Mathf.Clamp01(Vector3.Dot(p - a[bi], d) / d.sqrMagnitude);
+                Vector3 axis = a[bi] + d * t;
+                return axis + (p - axis) * keep[bi];
+            }
+            for (int i = 0; i < V.Length; i++)
+            {
+                var w = W[i];
+                Vector3 p = V[i];
+                V[i] = Pulled(p, w.boneIndex0) * w.weight0 + Pulled(p, w.boneIndex1) * w.weight1 +
+                       Pulled(p, w.boneIndex2) * w.weight2 + Pulled(p, w.boneIndex3) * w.weight3;
+                float sum = w.weight0 + w.weight1 + w.weight2 + w.weight3;
+                if (sum > 0f && Mathf.Abs(sum - 1f) > 1e-4f) V[i] += p * (1f - sum);
+            }
         }
 
         /// Lofted low-top sneaker: heel counter, instep, rounded toe box, cupsole.
         /// Skinned to the foot and toe bones so it bends at the ball of the foot.
-        static void Sneaker(Builder b, Vector3 foot, Vector3 ball, int footBone, int ballBone, Mats mats)
+        static void Sneaker(Builder b, Vector3 foot, Vector3 ball, int footBone, int ballBone, Outfit o)
         {
             // mesh space: +Z up, -Y forward
             float heelY = foot.y + 0.058f, toeY = ball.y - 0.098f;
@@ -510,8 +578,8 @@ namespace Tunisia.EditorTools.Character
                     b.W.Add(new BoneWeight { boneIndex0 = footBone, weight0 = 1f - ballW, boneIndex1 = ballBone, weight1 = ballW });
                 }
             }
-            var leather = b.Sub(mats.Leather);
-            var soleTris = b.Sub(mats.Sole);
+            var leather = b.Sub(o.Leather);
+            var soleTris = b.Sub(o.Sole);
             void Tri(int i0, int i1, int i2)
             {
                 bool isSole = b.V[i0].z < soleTop && b.V[i1].z < soleTop && b.V[i2].z < soleTop;

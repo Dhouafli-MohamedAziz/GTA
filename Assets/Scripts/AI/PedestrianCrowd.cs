@@ -92,6 +92,18 @@ namespace Tunisia.AI
             if (pedestrianPrefabs != null && pedestrianPrefabs.Length > 0 && pedestrianPrefabs[0] != null)
                 return Instantiate(pedestrianPrefabs[rng.Next(pedestrianPrefabs.Length)], pos, Quaternion.identity, transform);
 
+            // The townsfolk (Tunisia > Character > Build Townsfolk): real people with their own look.
+            var lib = TownsfolkLibrary.Instance;
+            if (lib != null)
+            {
+                Color? top = persona.outfitColors.Length > 0 ? persona.outfitColors[rng.Next(persona.outfitColors.Length)] : (Color?)null;
+                var person = lib.Spawn(transform, pos, Quaternion.identity, rng.Next(), top);
+                person.name = $"Resident_{persona.name}_{residents.Count:00}";
+                var nav = person.AddComponent<NavMeshAgent>();   // before CityResident, whose Awake looks for it
+                nav.baseOffset = 0f;
+                return person;
+            }
+
             // Placeholder body until the M3 characters: a tinted capsule with a head.
             var go = new GameObject($"Resident_{persona.name}_{residents.Count:00}");
             go.transform.SetParent(transform, false);

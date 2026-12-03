@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 566866755860c764db9ff1266dd26022, type: 3}
+  m_Name: TownsfolkLibrary
+  m_EditorClassIdentifier: Tunisia.AI::Tunisia.AI.TownsfolkLibrary
+  people:
+  - {fileID: 302480767717333806, guid: 31fb94f8afb9a174e82aea9cf9482b91, type: 3}
+  - {fileID: 1093546999956584362, guid: 06ca5fd1634f5424a97aed13a8c5c988, type: 3}
+  - {fileID: 1359956437884530511, guid: ec838141d0a48ac4a9b048a277fa6bd0, type: 3}
+  - {fileID: 4381470232780007125, guid: 32ea3b428f3f49448866dde4f94dab3e, type: 3}
+  elders:
+  - {fileID: 2568776143780727117, guid: 560c9c54688bec048aadb06294d1434c, type: 3}
+  elderShare: 0.15

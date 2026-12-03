@@ -76,3 +76,25 @@ Single SkinnedMeshRenderer (4 bones/vertex), Animator culling `CullUpdateTransfo
 `updateWhenOffscreen` off, no runtime allocations in the controller. The Player GameObject is
 scaled (0.7, 1, 0.7) by the legacy capsule setup; the avatar cancels that scale (a humanoid under
 a non-uniform scale is squashed and solved too high).
+
+## Townsfolk (the crowd, taxi passengers, street-event people)
+
+**Tunisia ▸ Character ▸ Build Townsfolk** (Edit mode, after the protagonist exists) builds five
+bodies into `Assets/Characters/Townsfolk` and lists them in `Assets/Resources/TownsfolkLibrary.asset`.
+Placeholder capsules are used only if this hasn't been run.
+
+- **Outfits:** tee and jeans (two hair styles), shirt and trousers, jacket and trousers, and an
+  elder in jacket, trousers and a red felt **chechia** (generated, skinned to the head bone).
+- **Built with the protagonist pipeline** (`ProtagonistBuilder`, now driven by an `Outfit`).
+  The same CC0 body, animations and clothing generator are used, with three changes for
+  everyday people:
+  - `Slim` pulls the torso and limbs toward their bones. The CC0 base is a bodybuilder.
+  - `Ease` and `Relax` give looser, smoother clothes.
+  - Long sleeves are available.
+- **One look per person** (`TownsfolkLook`): the fabrics are white and tinted per material slot
+  with a `MaterialPropertyBlock`. This varies the skin tone, hair (grey for elders), top, jacket,
+  trousers, shoes and chechia. Height varies from 0.93 to 1.05.
+- **Shared animator:** they use `Protagonist.controller`, driven by `CityResident` through the
+  NavMeshAgent speed. Animators are fully culled off screen, and there is no foot IK.
+- **Cost:** 12–15k vertices each. About 50 animated walkers cost roughly 5 ms in the editor.
+- **Not yet:** women. The CC0 base pack's female body isn't in the project yet.

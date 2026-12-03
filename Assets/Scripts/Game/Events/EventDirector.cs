@@ -144,9 +144,33 @@ namespace Tunisia.Game.Events
 
         void OnDisable() => Stop();
 
-        /// A simple placeholder person: tinted capsule with a head, optionally a sun hat.
+        /// A person for a street event: one of the townsfolk wearing the given colour on top (a sun
+        /// hat for tourists), or a placeholder capsule if the townsfolk have not been built.
         public static GameObject Person(string name, Vector3 at, Color shirt, bool hat, TrafficManager mats)
         {
+            var lib = Tunisia.AI.TownsfolkLibrary.Instance;
+            if (lib != null)
+            {
+                var person = lib.Spawn(null, at, Quaternion.identity, name.GetHashCode() ^ Time.frameCount, shirt);
+                person.name = name;
+                var look = person.GetComponent<Tunisia.AI.TownsfolkLook>();
+                if (look != null) look.ForceTop(shirt);
+                if (hat)
+                {
+                    var anim = person.GetComponentInChildren<Animator>();
+                    var head = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
+                    var brim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    Destroy(brim.GetComponent<Collider>());
+                    brim.transform.SetParent(head != null ? head : person.transform, false);
+                    brim.transform.position = head != null ? head.position + Vector3.up * 0.16f : at + Vector3.up * 1.9f;
+                    brim.transform.rotation = Quaternion.identity;
+                    brim.transform.localScale = Vector3.one;
+                    brim.transform.localScale = new Vector3(0.42f / brim.transform.lossyScale.x, 0.012f / brim.transform.lossyScale.y, 0.42f / brim.transform.lossyScale.z);
+                    brim.GetComponent<Renderer>().sharedMaterial = mats.MaterialFor(new Color(0.93f, 0.88f, 0.7f));
+                }
+                return person;
+            }
+
             var root = new GameObject(name);
             root.transform.position = at;
             Part(root.transform, PrimitiveType.Capsule, new Vector3(0f, 0.8f, 0f), new Vector3(0.48f, 0.8f, 0.48f), mats.MaterialFor(shirt));
