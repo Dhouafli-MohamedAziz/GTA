@@ -201,9 +201,20 @@ public class ThirdPersonPlayer : MonoBehaviour
             }
         }
 
-        cam.position = pivot + dir * dist;
-        cam.LookAt(pivot);
+        // Under the ficus rows, stay below the leaves rather than inside them (canopies have no
+        // colliders). The drop eases in and out so walking under a tree doesn't pop the camera.
+        Vector3 camPos = pivot + dir * dist;
+        float ceiling = Tunisia.Core.CanopyCeiling.Below(camPos);
+        float wantDrop = 0f;
+        if (camPos.y > ceiling - 0.4f)
+            wantDrop = camPos.y - Mathf.Max(ceiling - 0.4f, transform.position.y + 1.1f);
+        canopyDrop = Mathf.SmoothDamp(canopyDrop, wantDrop, ref canopyDropVel, 0.18f);
+        camPos.y -= canopyDrop;
+        cam.position = camPos;
+        cam.LookAt(pivot - Vector3.up * canopyDrop * 0.35f);
     }
+
+    float canopyDrop, canopyDropVel;
 
     private void TryEnterNearestVehicle()
     {

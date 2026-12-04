@@ -162,6 +162,17 @@ Finishing unlocks "One day in Tunis", and Khalti sends a last message. The step 
 - **Returning players** don't get the welcome texts again.
 - **Version handling:** version 1 saves (before the player position was stored) still load and start at the spawn. A broken file, or one from a newer build, starts a fresh game without touching the file.
 
+## Menus, HUD and phone
+
+- **Look.** Night-blue glass panels over the city, jasmine-white text, taxi yellow and Sidi Bou Said blue as accents. Type is Inter (SIL OFL, licence in `Assets/UI/Fonts`). All colours and sizes live in `Assets/UI/Ahla.uss`; the code (`GameHud`, `GameMenu`) only adds classes.
+- **Title screen.** A slow crane shot over Avenue Bourguiba behind the menu: Continue (when there is a save) or Start, New game (asks first), Settings, Controls, Quit, and the language chips. The title never writes a save.
+- **Pause menu (Esc, or the phone's Menu app).** It stops time and sound and offers Resume, Save, Settings, Controls, Main menu and Quit; the last two save first and ask first. A card shows the time, day and wallet.
+- **Settings.** Language, volume, mouse sensitivity and fullscreen, kept in PlayerPrefs (the language also goes in the save).
+- **HUD.** Clock card with the story's objective, wallet card with the last change, job card, subtitles with the speaker in yellow, notices as pills, and prompts with their key drawn as a keycap ("E: hail the taxi").
+- **Phone (P / gamepad Start).** A dusk wallpaper over Sidi Bou Said, a big clock, the wallet, and app icons: Jobs, Messages (with an unread badge), Achievements, Camera, Language and Menu.
+- **Camera under the trees.** The city build records every ficus canopy; the third-person camera stays under the leaves instead of inside them.
+- **Escape** closes whatever is open first (the phone, the map, photo mode) and only then opens the pause menu.
+
 ## Sound
 **Built so far** (`Assets/Scripts/Audio`, `AudioDirector` on the `Audio` object): every sound is generated in code at start-up by `ProceduralAudio`, so there are no third-party recordings to license yet. Gameplay code never touches audio: it publishes a `SoundCue` (Core) and the director plays it, in 2D or on a pool of eight 3D voices.
 - **City bed:** low traffic rumble, looping, whose loudness follows the day (`AudioDirector.BedLevel`): quiet before dawn, morning rush, the midday lull, the evening rush, the kharja, then night.

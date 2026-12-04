@@ -1,3 +1,4 @@
+using Tunisia.Core;
 using Tunisia.Vehicles;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,6 +18,7 @@ namespace Tunisia.Game.EasterEggs
 
         void OnChar(char c)
         {
+            if (GameFlow.MenuOpen) return;
             typed = Push(typed, c, Ahla.Length);
             if (typed == Ahla) { typed = ""; SpawnBachee(); }
         }

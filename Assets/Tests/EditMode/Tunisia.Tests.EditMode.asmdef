@@ -8,7 +8,10 @@
         "Tunisia.AI",
         "Tunisia.Game",
         "Tunisia.Vehicles",
-        "Tunisia.Audio"
+        "Tunisia.Audio",
+        "Tunisia.UI",
+        "Tunisia.Player",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

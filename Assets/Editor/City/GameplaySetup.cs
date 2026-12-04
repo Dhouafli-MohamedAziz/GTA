@@ -42,6 +42,16 @@ namespace Tunisia.EditorTools.City
             doc.panelSettings = PanelSettingsAsset();
             if (hud.GetComponent<GameHud>() == null) hud.AddComponent<GameHud>();
 
+            // Title screen and pause menu, drawn above the HUD on the same panel.
+            var menu = GameObject.Find("GameMenu");
+            if (menu == null) menu = new GameObject("GameMenu");
+            var menuDoc = menu.GetComponent<UIDocument>();
+            if (menuDoc == null) menuDoc = menu.AddComponent<UIDocument>();
+            menuDoc.panelSettings = doc.panelSettings;
+            menuDoc.sortingOrder = 10;
+            if (menu.GetComponent<GameMenu>() == null) menu.AddComponent<GameMenu>();
+            EditorUtility.SetDirty(menuDoc);
+
             // The uncle's taxi, parked at the kerb near the player.
             var taxi = GameObject.Find("PlayerTaxi");
             if (taxi == null) taxi = BuildPlayerTaxi();

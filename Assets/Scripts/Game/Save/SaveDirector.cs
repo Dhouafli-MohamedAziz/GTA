@@ -26,6 +26,7 @@ namespace Tunisia.Game
         {
             // Game state first, so every system's Start already sees the loaded wallet, counters and time.
             pending = SaveSystem.Read();
+            GameFlow.SaveExists = pending != null;
             if (pending != null) SaveSystem.Apply(pending);
         }
 
@@ -122,6 +123,7 @@ namespace Tunisia.Game
         public void SaveNow(bool manual)
         {
             if (wiping) return;
+            if (GameFlow.OnTitle) return;   // nothing has been played yet: keep the save as it is
             dirty = false;
             lastSave = Time.unscaledTime;
             periodic = 0f;
@@ -134,13 +136,32 @@ namespace Tunisia.Game
         public void NewGame()
         {
             wiping = true;
+            GameFlow.SkipTitle = true;   // a new game goes straight into the city
             SaveSystem.Delete();
             GameState.Reset();
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
-        void OnRequest(SaveRequested e) { if (e.NewGame) NewGame(); else SaveNow(true); }
+        void OnRequest(SaveRequested e)
+        {
+            if (e.NewGame) { NewGame(); return; }
+            SaveNow(!e.ToTitle && !e.Quit);
+            if (e.ToTitle)
+            {
+                GameFlow.SkipTitle = false;
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
+            else if (e.Quit)
+            {
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+#else
+                Application.Quit();
+#endif
+            }
+        }
 
         void MarkJob(JobStatsChanged e) => dirty = true;
         void MarkAchievement(AchievementUnlocked e) { if (!e.Silent) dirty = true; }

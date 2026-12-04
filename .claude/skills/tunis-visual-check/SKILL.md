@@ -40,6 +40,19 @@ Verify visual changes with real renders. Don't reason about the visuals without 
    - Street View frames can be fetched as static thumbnails: `https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=<id>&w=1600&h=900&yaw=<deg>&pitch=0`. The WebGL viewer is black in headless Playwright.
    - Judge against the art bible (`docs/ART_BIBLE.md`, from the `tunis-art-bible` skill) when one exists.
 
+## UI captures (HUD, phone, menus)
+`cam.Render()` does not include UI Toolkit. In Play mode (paused):
+1. Render the camera into a 1920×1080 RenderTexture.
+2. Set `Assets/UI/AhlaPanelSettings.asset`'s `targetTexture` to that same RT, with `clearColor = false`.
+3. Call `EditorApplication.Step()` once, so the panel draws over the camera image, then read the RT back.
+4. When you are done, set `targetTexture` back to null.
+
+Don't composite the UI into its own RT by hand: translucent panels accumulate (with no clear) or come out wrong (with a clear).
+
+Also:
+- Pause in one RunCommand call and Step in the next. Stepping in the same call trips "PlayerLoop called recursively".
+- `GameMenu.Resume()` closes the title screen; `GameMenu.OpenPause()` opens the pause menu.
+
 ## Report
 - One line per image: what improved, and what is still wrong (with an object or file pointer).
 - Console errors, verbatim.

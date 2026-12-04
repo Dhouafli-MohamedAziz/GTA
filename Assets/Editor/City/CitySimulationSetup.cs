@@ -15,6 +15,7 @@ namespace Tunisia.EditorTools.City
     {
         public const string PoiDatabasePath = "Assets/Generated/City/TunisCity_Pois.asset";
         public const string StreetLightsPath = "Assets/Generated/City/TunisCity_StreetLights.asset";
+        public const string CanopiesPath = "Assets/Generated/City/TunisCity_Canopies.asset";
         public const string LaneGraphPath = "Assets/Generated/City/TunisCity_Lanes.asset";
         const string ConfigPath = "Assets/Data/GameConfig.asset";
         const string MaterialSetPath = "Assets/Generated/City/CityMaterialSet.asset";
@@ -40,6 +41,20 @@ namespace Tunisia.EditorTools.City
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssetIfDirty(db);
             return db;
+        }
+
+        public static TreeCanopySet SaveCanopies(List<Vector4> canopies)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<TreeCanopySet>(CanopiesPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<TreeCanopySet>();
+                AssetDatabase.CreateAsset(set, CanopiesPath);
+            }
+            set.canopies = canopies;
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssetIfDirty(set);
+            return set;
         }
 
         public static StreetLightSet SaveStreetLights(List<Vector4> lights)
@@ -102,6 +117,9 @@ namespace Tunisia.EditorTools.City
                 pool.lightSet = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
                 pool.sun = controller;
                 EditorUtility.SetDirty(pool);
+                var canopies = Get<TreeCanopies>(sim);
+                canopies.canopySet = AssetDatabase.LoadAssetAtPath<TreeCanopySet>(CanopiesPath);
+                EditorUtility.SetDirty(canopies);
                 var weather = Get<WeatherController>(sim);
                 weather.sun = controller;
                 weather.materialSet = materialSet;

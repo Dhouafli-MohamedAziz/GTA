@@ -50,7 +50,14 @@ namespace Tunisia.Core
     public struct PhotoModeChanged : IGameEvent { public bool Active; public bool Clean; public string Hint; }
 
     /// The phone asks to save now, or to wipe the save and start a new game.
-    public struct SaveRequested : IGameEvent { public bool NewGame; }
+    public struct SaveRequested : IGameEvent
+    {
+        public bool NewGame;
+        /// Save, then go back to the title screen.
+        public bool ToTitle;
+        /// Save, then close the game.
+        public bool Quit;
+    }
 
     /// The game was saved (Clock is the game time, for the phone's "saved at").
     public struct GameSaved : IGameEvent { public string Clock; public bool Manual; }

@@ -69,6 +69,7 @@ namespace Tunisia.EditorTools.City
                 DisableStaticBatching(root);
                 CitySimulationSetup.SavePoiDatabase(stats.Pois);
                 CitySimulationSetup.SaveStreetLights(stats.StreetLights);
+                CitySimulationSetup.SaveCanopies(stats.Canopies);
                 CitySimulationSetup.SaveLaneGraph(json.text);
                 CitySimulationSetup.EnsureSceneObjects();
                 EditorUtility.DisplayProgressBar("Tunis Centre-Ville", "Baking the pedestrian NavMesh", 0.99f);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Tunisia.Core;
 using Tunisia.Player;
 using UnityEngine;
@@ -6,29 +7,29 @@ using UnityEngine.UIElements;
 
 namespace Tunisia.UI
 {
-    /// The in-game HUD (UI Toolkit, built in code): clock and weather, wallet, the current job's
-    /// panel, spoken lines with subtitles, short notices, and the phone (P / gamepad Start) with
-    /// its Jobs, Messages and Language apps. Everything arrives through EventBus events, so the
-    /// HUD depends on no gameplay module. Replaces the old IMGUI GTA_HUD.
+    /// The in-game HUD (UI Toolkit, built in code, styled by Assets/UI/Ahla.uss): clock and
+    /// weather, wallet, the current job's panel, spoken lines with subtitles, short notices, the
+    /// interaction prompt with its keycap, and the phone (P / gamepad Start) with its apps.
+    /// Everything arrives through EventBus events, so the HUD depends on no gameplay module.
     [RequireComponent(typeof(UIDocument))]
     public sealed class GameHud : MonoBehaviour
     {
-        // Palette: whitewashed walls, Sidi Bou Said blue, taxi yellow.
-        static readonly Color Cream = new Color(1f, 0.973f, 0.925f, 0.93f);
-        static readonly Color Ink = new Color(0.114f, 0.208f, 0.341f);
-        static readonly Color Blue = new Color(0.16f, 0.44f, 0.64f);
-        static readonly Color Yellow = new Color(0.95f, 0.76f, 0.19f);
-        static readonly Color Green = new Color(0.18f, 0.55f, 0.3f);
-        static readonly Color Red = new Color(0.75f, 0.22f, 0.17f);
-        static readonly Color Muted = new Color(0.114f, 0.208f, 0.341f, 0.7f);
+        static readonly Color Blue = new Color(0.18f, 0.56f, 0.85f);
+        static readonly Color Yellow = new Color(0.96f, 0.77f, 0.19f);
+        static readonly Color Green = new Color(0.2f, 0.66f, 0.42f);
+        static readonly Color Purple = new Color(0.56f, 0.36f, 0.78f);
+        static readonly Color Orange = new Color(0.93f, 0.48f, 0.24f);
+        static readonly Color Teal = new Color(0.12f, 0.62f, 0.64f);
+        static readonly Color Slate = new Color(0.22f, 0.27f, 0.36f);
+
+        static readonly Regex KeyPrefix = new Regex(@"^\s*([A-Z0-9]{1,5}(?:/[A-Z0-9]{1,5})?)\s*:\s*(.+)$");
 
         UIDocument doc;
-        VisualElement root, jobPanel, subtitleBox, toastBox, phone, phoneScreen, promptBox;
-        Label objective, photoHint, walletLabel;
-        VisualElement photoBar, timeBox, walletBox;
-        string storyText, lastSave;
-        bool photoActive, photoClean;
-        Label prompt, clock, dayLine, wallet, walletDelta, jobTitle, jobObjective, jobMeter, jobHint, subSpeaker, subSpoken, subText, toast;
+        VisualElement root, hud, jobPanel, subtitleBox, toastBox, phone, phoneScreen, promptBox, photoBar, timeBox, walletBox;
+        Label objective, photoHint, walletLabel, promptKey, prompt, clock, dayLine, wallet, walletDelta;
+        Label jobTitle, jobObjective, jobMeter, jobHint, subSpeaker, subSpoken, subText, toast;
+        string storyText, walletText = "—";
+        bool photoActive, photoClean, menuOpen;
         float subtitleUntil, toastUntil, deltaUntil, promptUntil;
         readonly HashSet<string> achievements = new HashSet<string>();
         int lastMinute = -1;
@@ -38,11 +39,14 @@ namespace Tunisia.UI
         readonly List<PhoneMessage> messages = new List<PhoneMessage>();
         readonly Dictionary<string, JobStatsChanged> jobs = new Dictionary<string, JobStatsChanged>();
         int unread;
+        static Texture2D wallpaper;
 
         public bool PhoneOpen => phoneOpen;
+        public static GameHud Instance { get; private set; }
 
         void OnEnable()
         {
+            Instance = this;
             doc = GetComponent<UIDocument>();
             built = false;
             EventBus.Subscribe<WalletChanged>(OnWallet);
@@ -57,11 +61,12 @@ namespace Tunisia.UI
             EventBus.Subscribe<AchievementUnlocked>(OnAchievement);
             EventBus.Subscribe<StoryObjective>(OnStory);
             EventBus.Subscribe<PhotoModeChanged>(OnPhotoMode);
-            EventBus.Subscribe<GameSaved>(OnSaved);
+            EventBus.Subscribe<GameMenuChanged>(OnMenu);
         }
 
         void OnDisable()
         {
+            if (Instance == this) Instance = null;
             EventBus.Unsubscribe<WalletChanged>(OnWallet);
             EventBus.Unsubscribe<WeatherChanged>(OnWeather);
             EventBus.Unsubscribe<JobHudChanged>(OnJob);
@@ -74,7 +79,7 @@ namespace Tunisia.UI
             EventBus.Unsubscribe<AchievementUnlocked>(OnAchievement);
             EventBus.Unsubscribe<StoryObjective>(OnStory);
             EventBus.Unsubscribe<PhotoModeChanged>(OnPhotoMode);
-            EventBus.Unsubscribe<GameSaved>(OnSaved);
+            EventBus.Unsubscribe<GameMenuChanged>(OnMenu);
             if (phoneOpen) SetPhone(false);
         }
 
@@ -93,6 +98,7 @@ namespace Tunisia.UI
                     lastMinute = minute;
                     clock.text = Loc.Clock(now.Hour);
                     dayLine.text = Loc.Weekday(now.Weekday) + (hasWeather ? "  ·  " + Loc.Get("weather." + weather) : "");
+                    if (phoneOpen) RenderPhone();   // the phone's clock
                 }
             }
 
@@ -102,20 +108,22 @@ namespace Tunisia.UI
             promptBox.style.display = t < promptUntil && !phoneOpen && !photoActive ? DisplayStyle.Flex : DisplayStyle.None;
             walletDelta.style.opacity = Mathf.Clamp01((deltaUntil - t) / 0.6f);
 
-            if (GameInput.PhonePressed && !photoActive) SetPhone(!phoneOpen);
+            if (GameInput.PhonePressed && !photoActive && !menuOpen) SetPhone(!phoneOpen);
         }
 
         // ------------------------------------------------------------------ events
 
         void OnWallet(WalletChanged e)
         {
+            walletText = Wallet.Format(e.Millimes);
             if (!built) Build();
             if (!built) return;
-            wallet.text = Wallet.Format(e.Millimes);
+            wallet.text = walletText;
             if (e.Delta != 0)
             {
-                walletDelta.text = (e.Delta > 0 ? "+" : "-") + Wallet.Format(Mathf.Abs(e.Delta));
-                walletDelta.style.color = e.Delta > 0 ? Green : Red;
+                walletDelta.text = (e.Delta > 0 ? "+" : "−") + Wallet.Format(Mathf.Abs(e.Delta));
+                walletDelta.EnableInClassList("ah-up", e.Delta > 0);
+                walletDelta.EnableInClassList("ah-down", e.Delta < 0);
                 deltaUntil = Time.unscaledTime + 3f;
             }
         }
@@ -127,7 +135,7 @@ namespace Tunisia.UI
             if (!built) return;
             jobPanel.style.display = e.Active ? DisplayStyle.Flex : DisplayStyle.None;
             if (!e.Active) return;
-            jobTitle.text = e.Title;
+            jobTitle.text = (e.Title ?? "").ToUpperInvariant();
             Set(jobObjective, e.Objective);
             Set(jobMeter, e.Meter);
             Set(jobHint, e.Hint);
@@ -136,7 +144,7 @@ namespace Tunisia.UI
         void OnSubtitle(SubtitleShown e)
         {
             if (!built) return;
-            subSpeaker.text = e.Speaker;
+            subSpeaker.text = (e.Speaker ?? "").ToUpperInvariant();
             subSpoken.text = e.Spoken;
             Set(subText, e.Subtitle);
             subtitleUntil = Time.unscaledTime + Mathf.Max(1f, e.Seconds);
@@ -159,8 +167,19 @@ namespace Tunisia.UI
         void OnPrompt(PromptShown e)
         {
             if (!built) return;
-            prompt.text = e.Text;
+            var (key, text) = SplitKey(e.Text);
+            promptKey.text = key ?? "";
+            promptKey.style.display = key != null ? DisplayStyle.Flex : DisplayStyle.None;
+            prompt.text = text;
             promptUntil = Time.unscaledTime + 0.25f;
+        }
+
+        /// "E: hail the taxi" → ("E", "hail the taxi"); text without a leading key is left whole.
+        public static (string key, string text) SplitKey(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return (null, "");
+            var m = KeyPrefix.Match(s);
+            return m.Success ? (m.Groups[1].Value, m.Groups[2].Value) : (null, s);
         }
 
         void OnAchievement(AchievementUnlocked e)
@@ -170,17 +189,18 @@ namespace Tunisia.UI
             if (phoneOpen) RenderPhone();
         }
 
-        void OnSaved(GameSaved e)
-        {
-            lastSave = e.Clock;
-            if (e.Manual && built) OnToast(new ToastShown { Text = Loc.Format("game.saved", e.Clock), Seconds = 2.5f });
-            if (phoneOpen && screen == "game") RenderPhone();
-        }
-
         void OnStory(StoryObjective e)
         {
             storyText = e.Text;
             if (built) Set(objective, storyText);
+        }
+
+        /// The title screen hides the whole HUD; the pause menu covers it.
+        void OnMenu(GameMenuChanged e)
+        {
+            menuOpen = e.Open;
+            if (e.Open && phoneOpen) SetPhone(false);
+            if (hud != null) hud.style.display = e.Open ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         /// Photo mode: only the notices and a controls bar stay; nothing at all in the shot itself.
@@ -193,7 +213,7 @@ namespace Tunisia.UI
             var chrome = photoActive ? DisplayStyle.None : DisplayStyle.Flex;
             timeBox.style.display = chrome;
             walletBox.style.display = chrome;
-            if (photoActive) jobPanel.style.visibility = Visibility.Hidden; else jobPanel.style.visibility = Visibility.Visible;
+            jobPanel.style.visibility = photoActive ? Visibility.Hidden : Visibility.Visible;
             photoBar.style.display = photoActive && !photoClean ? DisplayStyle.Flex : DisplayStyle.None;
             if (!string.IsNullOrEmpty(e.Hint)) photoHint.text = e.Hint;
             if (entering) { toastUntil = 0f; subtitleUntil = 0f; }
@@ -204,7 +224,7 @@ namespace Tunisia.UI
         void OnLanguage(LanguageChanged e)
         {
             lastMinute = -1;
-            if (walletLabel != null) walletLabel.text = Loc.Get("hud.wallet");
+            if (walletLabel != null) walletLabel.text = Loc.Get("hud.wallet").ToUpperInvariant();
             RenderPhone();
         }
 
@@ -234,96 +254,179 @@ namespace Tunisia.UI
         {
             if (!built || phoneScreen == null) return;
             phoneScreen.Clear();
-            var header = Row();
-            header.style.justifyContent = Justify.SpaceBetween;
-            header.style.marginBottom = 14;
-            header.Add(Text(screen == "home" ? Loc.Get("phone.title") : Loc.Get("phone." + screen), 22, Ink, true));
+            bool home = screen == "home";
+            phoneScreen.style.backgroundImage = home ? new StyleBackground(Wallpaper()) : new StyleBackground(StyleKeyword.None);
+
+            // Status bar: time, the notch, signal and battery.
             var c = WorldClock.Current;
-            header.Add(Text(c != null ? Loc.Clock(c.Now.Hour) : "", 16, Muted, false));
+            string time = c != null ? Loc.Clock(c.Now.Hour) : "";
+            var status = El("ah-status");
+            string tone = home ? "ah-on-wall" : "ah-on-light";
+            status.Add(L(time, "ah-status-text", "ah-b", tone));
+            status.Add(L("Ahla 4G  ▮▮▮", "ah-status-text", tone));
+            phoneScreen.Add(status);
+
+            if (home) RenderHome();
+            else RenderApp();
+
+            var bar = El("ah-home-bar");
+            bar.style.backgroundColor = home ? new Color(1f, 1f, 1f, 0.85f) : new Color(0.07f, 0.12f, 0.2f, 0.55f);
+            phoneScreen.Add(bar);
+            var notch = El("ah-notch");
+            phoneScreen.Add(notch);
+        }
+
+        void RenderHome()
+        {
+            var c = WorldClock.Current;
+            var widget = El("ah-widget");
+            widget.Add(L(c != null ? Loc.Clock(c.Now.Hour) : "--:--", "ah-widget-time", "ah-b"));
+            if (c != null) widget.Add(L(Loc.Weekday(c.Now.Weekday) + (hasWeather ? "  ·  " + Loc.Get("weather." + weather) : ""), "ah-widget-day"));
+            widget.Add(L(walletText, "ah-widget-money", "ah-b"));
+            phoneScreen.Add(widget);
+
+            var grid = El("ah-grid");
+            grid.Add(App(Loc.Get("phone.jobs"), "K", Yellow, 0, () => Show("jobs")));
+            grid.Add(App(Loc.Get("phone.messages"), "M", Green, unread, () => Show("messages")));
+            grid.Add(App(Loc.Get("phone.achievements"), achievements.Count.ToString(), Purple, 0, () => Show("achievements")));
+            grid.Add(App(Loc.Get("phone.photo"), "◉", Orange, 0, () => { SetPhone(false); EventBus.Publish(new PhotoModeRequested()); }));
+            grid.Add(App(Loc.Get("phone.language"), "Aa", Teal, 0, () => Show("language")));
+            grid.Add(App(Loc.Get("phone.menu"), "≡", Slate, 0, () => { SetPhone(false); GameMenu.OpenPause(); }));
+            phoneScreen.Add(grid);
+
+            var spacer = new VisualElement { pickingMode = PickingMode.Ignore };
+            spacer.style.flexGrow = 1;
+            phoneScreen.Add(spacer);
+            var hint = L(Loc.Get("phone.close"), "ah-app-label");
+            hint.style.marginBottom = 22;
+            hint.style.opacity = 0.75f;
+            phoneScreen.Add(hint);
+        }
+
+        void RenderApp()
+        {
+            var header = El("ah-app-header");
+            var back = new Button(() => Show("home")) { text = "‹" };
+            back.AddToClassList("ah-back");
+            back.AddToClassList("ah-b");
+            header.Add(back);
+            header.Add(L(Loc.Get("phone." + screen), "ah-app-title", "ah-b"));
             phoneScreen.Add(header);
+
+            var body = new ScrollView();
+            body.AddToClassList("ah-app-body");
+            body.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            phoneScreen.Add(body);
 
             switch (screen)
             {
-                case "home":
-                    phoneScreen.Add(AppButton(Loc.Get("phone.jobs"), Yellow, () => Show("jobs")));
-                    phoneScreen.Add(AppButton(Loc.Get("phone.messages") + (unread > 0 ? "  (" + unread + ")" : ""), Blue, () => Show("messages")));
-                    phoneScreen.Add(AppButton(Loc.Get("phone.achievements") + "  " + achievements.Count + "/" + AchievementDefs.All.Length, new Color(0.55f, 0.3f, 0.55f), () => Show("achievements")));
-                    phoneScreen.Add(AppButton(Loc.Get("phone.photo"), new Color(0.85f, 0.45f, 0.25f), () => { SetPhone(false); EventBus.Publish(new PhotoModeRequested()); }));
-                    phoneScreen.Add(AppButton(Loc.Get("phone.language"), Green, () => Show("language")));
-                    phoneScreen.Add(AppButton(Loc.Get("phone.game"), Muted, () => Show("game")));
-                    break;
-
-                case "game":
-                    var g = Card();
-                    g.Add(Text(Loc.Format("game.lastsave", lastSave ?? Loc.Get("game.never")), 15, Ink, true));
-                    g.Add(Text(Loc.Get("game.autosave"), 13, Muted, false));
-                    phoneScreen.Add(g);
-                    phoneScreen.Add(AppButton(Loc.Get("game.save"), Blue, () => EventBus.Publish(new SaveRequested())));
-                    phoneScreen.Add(AppButton(Loc.Get("game.new"), Red, () => Show("newgame")));
-                    break;
-
-                case "newgame":
-                    var w = Card();
-                    w.Add(Text(Loc.Get("game.newconfirm"), 16, Ink, true));
-                    phoneScreen.Add(w);
-                    phoneScreen.Add(AppButton(Loc.Get("game.yes"), Red, () => { SetPhone(false); EventBus.Publish(new SaveRequested { NewGame = true }); }));
-                    phoneScreen.Add(AppButton(Loc.Get("game.no"), Muted, () => Show("game")));
-                    break;
-
                 case "jobs":
+                {
                     var card = Card();
-                    card.Add(Text(Loc.Get("job.taxi.name"), 18, Ink, true));
-                    card.Add(Text(Loc.Get("job.taxi.desc"), 14, Muted, false));
+                    card.Add(L(Loc.Get("job.taxi.name"), "ah-card-title", "ah-b"));
+                    card.Add(L(Loc.Get("job.taxi.desc"), "ah-card-muted"));
                     jobs.TryGetValue("taxi", out var s);
-                    card.Add(Text(Loc.Format("job.taxi.stats", s.Completed, Wallet.Format(s.Earned)), 14, Blue, true));
-                    phoneScreen.Add(card);
+                    card.Add(L(Loc.Format("job.taxi.stats", s.Completed, Wallet.Format(s.Earned)), "ah-card-accent", "ah-b"));
+                    body.Add(card);
                     break;
+                }
 
                 case "messages":
-                    if (messages.Count == 0) phoneScreen.Add(Text(Loc.Get("phone.nomessages"), 14, Muted, false));
+                    if (messages.Count == 0) body.Add(L(Loc.Get("phone.nomessages"), "ah-card-muted"));
                     foreach (var m in messages)
                     {
-                        var card2 = Card();
-                        card2.Add(Text(Loc.Get(m.FromKey), 15, Blue, true));
+                        var row = El("ah-msg");
+                        row.style.marginBottom = 12;
+                        string from = Loc.Get(m.FromKey);
+                        var avatar = El("ah-avatar");
+                        avatar.style.backgroundColor = AvatarColor(m.FromKey);
+                        avatar.Add(L(from.Length > 0 ? from.Substring(0, 1).ToUpperInvariant() : "?", "ah-avatar-text", "ah-b"));
+                        row.Add(avatar);
+                        var bubble = El("ah-bubble");
+                        bubble.Add(L(from, "ah-card-accent", "ah-b"));
                         var (spoken, sub) = Loc.Line(m.TextKey);
-                        card2.Add(Text(spoken, 14, Ink, false));
-                        if (sub != null) card2.Add(Text(sub, 13, Muted, false));
-                        phoneScreen.Add(card2);
+                        bubble.Add(L(spoken, "ah-card-text"));
+                        if (sub != null) bubble.Add(L(sub, "ah-card-muted"));
+                        row.Add(bubble);
+                        body.Add(row);
                     }
                     break;
 
                 case "achievements":
-                    var list = new ScrollView();
-                    list.style.flexGrow = 1;
+                    body.Add(L(achievements.Count + " / " + AchievementDefs.All.Length, "ah-card-muted"));
                     foreach (var id in AchievementDefs.All)
                     {
                         bool got = achievements.Contains(id);
                         var a = Card();
-                        a.style.marginBottom = 6; a.style.paddingTop = 8; a.style.paddingBottom = 8;
-                        a.style.opacity = got ? 1f : 0.55f;
-                        a.Add(Text(got ? Loc.Get(AchievementDefs.NameKey(id)) : Loc.Get("ach.locked"), 15, got ? Ink : Muted, true));
-                        a.Add(Text(got ? Loc.Get(AchievementDefs.DescKey(id)) : "", 12, Muted, false));
-                        list.Add(a);
+                        if (!got) a.AddToClassList("ah-locked");
+                        a.Add(L(got ? Loc.Get(AchievementDefs.NameKey(id)) : Loc.Get("ach.locked"), "ah-card-title", "ah-b"));
+                        if (got) a.Add(L(Loc.Get(AchievementDefs.DescKey(id)), "ah-card-muted"));
+                        body.Add(a);
                     }
-                    phoneScreen.Add(list);
                     break;
 
                 case "language":
                     foreach (var (lang, label) in new[] { (Language.Derja, "Derja"), (Language.Fr, "Français"), (Language.En, "English") })
                     {
-                        var b = AppButton((Loc.Current == lang ? "» " : "") + label, Loc.Current == lang ? Blue : Muted, () => { Loc.Set(lang); Show("language"); });
-                        phoneScreen.Add(b);
+                        var b = new Button(() => { Loc.Set(lang); Show("language"); }) { text = label };
+                        b.AddToClassList("ah-choice");
+                        b.AddToClassList("ah-b");
+                        if (Loc.Current == lang) b.AddToClassList("ah-selected");
+                        body.Add(b);
                     }
                     break;
             }
+        }
 
-            var spacer = new VisualElement(); spacer.style.flexGrow = 1; phoneScreen.Add(spacer);
-            var footer = Row();
-            footer.style.justifyContent = Justify.SpaceBetween;
-            if (screen != "home") footer.Add(SmallButton("« " + Loc.Get("phone.back"), () => Show("home")));
-            else footer.Add(new VisualElement());
-            footer.Add(Text(Loc.Get("phone.close"), 12, Muted, false));
-            phoneScreen.Add(footer);
+        static Color AvatarColor(string key)
+        {
+            var palette = new[] { Blue, Orange, Green, Purple, Teal };
+            return palette[Mathf.Abs((key ?? "").GetHashCode()) % palette.Length];
+        }
+
+        VisualElement App(string label, string glyph, Color color, int badge, System.Action onClick)
+        {
+            var b = new Button(onClick);
+            b.AddToClassList("ah-app");
+            var icon = El("ah-icon");
+            icon.style.backgroundColor = color;
+            icon.Add(L(glyph, "ah-icon-glyph", "ah-b"));
+            if (badge > 0) { var dot = L(badge.ToString(), "ah-badge", "ah-b"); icon.Add(dot); }
+            b.Add(icon);
+            b.Add(L(label, "ah-app-label", "ah-b"));
+            return b;
+        }
+
+        /// Sidi Bou Said at dusk: deep blue sky to a warm sea horizon, drawn once.
+        static Texture2D Wallpaper()
+        {
+            if (wallpaper != null) return wallpaper;
+            const int w = 64, h = 256;
+            wallpaper = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "PhoneWallpaper" };
+            var top = new Color(0.06f, 0.16f, 0.34f);
+            var mid = new Color(0.16f, 0.45f, 0.7f);
+            var low = new Color(0.95f, 0.62f, 0.42f);
+            var sea = new Color(0.07f, 0.3f, 0.5f);
+            var px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float v = y / (h - 1f);   // 0 = bottom
+                Color c;
+                if (v > 0.55f) c = Color.Lerp(mid, top, (v - 0.55f) / 0.45f);
+                else if (v > 0.3f) c = Color.Lerp(low, mid, (v - 0.3f) / 0.25f);
+                else c = Color.Lerp(sea * 0.7f, sea, v / 0.3f);
+                for (int x = 0; x < w; x++)
+                {
+                    // A low sun just above the horizon.
+                    float dx = (x - w * 0.68f) / w, dy = (v - 0.34f) * h / w * 0.9f;
+                    float sun = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) / 0.09f);
+                    var p = v > 0.3f ? Color.Lerp(c, new Color(1f, 0.88f, 0.6f), Mathf.SmoothStep(0f, 1f, sun)) : c;
+                    px[y * w + x] = p;
+                }
+            }
+            wallpaper.SetPixels(px);
+            wallpaper.Apply(false, true);
+            return wallpaper;
         }
 
         // ------------------------------------------------------------------ layout
@@ -337,172 +440,129 @@ namespace Tunisia.UI
             root.style.position = Position.Absolute;
             root.style.left = 0; root.style.right = 0; root.style.top = 0; root.style.bottom = 0;
 
-            // Top left: time, weekday and weather.
-            timeBox = Panel();
+            hud = new VisualElement { name = "hud", pickingMode = PickingMode.Ignore };
+            hud.style.position = Position.Absolute;
+            hud.style.left = 0; hud.style.right = 0; hud.style.top = 0; hud.style.bottom = 0;
+            root.Add(hud);
+
+            // Top left: time, weekday and weather, the story's objective.
+            timeBox = El("ah-panel");
             Place(timeBox, left: 28, top: 24);
-            clock = Text("--:--", 36, Ink, true);
-            dayLine = Text("", 16, Muted, false);
-            objective = Text("", 15, Blue, true);
-            objective.style.maxWidth = 420; objective.style.marginTop = 6;
+            clock = L("--:--", "ah-clock", "ah-b");
+            dayLine = L("", "ah-day");
+            objective = L("", "ah-objective", "ah-b");
             timeBox.Add(clock); timeBox.Add(dayLine); timeBox.Add(objective);
             Set(objective, storyText);
-            root.Add(timeBox);
+            hud.Add(timeBox);
 
             // Top right: wallet.
-            walletBox = Panel();
+            walletBox = El("ah-panel");
             Place(walletBox, right: 28, top: 24);
             walletBox.style.alignItems = Align.FlexEnd;
-            walletLabel = Text(Loc.Get("hud.wallet"), 13, Muted, false);
-            walletBox.Add(walletLabel);
-            wallet = Text("—", 28, Ink, true);
-            walletDelta = Text("", 16, Green, true);
-            walletBox.Add(wallet); walletBox.Add(walletDelta);
-            root.Add(walletBox);
+            walletLabel = L(Loc.Get("hud.wallet").ToUpperInvariant(), "ah-caption", "ah-b");
+            wallet = L(walletText, "ah-money", "ah-b");
+            walletDelta = L("", "ah-delta", "ah-b");
+            walletBox.Add(walletLabel); walletBox.Add(wallet); walletBox.Add(walletDelta);
+            hud.Add(walletBox);
 
             // Right: the current job.
-            jobPanel = Panel();
-            Place(jobPanel, right: 28, top: 150);
-            jobPanel.style.width = 380;
-            jobPanel.style.borderLeftWidth = 6; jobPanel.style.borderLeftColor = Yellow;
-            jobTitle = Text("", 20, Ink, true);
-            jobObjective = Text("", 16, Ink, false);
-            jobMeter = Text("", 22, Blue, true);
-            jobHint = Text("", 13, Muted, false);
+            jobPanel = El("ah-panel", "ah-job");
+            Place(jobPanel, right: 28, top: 178);
+            jobTitle = L("", "ah-job-title", "ah-b");
+            jobObjective = L("", "ah-job-objective");
+            jobMeter = L("", "ah-job-meter", "ah-b");
+            jobHint = L("", "ah-job-hint");
             jobPanel.Add(jobTitle); jobPanel.Add(jobObjective); jobPanel.Add(jobMeter); jobPanel.Add(jobHint);
             jobPanel.style.display = DisplayStyle.None;
-            root.Add(jobPanel);
+            hud.Add(jobPanel);
 
             // Bottom centre: spoken line with subtitle.
-            subtitleBox = Panel();
-            subtitleBox.style.position = Position.Absolute;
-            subtitleBox.style.bottom = 48; subtitleBox.style.left = Length.Percent(20); subtitleBox.style.right = Length.Percent(20);
-            subtitleBox.style.alignItems = Align.Center;
-            subSpeaker = Text("", 14, Blue, true);
-            subSpoken = Text("", 20, Ink, true);
-            subText = Text("", 16, Muted, false);
-            subSpoken.style.unityTextAlign = TextAnchor.MiddleCenter; subText.style.unityTextAlign = TextAnchor.MiddleCenter;
-            subtitleBox.Add(subSpeaker); subtitleBox.Add(subSpoken); subtitleBox.Add(subText);
+            subtitleBox = Centered(bottom: 44);
+            var subPanel = El("ah-subtitles");
+            subPanel.style.maxWidth = 1100;
+            subSpeaker = L("", "ah-speaker", "ah-b");
+            subSpoken = L("", "ah-spoken", "ah-b");
+            subText = L("", "ah-translation");
+            subPanel.Add(subSpeaker); subPanel.Add(subSpoken); subPanel.Add(subText);
+            subtitleBox.Add(subPanel);
             subtitleBox.style.display = DisplayStyle.None;
-            root.Add(subtitleBox);
+            hud.Add(subtitleBox);
 
-            // Above the subtitles: interaction prompt ("E: hail the taxi").
-            promptBox = Panel();
-            promptBox.style.position = Position.Absolute;
-            promptBox.style.bottom = 150; promptBox.style.left = Length.Percent(40); promptBox.style.right = Length.Percent(40);
-            promptBox.style.alignItems = Align.Center;
-            promptBox.style.backgroundColor = new Color(0.114f, 0.208f, 0.341f, 0.85f);
-            prompt = Text("", 16, Color.white, true);
-            promptBox.Add(prompt);
+            // Above the subtitles: the interaction prompt, with its key drawn as a keycap.
+            promptBox = Centered(bottom: 200);
+            var pill = El("ah-prompt");
+            promptKey = L("E", "ah-key", "ah-b");
+            prompt = L("", "ah-prompt-text", "ah-b");
+            pill.Add(promptKey); pill.Add(prompt);
+            promptBox.Add(pill);
             promptBox.style.display = DisplayStyle.None;
-            root.Add(promptBox);
+            hud.Add(promptBox);
 
             // Top centre: notices.
-            toastBox = Panel();
-            toastBox.style.position = Position.Absolute;
-            toastBox.style.top = 24; toastBox.style.left = Length.Percent(32); toastBox.style.right = Length.Percent(32);
-            toastBox.style.alignItems = Align.Center;
-            toast = Text("", 17, Ink, true);
-            toast.style.unityTextAlign = TextAnchor.MiddleCenter;
-            toastBox.Add(toast);
+            toastBox = Centered(top: 28);
+            var tpill = El("ah-toast");
+            tpill.Add(El("ah-toast-dot"));
+            toast = L("", "ah-toast-text", "ah-b");
+            toast.style.maxWidth = 620;
+            tpill.Add(toast);
+            toastBox.Add(tpill);
             toastBox.style.display = DisplayStyle.None;
-            root.Add(toastBox);
+            hud.Add(toastBox);
 
             // Bottom: photo-mode controls and the current filter.
-            photoBar = Panel();
-            photoBar.style.position = Position.Absolute;
-            photoBar.style.bottom = 24; photoBar.style.left = Length.Percent(22); photoBar.style.right = Length.Percent(22);
-            photoBar.style.alignItems = Align.Center;
-            photoBar.style.backgroundColor = new Color(0.08f, 0.09f, 0.11f, 0.7f);
-            photoHint = Text("", 15, Color.white, false);
+            photoBar = Centered(bottom: 24);
+            var pbar = El("ah-photobar");
+            photoHint = L("", "ah-prompt-text");
             photoHint.style.unityTextAlign = TextAnchor.MiddleCenter;
-            photoBar.Add(photoHint);
+            pbar.Add(photoHint);
+            photoBar.Add(pbar);
             photoBar.style.display = DisplayStyle.None;
-            root.Add(photoBar);
+            hud.Add(photoBar);
 
             // Bottom right: the phone.
-            phone = new VisualElement();
-            Place(phone, right: 36, bottom: 36);
-            phone.style.width = 340; phone.style.height = 600;
-            phone.style.backgroundColor = new Color(0.08f, 0.09f, 0.11f);
-            Radius(phone, 34);
-            Pad(phone, 12);
-            phoneScreen = new VisualElement();
-            phoneScreen.style.flexGrow = 1;
-            phoneScreen.style.backgroundColor = new Color(0.98f, 0.96f, 0.92f);
-            Radius(phoneScreen, 24);
-            Pad(phoneScreen, 18);
+            phone = El("ah-phone");
+            phone.pickingMode = PickingMode.Position;
+            Place(phone, right: 40, bottom: 24);
+            phoneScreen = El("ah-screen");
+            phoneScreen.pickingMode = PickingMode.Position;
+            phoneScreen.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
             phone.Add(phoneScreen);
             phone.style.display = phoneOpen ? DisplayStyle.Flex : DisplayStyle.None;
-            root.Add(phone);
+            hud.Add(phone);
 
+            hud.style.display = menuOpen ? DisplayStyle.None : DisplayStyle.Flex;
             built = true;
             lastMinute = -1;
             RenderPhone();
         }
 
-        static VisualElement Panel()
+        /// A full-width strip that centres its child horizontally.
+        static VisualElement Centered(float? top = null, float? bottom = null)
         {
-            var p = new VisualElement { pickingMode = PickingMode.Ignore };
-            p.style.backgroundColor = Cream;
-            Radius(p, 14);
-            p.style.paddingLeft = 18; p.style.paddingRight = 18; p.style.paddingTop = 10; p.style.paddingBottom = 12;
-            return p;
+            var strip = new VisualElement { pickingMode = PickingMode.Ignore };
+            strip.style.position = Position.Absolute;
+            strip.style.left = 0; strip.style.right = 0;
+            if (top.HasValue) strip.style.top = top.Value;
+            if (bottom.HasValue) strip.style.bottom = bottom.Value;
+            strip.style.alignItems = Align.Center;
+            return strip;
         }
 
-        static VisualElement Card()
+        static VisualElement Card() => El("ah-card");
+
+        internal static VisualElement El(params string[] classes)
         {
-            var p = new VisualElement();
-            p.style.backgroundColor = Color.white;
-            Radius(p, 14);
-            Pad(p, 12);
-            p.style.marginBottom = 10;
-            return p;
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            foreach (var c in classes) e.AddToClassList(c);
+            return e;
         }
 
-        static VisualElement Row()
-        {
-            var r = new VisualElement();
-            r.style.flexDirection = FlexDirection.Row;
-            r.style.alignItems = Align.Center;
-            return r;
-        }
-
-        static Label Text(string text, int size, Color color, bool bold)
+        internal static Label L(string text, params string[] classes)
         {
             var l = new Label(text) { pickingMode = PickingMode.Ignore };
-            l.style.fontSize = size;
-            l.style.color = color;
-            l.style.unityFontStyleAndWeight = bold ? FontStyle.Bold : FontStyle.Normal;
             l.style.whiteSpace = WhiteSpace.Normal;
-            l.style.marginTop = 1; l.style.marginBottom = 1;
+            foreach (var c in classes) l.AddToClassList(c);
             return l;
-        }
-
-        static Button AppButton(string text, Color color, System.Action onClick)
-        {
-            var b = new Button(onClick) { text = text };
-            b.style.height = 54;
-            b.style.fontSize = 18;
-            b.style.unityFontStyleAndWeight = FontStyle.Bold;
-            b.style.unityTextAlign = TextAnchor.MiddleLeft;
-            b.style.color = Color.white;
-            b.style.backgroundColor = color;
-            Radius(b, 16);
-            b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0; b.style.borderLeftWidth = 0; b.style.borderRightWidth = 0;
-            b.style.marginLeft = 0; b.style.marginRight = 0; b.style.marginBottom = 10;
-            b.style.paddingLeft = 18;
-            return b;
-        }
-
-        static Button SmallButton(string text, System.Action onClick)
-        {
-            var b = new Button(onClick) { text = text };
-            b.style.fontSize = 14;
-            b.style.color = Ink;
-            b.style.backgroundColor = new Color(0.9f, 0.88f, 0.83f);
-            Radius(b, 10);
-            b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0; b.style.borderLeftWidth = 0; b.style.borderRightWidth = 0;
-            return b;
         }
 
         static void Place(VisualElement e, float? left = null, float? right = null, float? top = null, float? bottom = null)
@@ -512,17 +572,6 @@ namespace Tunisia.UI
             if (right.HasValue) e.style.right = right.Value;
             if (top.HasValue) e.style.top = top.Value;
             if (bottom.HasValue) e.style.bottom = bottom.Value;
-        }
-
-        static void Radius(VisualElement e, float r)
-        {
-            e.style.borderTopLeftRadius = r; e.style.borderTopRightRadius = r;
-            e.style.borderBottomLeftRadius = r; e.style.borderBottomRightRadius = r;
-        }
-
-        static void Pad(VisualElement e, float p)
-        {
-            e.style.paddingLeft = p; e.style.paddingRight = p; e.style.paddingTop = p; e.style.paddingBottom = p;
         }
     }
 }

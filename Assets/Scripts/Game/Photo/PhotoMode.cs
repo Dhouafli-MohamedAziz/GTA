@@ -60,7 +60,7 @@ namespace Tunisia.Game.Photo
             var pad = Gamepad.current;
             if (!Active)
             {
-                if (kb != null && kb.f2Key.wasPressedThisFrame) Enter();
+                if (kb != null && kb.f2Key.wasPressedThisFrame && !GameFlow.MenuOpen) Enter();
                 return;
             }
 

@@ -13,6 +13,12 @@ namespace Tunisia.World.City
         /// The generator collects them for the night-time StreetLightPool.
         public static List<Vector4> LightSink;
 
+        /// When set, every tree canopy is recorded here: x, z = centre, y = underside height,
+        /// w = horizontal radius (m). The third-person camera uses them to stay under the leaves.
+        public static List<Vector4> CanopySink;
+
+        static void RecordCanopy(Vector3 c, float bottom, float radius) { if (CanopySink != null) CanopySink.Add(new Vector4(c.x, bottom, c.z, radius)); }
+
         static void RecordLight(Vector3 p, float range) { if (LightSink != null) LightSink.Add(new Vector4(p.x, p.y, p.z, range)); }
 
         public static void AvenueLamp(MeshBuffer mb, Vector3 p, bool twin)
@@ -102,6 +108,7 @@ namespace Tunisia.World.City
             }
             Vector3 c = p + U * (th + 1.25f * scale);
             mb.Blob(M.Foliage, c, new Vector3(2.5f, 1.55f, 2.5f) * scale, seed, 0.16f, 2);
+            RecordCanopy(c, c.y - 1.6f * scale, 2.9f * scale);
             for (int k = 0; k < 3; k++)
             {
                 float a = rng.Range(0f, Mathf.PI * 2f);
