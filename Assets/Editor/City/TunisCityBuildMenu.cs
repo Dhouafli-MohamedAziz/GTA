@@ -65,7 +65,7 @@ namespace Tunisia.EditorTools.City
                 EditorUtility.DisplayProgressBar("Tunis Centre-Ville", "Saving meshes", 0.97f);
                 store.Flush();
 
-                PlaceMemorial(root.transform);
+                PlaceMemorial(root.transform, stats.MemorialSpot);
                 DisableStaticBatching(root);
                 CitySimulationSetup.SavePoiDatabase(stats.Pois);
                 CitySimulationSetup.SaveStreetLights(stats.StreetLights);
@@ -108,15 +108,39 @@ namespace Tunisia.EditorTools.City
             Debug.Log("[TunisCity] Static batching disabled on the city. Save the scene, then press Play.");
         }
 
-        static void PlaceMemorial(Transform root)
+        /// The Bourguiba equestrian statue stands on the clock-tower island, right in front of the
+        /// clock on the avenue side, saluting down Avenue Habib Bourguiba with the clock behind it.
+        static void PlaceMemorial(Transform root, Vector2 spot)
         {
-            // Bourguiba equestrian statue at the head of the avenue, facing the clock tower.
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BourguibaMemorial.prefab");
             if (prefab == null) return;
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.Find("Landmarks") ?? root);
             go.name = "Statue_Habib_Bourguiba";
-            go.transform.position = new Vector3(-58f, StreetMesher.CurbH, 0f);
-            go.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            go.transform.SetPositionAndRotation(new Vector3(spot.x, StreetMesher.CurbH, spot.y), Quaternion.Euler(0f, 270f, 0f));
+
+            // The prefab's 12 x 16 m terrace (with crowd barriers) does not fit on the island ring:
+            // the pedestal stands straight on the paving.
+            var terrace = go.transform.Find("Plaza_Foundation");
+            if (terrace != null) terrace.gameObject.SetActive(false);
+            var pedestal = go.transform.Find("Pedestal_Architecture");
+            if (pedestal == null) return;
+            var b = Bounds(pedestal);
+            go.transform.position += Vector3.up * (StreetMesher.CurbH - b.min.y);
+
+            // Solid for the player, the camera and the pedestrian NavMesh bake.
+            b = Bounds(pedestal);
+            var box = go.AddComponent<BoxCollider>();
+            box.center = go.transform.InverseTransformPoint(b.center);
+            var local = go.transform.InverseTransformVector(b.size);
+            box.size = new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z));
+        }
+
+        static Bounds Bounds(Transform t)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>();
+            var b = rs.Length > 0 ? rs[0].bounds : new Bounds(t.position, Vector3.zero);
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            return b;
         }
 
         static void ResetMeshFolder()

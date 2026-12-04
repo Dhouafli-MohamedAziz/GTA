@@ -28,6 +28,9 @@ namespace Tunisia.World.City
         public readonly List<Vector4> StreetLights = new List<Vector4>();
         /// Tree canopies (x/z centre, y underside, w radius) for the camera's CanopyCeiling.
         public readonly List<Vector4> Canopies = new List<Vector4>();
+        /// Where the Bourguiba equestrian statue stands: on the clock-tower island, on the
+        /// avenue side, right in front of the clock (x/z).
+        public Vector2 MemorialSpot;
         public override string ToString() =>
             $"OSM buildings {OsmBuildings}, infill {InfillBuildings}, landmarks {Landmarks}, ground tiles {GroundTiles}, " +
             $"lamps {Lamps}, trees {Trees}, traffic lights {TrafficLights}, LOD0 verts {Lod0Vertices:N0}, LOD1 verts {Lod1Vertices:N0}";
@@ -41,6 +44,9 @@ namespace Tunisia.World.City
         public const double South = 36.7950, West = 10.1715, North = 36.8050, East = 10.1925;
         public const float CellSize = 0.75f;
         public const float BlockSize = 192f;
+        /// Distance from the clock tower to the Bourguiba statue, due west (avenue side), on the
+        /// paved ring between the fountain basin (r 16.8) and the roundabout carriageway (r ~25.5).
+        public const float MemorialRadius = 21.3f;
 
         // OSM ids of landmarks with bespoke treatment
         const long IdCathedral = 100080986, IdBabBhar = 109465243, IdHotelDuLac = 225656384,
@@ -85,6 +91,7 @@ namespace Tunisia.World.City
                 { towerC = CityMath.Centroid(r.Pts); break; }
             }
             field.StampDisk(towerC, 26f, StreetField.OccReserved);
+            stats.MemorialSpot = towerC + Vector2.left * MemorialRadius;
             foreach (var p in city.Parks) field.StampPolygon(p, StreetField.OccReserved);
             foreach (var p in city.Plazas) field.StampPolygon(p, StreetField.OccReserved);
 
@@ -695,6 +702,7 @@ namespace Tunisia.World.City
                 // Rings are phased so nothing stands on the south axis (spawn / camera sightline).
                 for (int k = 0; k < 10; k++)
                 {
+                    if (k == 5) continue;   // due west: the Bourguiba statue stands there
                     float a = k / 10f * Mathf.PI * 2f;
                     Vector2 p = towerC + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 21.5f;
                     PropGenerator.Palm(mb, At(p), 500 + k);
