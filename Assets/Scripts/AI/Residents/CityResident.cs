@@ -16,6 +16,8 @@ namespace Tunisia.AI
         public Persona persona;
         [Tooltip("Furthest a resident will go for one errand (keeps trips local and paths short).")]
         public float maxTripDistance = 300f;
+        /// NavMesh area 0 "Walkable": pavements, plazas and alleys (3 is the road, 4 a crossing).
+        public const int PavementMask = 1 << 0;
 
         public State Current { get; private set; }
         public CityPoi Destination { get; private set; }
@@ -97,7 +99,10 @@ namespace Tunisia.AI
                 target = plan.poi.position + new Vector3(r.x, 0f, r.y);
             }
             pendingStayMinutes = plan.stayMinutes;
-            if (NavMesh.SamplePosition(target, out var hit, 8f, NavMesh.AllAreas) && agent.SetDestination(hit.position))
+            // Pavement first (a stroll must never end in the middle of the carriageway), then
+            // anywhere for the odd POI frontage that only touches the road.
+            if ((NavMesh.SamplePosition(target, out var hit, 8f, PavementMask) ||
+                 NavMesh.SamplePosition(target, out hit, 8f, NavMesh.AllAreas)) && agent.SetDestination(hit.position))
             {
                 Current = State.Walking;
                 stuckTimer = 0f;

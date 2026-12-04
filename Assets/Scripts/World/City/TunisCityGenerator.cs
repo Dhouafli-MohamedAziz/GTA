@@ -31,6 +31,8 @@ namespace Tunisia.World.City
         /// Where the Bourguiba equestrian statue stands: on the clock-tower island, on the
         /// avenue side, right in front of the clock (x/z).
         public Vector2 MemorialSpot;
+        /// Zebra crossings (x/z centre, road heading in degrees, half road width) for the NavMesh.
+        public readonly List<Vector4> Crossings = new List<Vector4>();
         public override string ToString() =>
             $"OSM buildings {OsmBuildings}, infill {InfillBuildings}, landmarks {Landmarks}, ground tiles {GroundTiles}, " +
             $"lamps {Lamps}, trees {Trees}, traffic lights {TrafficLights}, LOD0 verts {Lod0Vertices:N0}, LOD1 verts {Lod1Vertices:N0}";
@@ -206,7 +208,9 @@ namespace Tunisia.World.City
             // ------------------------------------------------ paint
             ctx.Progress("Road markings", 0.84f);
             var paint = new TileBuffers(96f);
-            StreetMesher.BuildMarkings(city, junctions, paint);
+            StreetMesher.CrossingSink = stats.Crossings;
+            try { StreetMesher.BuildMarkings(city, junctions, paint); }
+            finally { StreetMesher.CrossingSink = null; }
             var paintRoot = Child(streetsRoot, "Markings");
             foreach (var kv in paint.Tiles)
             {

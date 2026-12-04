@@ -289,6 +289,12 @@ namespace Tunisia.World.City
             }
         }
 
+        /// When set, every zebra crossing is recorded as (centre x, centre z, road heading in
+        /// degrees, half the road width) so the pedestrian NavMesh can make crossings cheap.
+        public static List<Vector4> CrossingSink;
+        /// Half the length of a zebra stripe along the road (its stripes are 3 m long).
+        public const float ZebraHalfLength = 1.5f;
+
         static void Zebra(OsmRoad r, int node, int toward, float jr, TileBuffers tiles)
         {
             Vector2 j = r.Pts[node];
@@ -299,6 +305,7 @@ namespace Tunisia.World.City
             Vector2 dir = (n - j) / segLen;
             Vector2 perp = new Vector2(dir.y, -dir.x);
             Vector2 c = j + dir * dist;
+            CrossingSink?.Add(new Vector4(c.x, c.y, Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg, r.HalfWidth));
             float usable = r.HalfWidth * 2f - 0.8f;
             int count = Mathf.FloorToInt(usable / 1.0f);
             float start = -usable * 0.5f + 0.25f;

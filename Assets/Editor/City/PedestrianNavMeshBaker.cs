@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Tunisia.World.City;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,12 +15,33 @@ namespace Tunisia.EditorTools.City
     public static class PedestrianNavMeshBaker
     {
         public const string DataPath = "Assets/Generated/City/TunisCity_PedestrianNavMesh.asset";
-        public const int RoadArea = 3;
-        public const float RoadCost = 6f;
+        public const string CrossingsPath = "Assets/Generated/City/TunisCity_Crossings.asset";
+        public const int RoadArea = 3, CrossingArea = 4;
+        /// Open asphalt is expensive and zebra crossings nearly free, so people walk to the
+        /// crossing instead of cutting across the carriageway.
+        public const float RoadCost = 12f, CrossingCost = 1.5f;
         const string CityRoot = "TunisCentreVille";
 
         [MenuItem("Tunisia/City/Bake Pedestrian NavMesh", false, 122)]
         public static void BakeMenu() => Bake();
+
+        /// Keeps the crossings of a city build for later bakes.
+        public static void SaveCrossings(List<Vector4> crossings)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<CrossingSet>(CrossingsPath);
+            if (set == null) { set = ScriptableObject.CreateInstance<CrossingSet>(); AssetDatabase.CreateAsset(set, CrossingsPath); }
+            set.crossings = new List<Vector4>(crossings);
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// A box over each zebra crossing, a little wider than the road so it meets both kerbs.
+        public static void CrossingBox(Vector4 c, out Vector3 centre, out Quaternion rotation, out Vector3 size)
+        {
+            centre = new Vector3(c.x, 0f, c.y);
+            rotation = Quaternion.Euler(0f, c.z, 0f);
+            size = new Vector3(c.w * 2f + 1.5f, 3f, StreetMesher.ZebraHalfLength * 2f + 0.4f);
+        }
 
         public static NavMeshData Bake()
         {
@@ -64,6 +86,21 @@ namespace Tunisia.EditorTools.City
                         transform = mc.transform.localToWorldMatrix, area = 1
                     });
                 }
+
+                // Zebra crossings: cheap strips across the expensive asphalt.
+                var set = AssetDatabase.LoadAssetAtPath<CrossingSet>(CrossingsPath);
+                if (set == null || set.crossings.Count == 0)
+                    Debug.LogWarning("[TunisCity] No zebra crossings saved: rebuild the city so pedestrians use them.");
+                else
+                    foreach (var c in set.crossings)
+                    {
+                        CrossingBox(c, out var centre, out var rot, out var size);
+                        sources.Add(new NavMeshBuildSource
+                        {
+                            shape = NavMeshBuildSourceShape.ModifierBox, size = size,
+                            transform = Matrix4x4.TRS(centre, rot, Vector3.one), area = CrossingArea
+                        });
+                    }
 
                 var settings = NavMesh.GetSettingsByID(0);
                 settings.agentRadius = 0.35f;
@@ -117,19 +154,27 @@ namespace Tunisia.EditorTools.City
             EditorSceneManager.MarkSceneDirty(sim.scene);
         }
 
-        /// Names NavMesh area 3 "Road" with a high cost (Project Settings > Navigation > Areas).
+        /// Names NavMesh area 3 "Road" (expensive) and area 4 "Crossing" (cheap) in
+        /// Project Settings > Navigation > Areas.
         public static void EnsureRoadArea()
         {
             var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/NavMeshAreas.asset");
             if (assets == null || assets.Length == 0) return;
             var so = new SerializedObject(assets[0]);
             var areas = so.FindProperty("areas");
-            var road = areas.GetArrayElementAtIndex(RoadArea);
-            if (road.FindPropertyRelative("name").stringValue == "Road" && Mathf.Approximately(road.FindPropertyRelative("cost").floatValue, RoadCost)) return;
-            road.FindPropertyRelative("name").stringValue = "Road";
-            road.FindPropertyRelative("cost").floatValue = RoadCost;
+            bool changed = SetArea(areas, RoadArea, "Road", RoadCost) | SetArea(areas, CrossingArea, "Crossing", CrossingCost);
+            if (!changed) return;
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
+        }
+
+        static bool SetArea(SerializedProperty areas, int index, string name, float cost)
+        {
+            var a = areas.GetArrayElementAtIndex(index);
+            if (a.FindPropertyRelative("name").stringValue == name && Mathf.Approximately(a.FindPropertyRelative("cost").floatValue, cost)) return false;
+            a.FindPropertyRelative("name").stringValue = name;
+            a.FindPropertyRelative("cost").floatValue = cost;
+            return true;
         }
     }
 }

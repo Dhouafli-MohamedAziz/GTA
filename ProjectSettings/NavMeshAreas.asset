@@ -12,9 +12,9 @@ NavMeshProjectSettings:
   - name: Jump
     cost: 2
   - name: Road
-    cost: 6
-  - name: 
-    cost: 1
+    cost: 12
+  - name: Crossing
+    cost: 1.5
   - name: 
     cost: 1
   - name: 
