@@ -27,11 +27,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: cb57e869e84c8a94ba41fcb47b39f5bc, type: 3}
-        m_Scale: {x: 0.33333334, y: 0.33333334}
+        m_Texture: {fileID: 2800000, guid: 5b670146c45bcf24583efd2126d21e70, type: 3}
+        m_Scale: {x: 0.4, y: 0.4}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: e3ab283b85194084b97dc294b1da793e, type: 3}
+        m_Texture: {fileID: 2800000, guid: eef60faca343a7f49bb296cd0a1e83f4, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -51,8 +51,8 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: cb57e869e84c8a94ba41fcb47b39f5bc, type: 3}
-        m_Scale: {x: 0.33333334, y: 0.33333334}
+        m_Texture: {fileID: 2800000, guid: 5b670146c45bcf24583efd2126d21e70, type: 3}
+        m_Scale: {x: 0.4, y: 0.4}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
         m_Texture: {fileID: 0}
@@ -89,7 +89,7 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _BumpScale: 1
+    - _BumpScale: 0.7
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2

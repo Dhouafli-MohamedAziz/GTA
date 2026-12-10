@@ -22,7 +22,7 @@ Every feature must serve at least one pillar.
 - **No real brands, companies or clubs.** Use fictional names and signage. Football clubs are shown by colour only (red-yellow, red-white) with no crests.
 - **Religion is respected.** The adhan is ambience only. It is never the punchline of a joke and never a gameplay trigger.
 - **Language:** dialogue and barks in Tunisian Derja, with FR and EN subtitles.
-- **Assets:** CC0 or licensed only, logged in the licence list.
+- **Assets:** CC0 or licensed only, logged in the licence list (`Assets/ThirdParty/LICENSES.md`).
 
 ## The protagonist and cast
 - **Protagonist:** the existing original character (olive bomber jacket), back from abroad. Their name is not chosen yet.

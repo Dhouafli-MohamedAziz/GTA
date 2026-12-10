@@ -152,6 +152,11 @@ namespace Tunisia.EditorTools.City
             mat.SetFloat("_Metallic", def.Metal);
             mat.SetFloat("_EnvironmentReflections", 1f);
             mat.SetFloat("_SpecularHighlights", 1f);
+            if (def.Tex != null && Cc0Tiling(def.Tex, out float cc0Tile, out float cc0Normal))
+            {
+                def.Tile = cc0Tile;
+                def.NormalScale = cc0Normal;
+            }
             Vector2 scale = new Vector2(1f / Mathf.Max(0.01f, def.Tile), 1f / Mathf.Max(0.01f, def.TileV > 0f ? def.TileV : def.Tile));
             if (def.Tex != null && tex.TryGetValue(def.Tex, out var pair))
             {
@@ -229,6 +234,42 @@ namespace Tunisia.EditorTools.City
             mat.enableInstancing = true;
         }
 
+        /// Photo-scanned CC0 sets from ambientCG (Assets/ThirdParty/AmbientCG, logged in LICENSES.md)
+        /// replace the procedural texture of the same name. Albedo brightness was matched to the
+        /// procedural original so the palette tints keep their look. tile = metres per repeat.
+        static readonly (string slot, string id, float tile, float normal)[] Cc0 =
+        {
+            ("Plaster", "Plaster003", 2.5f, 0.7f),
+            ("Concrete", "Concrete034", 3f, 0.5f),
+            ("Asphalt", "Asphalt031", 4f, 0.7f),
+            ("Sidewalk", "PavingStones136", 2.4f, 0.8f),
+            ("Cobble", "PavingStones046", 1.6f, 1f),
+        };
+
+        static bool TryCc0(string slot, out CityTextureFactory.TexPair pair)
+        {
+            pair = default;
+            foreach (var c in Cc0)
+            {
+                if (c.slot != slot) continue;
+                string dir = ThirdPartyTextureImport.Root + c.id + "/" + c.id;
+                var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "_Color.jpg");
+                if (albedo == null) return false;
+                pair = new CityTextureFactory.TexPair { Albedo = albedo, Normal = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "_NormalGL.jpg") };
+                return true;
+            }
+            return false;
+        }
+
+        static bool Cc0Tiling(string slot, out float tile, out float normal)
+        {
+            foreach (var c in Cc0)
+                if (c.slot == slot && AssetDatabase.LoadAssetAtPath<Texture2D>(ThirdPartyTextureImport.Root + c.id + "/" + c.id + "_Color.jpg") != null)
+                { tile = c.tile; normal = c.normal; return true; }
+            tile = normal = 0f;
+            return false;
+        }
+
         static Dictionary<string, CityTextureFactory.TexPair> LoadOrBuildTextures(bool regenerate)
         {
             var recipes = new (string name, System.Func<CityTextureFactory.TexPair> make)[]
@@ -255,6 +296,7 @@ namespace Tunisia.EditorTools.City
             for (int i = 0; i < recipes.Length; i++)
             {
                 var (name, make) = recipes[i];
+                if (TryCc0(name, out var cc0)) { dict[name] = cc0; continue; }
                 string a = $"{CityTextureFactory.Folder}/{name}_Albedo.png";
                 string n = $"{CityTextureFactory.Folder}/{name}_Normal.png";
                 var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(a);

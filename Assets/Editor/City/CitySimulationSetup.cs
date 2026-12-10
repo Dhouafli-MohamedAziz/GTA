@@ -134,6 +134,7 @@ namespace Tunisia.EditorTools.City
                 pool.lightSet = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
                 pool.sun = controller;
                 EditorUtility.SetDirty(pool);
+                EditorUtility.SetDirty(Get<CityReflections>(sim));
                 var canopies = Get<TreeCanopies>(sim);
                 canopies.canopySet = AssetDatabase.LoadAssetAtPath<TreeCanopySet>(CanopiesPath);
                 EditorUtility.SetDirty(canopies);
