@@ -13,6 +13,10 @@ namespace Tunisia.Core
         [SerializeField] GameConfig config;
         [Tooltip("Multiplies the configured day length (debug fast-forward). 0 freezes time.")]
         public float speed = 1f;
+        /// Stops time without touching Time.timeScale (the title screen).
+        [System.NonSerialized] public bool Paused;
+        /// A temporary fast-forward on top of speed (sitting at a café); 1 = none.
+        [System.NonSerialized] public float Boost = 1f;
 
         double totalHours;
         DateTime startDate;
@@ -58,7 +62,7 @@ namespace Tunisia.Core
 
         void Update()
         {
-            if (speed > 0f) Advance(Time.deltaTime * HoursPerSecond * speed);
+            if (!Paused && speed > 0f) Advance(Time.deltaTime * HoursPerSecond * speed * Mathf.Max(0f, Boost));
         }
 
         public void Advance(double hours) => SetTotalHours(totalHours + Math.Max(0.0, hours));

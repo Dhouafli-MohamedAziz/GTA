@@ -129,6 +129,7 @@ namespace Tunisia.Game
             periodic = 0f;
             try { SaveSystem.Write(Capture()); }
             catch (System.Exception e) { Debug.LogWarning("Could not save: " + e.Message); return; }
+            GameFlow.SaveExists = true;
             var clock = WorldClock.Current;
             EventBus.Publish(new GameSaved { Clock = clock != null ? Loc.Clock(clock.Now.Hour) : "", Manual = manual });
         }
@@ -139,7 +140,9 @@ namespace Tunisia.Game
             GameFlow.SkipTitle = true;   // a new game goes straight into the city
             SaveSystem.Delete();
             GameState.Reset();
+            GameFlow.SaveExists = false;
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 

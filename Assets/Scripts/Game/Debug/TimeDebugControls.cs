@@ -1,11 +1,12 @@
 using Tunisia.Core;
+using Tunisia.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Tunisia.Game.DebugTools
 {
     /// Development-only time scrubber (editor and development builds):
-    /// F3 shows the clock, F6 adds one hour, F7 jumps to the next phase, F8 cycles 1× / 10× / 60× speed.
+    /// Shift+F3 shows the clock, Shift+F6 adds one hour, Shift+F7 jumps to the next phase, Shift+F8 cycles 1× / 10× / 60× speed.
     public sealed class TimeDebugControls : MonoBehaviour
     {
         static readonly float[] Speeds = { 1f, 10f, 60f };
@@ -23,6 +24,8 @@ namespace Tunisia.Game.DebugTools
             var clock = WorldClock.Current;
             var kb = Keyboard.current;
             if (clock == null || kb == null) return;
+            // Shift + F-key only, and never behind a menu: a stray F6-F8 used to jump the clock.
+            if (!kb.shiftKey.isPressed || GameInput.Blocked) return;
             if (kb.f3Key.wasPressedThisFrame) showOverlay = !showOverlay;
             if (kb.f6Key.wasPressedThisFrame) clock.Advance(1.0);
             if (kb.f7Key.wasPressedThisFrame) clock.SkipTo(NextPhaseStart(clock.Now));
@@ -52,7 +55,7 @@ namespace Tunisia.Game.DebugTools
             if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
             var t = clock.Now;
             string text = $"{t}  {t.Season}  sunrise {Hm(t.Sunrise)} sunset {Hm(t.Sunset)}  ×{clock.speed:0}\n" +
-                          "F6 +1h · F7 next phase · F8 speed · F3 hide";
+                          "Shift+F6 +1h · Shift+F7 next phase · Shift+F8 speed · Shift+F3 hide";
             GUI.Label(new Rect(28, 130, 900, 44), text, style);
         }
 

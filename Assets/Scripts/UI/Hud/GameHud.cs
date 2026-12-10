@@ -93,10 +93,12 @@ namespace Tunisia.UI
             {
                 var now = c.Now;
                 int minute = (int)(now.Hour * 60f);
+                bool fast = c.Boost > 1.01f;
+                if (fast) minute += 100000;   // redraw when the fast-forward starts or stops
                 if (minute != lastMinute)
                 {
                     lastMinute = minute;
-                    clock.text = Loc.Clock(now.Hour);
+                    clock.text = Loc.Clock(now.Hour) + (fast ? "  ×" + Mathf.RoundToInt(c.Boost) : "");
                     dayLine.text = Loc.Weekday(now.Weekday) + (hasWeather ? "  ·  " + Loc.Get("weather." + weather) : "");
                     if (phoneOpen) RenderPhone();   // the phone's clock
                 }

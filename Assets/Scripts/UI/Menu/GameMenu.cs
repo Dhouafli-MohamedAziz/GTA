@@ -119,7 +119,12 @@ namespace Tunisia.UI
                 Time.timeScale = 0f;
                 AudioListener.pause = true;
             }
-            else if (player != null && Camera.main != null)
+            else
+            {
+                // The city lives behind the title, but the day doesn't start until the player does.
+                if (WorldClock.Current != null) WorldClock.Current.Paused = true;
+            }
+            if (asTitle && player != null && Camera.main != null)
             {
                 titleCam = Camera.main.gameObject.AddComponent<TitleCamera>();
                 titleCam.target = player.transform;
@@ -141,6 +146,7 @@ namespace Tunisia.UI
                 Time.timeScale = savedTimeScale;
                 AudioListener.pause = false;
             }
+            if (wasTitle && WorldClock.Current != null) WorldClock.Current.Paused = false;
             if (titleCam != null) Destroy(titleCam);
             titleCam = null;
             if (layer != null) layer.RemoveFromHierarchy();
@@ -187,6 +193,7 @@ namespace Tunisia.UI
 
             if (title) layer.Add(GameHud.L(Loc.Get("menu.credits"), "ah-menu-foot"));
 
+            Button focus = null;
             if (confirmYes != null)
             {
                 var dialog = GameHud.El("ah-dialog");
@@ -194,14 +201,18 @@ namespace Tunisia.UI
                 var card = GameHud.El("ah-dialog-card");
                 card.Add(GameHud.L(confirmText, "ah-dialog-text", "ah-b"));
                 var yes = confirmYes;
-                card.Add(MenuButton(confirmLabel, () => { confirmYes = null; yes(); }, "ah-danger"));
+                focus = MenuButton(confirmLabel, () => { confirmYes = null; yes(); }, "ah-danger");
+                card.Add(focus);
                 card.Add(MenuButton(Loc.Get("game.no"), () => { confirmYes = null; Render(); }));
                 dialog.Add(card);
                 layer.Add(dialog);
             }
 
-            // Keyboard and gamepad start on the first button.
-            layer.schedule.Execute(() => layer.Q<Button>()?.Focus());
+            // Keyboard and gamepad start on the dialog's answer when one is open (Enter used to hit
+            // "Continue" behind the New game dialog), otherwise on the first button.
+            var target = focus;
+            var l = layer;
+            l.schedule.Execute(() => (target ?? l.Q<Button>())?.Focus());
         }
 
         void TitleMain(VisualElement side)
@@ -235,6 +246,7 @@ namespace Tunisia.UI
             side.Add(MenuButton(flash ? Loc.Get("menu.saved") : Loc.Get("game.save"), () => EventBus.Publish(new SaveRequested())));
             side.Add(MenuButton(Loc.Get("menu.settings"), () => Go("settings")));
             side.Add(MenuButton(Loc.Get("menu.controls"), () => Go("controls")));
+            side.Add(MenuButton(Loc.Get("game.new"), () => Confirm(Loc.Get("game.newconfirm"), NewGame, Loc.Get("game.yes"))));
             side.Add(MenuButton(Loc.Get("menu.totitle"), () => Confirm(Loc.Get("menu.totitleconfirm"), ToTitle)));
             side.Add(MenuButton(Loc.Get("menu.quit"), () => Confirm(Loc.Get("menu.quitconfirm"), SaveAndQuit), "ah-danger"));
 
@@ -331,6 +343,12 @@ namespace Tunisia.UI
         {
             Close();
             EventBus.Publish(new SaveRequested { ToTitle = true });
+        }
+
+        void NewGame()
+        {
+            Close();
+            EventBus.Publish(new SaveRequested { NewGame = true });
         }
 
         void SaveAndQuit()

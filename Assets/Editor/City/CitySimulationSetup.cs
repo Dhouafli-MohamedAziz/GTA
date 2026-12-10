@@ -112,6 +112,7 @@ namespace Tunisia.EditorTools.City
                 var glow = Get<NightGlow>(sim);
                 glow.materialSet = materialSet;
                 glow.sun = controller;
+                glow.CaptureBaseline();
                 EditorUtility.SetDirty(glow);
                 var pool = Get<StreetLightPool>(sim);
                 pool.lightSet = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
@@ -169,11 +170,14 @@ namespace Tunisia.EditorTools.City
             }
             var glow = Object.FindAnyObjectByType<NightGlow>();
             if (glow != null && glow.materialSet != null)
-                foreach (var s in glow.slots)
+                for (int i = 0; i < glow.slots.Length; i++)
                 {
+                    var s = glow.slots[i];
                     var m = glow.materialSet.Get(s.material);
                     if (m == null || restore.emission.ContainsKey(m)) continue;
-                    Color c = m.GetColor("_EmissionColor");
+                    // Restore to (and scale from) the recorded daytime value, never the current one,
+                    // so a preview that was not disposed cannot compound.
+                    if (!glow.TryDayEmission(i, out Color c)) c = m.GetColor("_EmissionColor");
                     restore.emission[m] = c;
                     m.SetColor("_EmissionColor", c * Mathf.Lerp(s.night, s.day, sun.Daylight));
                 }

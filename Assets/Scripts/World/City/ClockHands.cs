@@ -12,21 +12,12 @@ namespace Tunisia.World.City
         [Tooltip("Optional fixed time in hours (0-24). Negative = use the real clock.")]
         public float fixedTime = -1f;
 
-        Quaternion[] hourBase, minuteBase;
-
-        void OnEnable() { CacheBase(); }
-
-        void CacheBase()
-        {
-            hourBase = new Quaternion[hourHands.Length];
-            minuteBase = new Quaternion[minuteHands.Length];
-            for (int i = 0; i < hourHands.Length; i++) if (hourHands[i]) hourBase[i] = hourHands[i].localRotation;
-            for (int i = 0; i < minuteHands.Length; i++) if (minuteHands[i]) minuteBase[i] = minuteHands[i].localRotation;
-        }
+        // The hands are built pointing at twelve with an identity local rotation. The angle is set
+        // absolutely every frame: caching the "current" rotation as a base made the dials drift after
+        // every re-enable (recompile, entering Play without a domain reload).
 
         void Update()
         {
-            if (hourBase == null || hourBase.Length != hourHands.Length || minuteBase.Length != minuteHands.Length) CacheBase();
             float hours;
             if (fixedTime >= 0f) hours = fixedTime;
             else if (Tunisia.Core.WorldClock.Current != null) hours = Tunisia.Core.WorldClock.Current.Now.Hour;
@@ -39,9 +30,9 @@ namespace Tunisia.World.City
             float hourDeg = (hours % 12f) / 12f * 360f;
             // Viewed from the front (looking down -Z of the hand) a negative Z rotation is clockwise.
             for (int i = 0; i < hourHands.Length; i++)
-                if (hourHands[i]) hourHands[i].localRotation = hourBase[i] * Quaternion.AngleAxis(-hourDeg, Vector3.forward);
+                if (hourHands[i]) hourHands[i].localRotation = Quaternion.AngleAxis(-hourDeg, Vector3.forward);
             for (int i = 0; i < minuteHands.Length; i++)
-                if (minuteHands[i]) minuteHands[i].localRotation = minuteBase[i] * Quaternion.AngleAxis(-minuteDeg, Vector3.forward);
+                if (minuteHands[i]) minuteHands[i].localRotation = Quaternion.AngleAxis(-minuteDeg, Vector3.forward);
         }
     }
 }

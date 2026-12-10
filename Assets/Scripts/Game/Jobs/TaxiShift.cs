@@ -18,6 +18,8 @@ namespace Tunisia.Game.Jobs
         public LaneGraph graph;
         public float pickupMin = 120f, pickupMax = 450f, rideMin = 300f, rideMax = 1100f;
         public int seed = 7;
+        [Tooltip("Each game gets its own fares (the seed is only used when this is off, e.g. tests).")]
+        public bool randomSeed = true;
 
         TaxiShiftLogic logic;
         GameObject pickupBeam, dropoffBeam, passenger;
@@ -32,7 +34,7 @@ namespace Tunisia.Game.Jobs
 
         void Awake()
         {
-            logic = new TaxiShiftLogic(MakeFare, seed);
+            logic = new TaxiShiftLogic(MakeFare, randomSeed ? System.Environment.TickCount : seed);
         }
 
         void OnEnable() { if (taxi != null) taxi.Bumped += OnBumped; }

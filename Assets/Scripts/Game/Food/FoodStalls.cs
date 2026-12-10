@@ -28,7 +28,6 @@ namespace Tunisia.Game.Food
         CityPoi seat;
         GameObject chair;
         Material wood;
-        float savedClockSpeed = 1f;
         double sitStartHours;
         int observedAtSit;
 
@@ -159,8 +158,7 @@ namespace Tunisia.Game.Food
             var clock = WorldClock.Current;
             if (clock != null)
             {
-                savedClockSpeed = clock.speed;
-                clock.speed = savedClockSpeed * StreetFood.SitTimeSpeed;
+                clock.Boost = StreetFood.SitTimeSpeed;
                 sitStartHours = clock.TotalHours;
             }
             observedAtSit = GameState.Count(StreetFood.ObserverCounter, 0);
@@ -194,7 +192,7 @@ namespace Tunisia.Game.Food
             if (player != null) player.isInputLocked = false;
             if (body != null) body.SetSitting(false);
             var clock = WorldClock.Current;
-            if (clock != null) clock.speed = savedClockSpeed;
+            if (clock != null) clock.Boost = 1f;
             int h = GameState.Count(StreetFood.ObserverCounter, 0) / 60;
             Speech.Toast(Loc.Format("food.observed", Mathf.Min(h, StreetFood.ObserverMinutes / 60)), 2.5f);
         }
