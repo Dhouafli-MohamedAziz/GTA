@@ -139,9 +139,12 @@ namespace Tunisia.World.City
         /// Optional marker with no route (e.g. the uncle's parked taxi).
         public static bool HasMarker;
         public static Vector3 Marker;
+        /// A walking hint with no route (a resident's directions to a café), drawn as a blue pin.
+        public static bool HasHint;
+        public static Vector3 Hint;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Active = false; HasMarker = false; Route.Clear(); Graph = null; Label = null; }
+        static void ResetStatics() { Active = false; HasMarker = false; HasHint = false; Route.Clear(); Graph = null; Label = null; }
 
         public static void Clear() { Active = false; Route.Clear(); RemainingMetres = 0f; Label = null; }
     }

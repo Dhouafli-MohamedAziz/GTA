@@ -671,6 +671,7 @@ namespace Tunisia.UI
             }
             if (Tunisia.World.City.Gps.Active) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Target.x, Tunisia.World.City.Gps.Target.z)), Tunisia.World.City.Gps.Color);
             if (Tunisia.World.City.Gps.HasMarker) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Marker.x, Tunisia.World.City.Gps.Marker.z)), new Color(1f, 0.8f, 0.2f));
+            if (Tunisia.World.City.Gps.HasHint) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Hint.x, Tunisia.World.City.Gps.Hint.z)), new Color(0.4f, 0.75f, 1f));
 
             // 5. Player Indicator (Vibrant Cyan Arrow + Pulsing Radar)
             if (player)

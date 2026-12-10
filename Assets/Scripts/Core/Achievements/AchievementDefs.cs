@@ -17,6 +17,7 @@ namespace Tunisia.Core
             "one_day",          // finished "One day in Tunis"
             "harissa",          // ate something with harissa and felt it
             "observer",         // ten in-game hours at café tables, watching the street
+            "sociable",         // chatted with ten people in the street
         };
 
         public static string NameKey(string id) => "ach." + id + ".name";

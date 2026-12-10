@@ -67016,6 +67016,7 @@ GameObject:
   - component: {fileID: 110405664}
   - component: {fileID: 110405663}
   - component: {fileID: 110405665}
+  - component: {fileID: 110405666}
   m_Layer: 0
   m_Name: Jobs
   m_TagString: Untagged
@@ -67118,6 +67119,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Tunisia.Game::Tunisia.Game.Food.FoodStalls
   range: 4.5
+--- !u!114 &110405666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110405659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ff2117b157cc7446b6844c1a96ad18e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tunisia.Game::Tunisia.Game.Interaction.ResidentChat
+  reach: 2.6
+  talkSeconds: 4.5
+  sociableTarget: 10
 --- !u!1 &110558304
 GameObject:
   m_ObjectHideFlags: 0

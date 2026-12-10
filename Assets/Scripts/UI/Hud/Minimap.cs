@@ -100,6 +100,7 @@ namespace Tunisia.UI
             }
             if (Gps.Active) Pin(p, ToMap(Gps.Target), Gps.Color);
             if (Gps.HasMarker) Pin(p, ToMap(Gps.Marker), new Color(1f, 0.82f, 0.2f));
+            if (Gps.HasHint) Pin(p, ToMap(Gps.Hint), new Color(0.4f, 0.75f, 1f));
 
             // The player: an arrow for the mover's heading relative to the camera.
             var mover = player.currentVehicle != null ? player.currentVehicle.transform : player.transform;

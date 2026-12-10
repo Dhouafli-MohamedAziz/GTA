@@ -55,9 +55,43 @@ namespace Tunisia.AI
             if (rng == null) rng = new System.Random(name.GetHashCode() ^ System.Environment.TickCount);
         }
 
+        static readonly int TalkHash = Animator.StringToHash("Talk");
+        float chatUntil = -1f;
+        Vector3 chatWith;
+
+        /// Somebody spoke to this resident: stop, turn to them and talk for a few seconds, then
+        /// carry on with whatever they were doing.
+        public void Chat(Vector3 listener, float seconds)
+        {
+            chatWith = listener;
+            chatUntil = Time.time + seconds;
+            if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
+            if (anim) anim.SetBool(TalkHash, true);
+        }
+
+        public bool IsChatting => chatUntil > 0f;
+
+        bool TickChat()
+        {
+            if (chatUntil < 0f) return false;
+            if (Time.time >= chatUntil)
+            {
+                chatUntil = -1f;
+                if (agent != null && agent.isOnNavMesh) agent.isStopped = false;
+                if (anim) anim.SetBool(TalkHash, false);
+                return false;
+            }
+            Vector3 to = chatWith - transform.position; to.y = 0f;
+            if (to.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 360f * Time.deltaTime);
+            if (anim) anim.SetFloat(SpeedHash, 0f, 0.1f, Time.deltaTime);
+            return true;
+        }
+
         void Update()
         {
             if (agent == null || !agent.isOnNavMesh || persona == null) return;
+            if (TickChat()) return;
             var clock = WorldClock.Current;
             if (clock == null) return;
 

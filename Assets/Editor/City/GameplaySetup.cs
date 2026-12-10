@@ -105,6 +105,8 @@ namespace Tunisia.EditorTools.City
 
             // Street food and café terraces.
             if (jobs.GetComponent<Tunisia.Game.Food.FoodStalls>() == null) jobs.AddComponent<Tunisia.Game.Food.FoodStalls>();
+            // Saying hello to people in the street.
+            if (jobs.GetComponent<Tunisia.Game.Interaction.ResidentChat>() == null) jobs.AddComponent<Tunisia.Game.Interaction.ResidentChat>();
 
             // Random street events.
             var director = jobs.GetComponent<Tunisia.Game.Events.EventDirector>();
