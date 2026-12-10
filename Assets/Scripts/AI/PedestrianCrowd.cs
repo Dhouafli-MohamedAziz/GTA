@@ -52,7 +52,7 @@ namespace Tunisia.AI
 
             Recycle();
             // Grow a few per tick so the street fills naturally; shrink by sending people off-screen.
-            for (int i = 0; i < 4 && ActiveCount() < target; i++) SpawnOne(clock.Now.Phase, residents.Count == 0 || ActiveCount() < target / 2);
+            for (int i = 0; i < 8 && ActiveCount() < target; i++) SpawnOne(clock.Now.Phase, residents.Count == 0 || ActiveCount() < target / 2);
             for (int i = residents.Count - 1; i >= 0 && ActiveCount() > target; i--)
             {
                 var r = residents[i];

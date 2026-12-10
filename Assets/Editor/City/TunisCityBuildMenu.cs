@@ -69,6 +69,7 @@ namespace Tunisia.EditorTools.City
                 DisableStaticBatching(root);
                 CitySimulationSetup.SavePoiDatabase(stats.Pois);
                 CitySimulationSetup.SaveStreetLights(stats.StreetLights);
+                CitySimulationSetup.SaveParking(stats.Parking);
                 CitySimulationSetup.SaveCanopies(stats.Canopies);
                 PedestrianNavMeshBaker.SaveCrossings(stats.Crossings);
                 CitySimulationSetup.SaveLaneGraph(json.text);

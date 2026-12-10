@@ -15,7 +15,7 @@ MonoBehaviour:
   originLat: 36.800244
   originLon: 10.1862
   textureTileSize: 3.2
-  maxPedestrians: 60
-  maxTrafficCars: 20
+  maxPedestrians: 75
+  maxTrafficCars: 30
   dayLengthMinutes: 20
   startHour: 9

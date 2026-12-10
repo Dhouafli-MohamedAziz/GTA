@@ -162,6 +162,53 @@ namespace Tunisia.World.City
             mb.Box(M.LampPost, p + U * 0.22f - r * 0.75f, r, U, facing, new Vector3(0.03f, 0.22f, 0.2f));
         }
 
+        /// Newspaper / tobacco kiosk: a green box with a pull-down awning and a sign board.
+        public static void Kiosk(MeshBuffer mb, Vector3 p, Vector3 facing, M sign)
+        {
+            facing.y = 0f; facing.Normalize();
+            Vector3 r = Vector3.Cross(U, facing);
+            mb.Box(M.ShutterGreen, p + U * 1.15f, r, U, facing, new Vector3(1.1f, 1.15f, 0.8f));
+            mb.Box(M.GlassShop, p + U * 1.25f + facing * 0.81f, r, U, facing, new Vector3(0.85f, 0.5f, 0.01f));
+            mb.Box(M.Metal, p + U * 0.8f + facing * 1.0f, r, U, facing, new Vector3(1.0f, 0.03f, 0.22f));        // counter with papers
+            mb.Box(M.SignWhite, p + U * 0.86f + facing * 1.0f, r, U, facing, new Vector3(0.9f, 0.03f, 0.18f));
+            mb.Box(sign, p + U * 2.55f, r, U, facing, new Vector3(1.15f, 0.22f, 0.84f));
+            mb.Box(M.AwningGreen, p + U * 2.05f + facing * 1.15f, r, U, (facing - U * 0.4f).normalized, new Vector3(1.1f, 0.02f, 0.4f));
+        }
+
+        /// Green street bin on a post.
+        public static void Bin(MeshBuffer mb, Vector3 p)
+        {
+            mb.Cylinder(M.Metal, p, U, 0.035f, 0.035f, 0.55f, 6, false);
+            mb.Cylinder(M.ShutterGreen, p + U * 0.45f, U, 0.24f, 0.26f, 0.6f, 10);
+        }
+
+        /// Short cast-iron bollard.
+        public static void Bollard(MeshBuffer mb, Vector3 p)
+        {
+            mb.Cylinder(M.Iron, p, U, 0.09f, 0.07f, 0.8f, 8);
+            mb.Cylinder(M.Iron, p + U * 0.8f, U, 0.1f, 0.02f, 0.08f, 8);
+        }
+
+        /// Bus shelter: two posts, a glass back, a roof and a bench.
+        public static void BusShelter(MeshBuffer mb, Vector3 p, Vector3 facing)
+        {
+            facing.y = 0f; facing.Normalize();
+            Vector3 r = Vector3.Cross(U, facing);
+            foreach (float s in new[] { -1.6f, 1.6f })
+                mb.Box(M.LampPost, p + U * 1.25f + r * s - facing * 0.55f, r, U, facing, new Vector3(0.05f, 1.25f, 0.05f));
+            mb.Box(M.Glass, p + U * 1.35f - facing * 0.6f, r, U, facing, new Vector3(1.55f, 0.95f, 0.02f));
+            mb.Box(M.ShutterGreen, p + U * 2.55f - facing * 0.1f, r, U, facing, new Vector3(1.75f, 0.06f, 0.75f));
+            mb.Box(M.SignWhite, p + U * 2.3f + facing * 0.62f, r, U, facing, new Vector3(0.5f, 0.15f, 0.02f));
+            Bench(mb, p - facing * 0.25f, facing);
+        }
+
+        /// Square stone planter with a shrub.
+        public static void Planter(MeshBuffer mb, Vector3 p, int seed)
+        {
+            mb.Box(M.StoneTrim, p + U * 0.3f, Vector3.right, U, Vector3.forward, new Vector3(0.45f, 0.3f, 0.45f));
+            mb.Blob(M.Foliage, p + U * 0.85f, new Vector3(0.45f, 0.38f, 0.45f), seed, 0.3f, 0);
+        }
+
         /// Café terrace: table, chairs and a square parasol.
         public static void CafeSet(MeshBuffer mb, Vector3 p, int seed, M umbrella)
         {

@@ -31,6 +31,8 @@ namespace Tunisia.World.City
         /// Where the Bourguiba equestrian statue stands: on the clock-tower island, on the
         /// avenue side, right in front of the clock (x/z).
         public Vector2 MemorialSpot;
+        /// Kerbside parking (x/z, yaw in degrees, w: 0 car, 1 mobylette on the pavement, 2 double-parked).
+        public readonly List<Vector4> Parking = new List<Vector4>();
         /// Zebra crossings (x/z centre, road heading in degrees, half road width) for the NavMesh.
         public readonly List<Vector4> Crossings = new List<Vector4>();
         public override string ToString() =>
@@ -544,6 +546,10 @@ namespace Tunisia.World.City
                 var rng = new CityRng(r.Id * 13);
                 float lampSpacing = avenue ? 20f : major ? 27f : 33f;
                 float acc = 0f, nextLamp = lampSpacing * 0.5f, nextTree = 4f, nextCafe = 3f, nextBunting = 16f;
+                float nextPark = 3f, nextFurniture = rng.Range(8f, 20f);
+                // Room to park along the kerb without blocking the lane: the lane runs down the middle of
+                // a one-way street, or at most 2.6 m right of centre on a two-way one.
+                bool canPark = !avenue && (r.Oneway ? r.HalfWidth >= 3.4f : r.HalfWidth >= 5.6f);
                 for (int i = 0; i < r.Pts.Count - 1; i++)
                 {
                     Vector2 a = r.Pts[i], b = r.Pts[i + 1];
@@ -610,6 +616,58 @@ namespace Tunisia.World.City
                                 }
                             }
                             else nextTree = g + 1000f;
+                        }
+
+                        if (canPark && g >= nextPark)
+                        {
+                            nextPark = g + 5.6f;
+                            foreach (int side in r.Oneway ? new[] { 1, -1 } : new[] { 1, -1 })
+                            {
+                                if (NearJunction(c, 11f)) break;
+                                Vector2 nn = right * side;
+                                Vector2 p = c + nn * (r.HalfWidth - 1.1f);
+                                var prng = new CityRng((long)(p.x * 97f) * 31 + (long)(p.y * 89f));
+                                if (!prng.Chance(0.7f)) continue;
+                                // Two-way: cars on the left kerb face the other way.
+                                Vector2 dir = !r.Oneway && side == -1 ? -d : d;
+                                float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
+                                stats.Parking.Add(new Vector4(p.x, p.y, yaw, 0f));
+                                // Now and then someone double-parks with the hazards on.
+                                if (r.Oneway && r.HalfWidth >= 5.2f && prng.Chance(0.06f))
+                                {
+                                    Vector2 q = p - nn * 2.1f;
+                                    stats.Parking.Add(new Vector4(q.x, q.y, yaw, 2f));
+                                }
+                            }
+                        }
+
+                        if (g >= nextFurniture)
+                        {
+                            // Street furniture on the pavement: bins, bollards, planters, a mobylette, a
+                            // kiosk or a bus shelter on the bigger roads.
+                            nextFurniture = g + rng.Range(14f, 26f);
+                            foreach (int side in r.Oneway ? new[] { 1, -1 } : new[] { 1, -1 })
+                            {
+                                Vector2 nn = right * side;
+                                Vector2 p = c + nn * (r.HalfWidth + 0.9f);
+                                if (!InSidewalk(f, p) || !Free(p, 2.2f)) continue;
+                                Vector3 toRoad = new Vector3(-nn.x, 0f, -nn.y);
+                                float pick = rng.Value;
+                                if (major && pick < 0.08f && InSidewalk(f, c + nn * (r.HalfWidth + 2.2f)) && Free(p, 4.5f))
+                                    PropGenerator.BusShelter(props.At(p), At(c + nn * (r.HalfWidth + 1.6f)), toRoad);
+                                else if (pick < 0.16f && InSidewalk(f, c + nn * (r.HalfWidth + 2.4f)) && Free(p, 4f))
+                                    PropGenerator.Kiosk(props.At(p), At(c + nn * (r.HalfWidth + 1.8f)), toRoad, rng.Chance(0.5f) ? M.SignRed : M.SignBlue);
+                                else if (pick < 0.4f) PropGenerator.Bin(props.At(p), At(p));
+                                else if (pick < 0.58f) { foreach (float t in new[] { -1.6f, 0f, 1.6f }) PropGenerator.Bollard(props.At(p), At(p + d * t)); }
+                                else if (pick < 0.7f) PropGenerator.Planter(props.At(p), At(p), (int)(p.x * 13 + p.y * 7));
+                                else if (pick < 0.86f)
+                                {
+                                    float yaw = Mathf.Atan2(-nn.x, -nn.y) * Mathf.Rad2Deg + rng.Range(-25f, 25f);
+                                    stats.Parking.Add(new Vector4(p.x, p.y, yaw, 1f));
+                                }
+                                else continue;
+                                taken.Add(p);
+                            }
                         }
 
                         if (g >= nextCafe)

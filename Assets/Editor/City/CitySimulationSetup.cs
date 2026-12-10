@@ -57,6 +57,22 @@ namespace Tunisia.EditorTools.City
             return set;
         }
 
+        public const string ParkingPath = "Assets/Generated/City/TunisCity_Parking.asset";
+
+        public static ParkingSet SaveParking(List<Vector4> spots)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<ParkingSet>(ParkingPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<ParkingSet>();
+                AssetDatabase.CreateAsset(set, ParkingPath);
+            }
+            set.spots = new List<Vector4>(spots);
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssetIfDirty(set);
+            return set;
+        }
+
         public static StreetLightSet SaveStreetLights(List<Vector4> lights)
         {
             var set = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
@@ -134,6 +150,9 @@ namespace Tunisia.EditorTools.City
             var manager = Get<Tunisia.Vehicles.TrafficManager>(traffic);
             manager.graph = AssetDatabase.LoadAssetAtPath<LaneGraph>(LaneGraphPath);
             EditorUtility.SetDirty(manager);
+            var parked = Get<Tunisia.Vehicles.ParkedCars>(traffic);
+            parked.parking = AssetDatabase.LoadAssetAtPath<ParkingSet>(ParkingPath);
+            EditorUtility.SetDirty(parked);
 
             // Residents: the crowd gets the default personas (created once, then tuned in the Inspector).
             var crowd = Object.FindAnyObjectByType<Tunisia.AI.PedestrianCrowd>();
@@ -141,6 +160,8 @@ namespace Tunisia.EditorTools.City
             {
                 crowd.personas = PersonaLibrary.EnsureDefaults();
                 EditorUtility.SetDirty(crowd);
+                // Café tables and chatting groups live next to the crowd.
+                EditorUtility.SetDirty(Get<Tunisia.AI.AmbientPeople>(crowd.gameObject));
             }
 
             EditorUtility.SetDirty(clock);

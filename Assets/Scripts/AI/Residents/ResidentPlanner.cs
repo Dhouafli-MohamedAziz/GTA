@@ -66,7 +66,7 @@ namespace Tunisia.AI
             float lull = time.Season == Season.Summer ? 0.3f : 0.5f;
             switch (time.Phase)
             {
-                case DayPhase.Night: return time.Hour >= 23f || time.Hour < 1f ? 0.25f : 0.06f;
+                case DayPhase.Night: return time.Hour >= 23f || time.Hour < 1f ? 0.25f : 0.15f;
                 case DayPhase.Dawn: return 0.25f;
                 case DayPhase.Morning: return time.Hour < 9.5f ? 0.8f : 0.65f;
                 case DayPhase.MiddayLull: return lull;

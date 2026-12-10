@@ -91,7 +91,8 @@ public class ResidentPlannerTests
         float night = ResidentPlanner.CrowdDensity(At(3f));
         float lull = ResidentPlanner.CrowdDensity(At(14f));
         float kharja = ResidentPlanner.CrowdDensity(At(21.5f));
-        Assert.Less(night, 0.1f);
+        Assert.Less(night, 0.2f, "A few night owls, never a crowd.");
+        Assert.Greater(night, 0f, "The city is never completely empty.");
         Assert.Less(lull, kharja);
         Assert.AreEqual(1f, kharja);
         Assert.Less(ResidentPlanner.CrowdDensity(At(14f, new DateTime(2026, 7, 16))), lull, "The summer siesta is quieter.");

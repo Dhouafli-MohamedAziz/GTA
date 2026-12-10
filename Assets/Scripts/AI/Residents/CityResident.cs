@@ -15,7 +15,7 @@ namespace Tunisia.AI
 
         public Persona persona;
         [Tooltip("Furthest a resident will go for one errand (keeps trips local and paths short).")]
-        public float maxTripDistance = 300f;
+        public float maxTripDistance = 160f;
         /// NavMesh area 0 "Walkable": pavements, plazas and alleys (3 is the road, 4 a crossing).
         public const int PavementMask = 1 << 0;
 
@@ -88,7 +88,7 @@ namespace Tunisia.AI
             if (plan.stroll || plan.poi == null)
             {
                 Strolling = true; Destination = null;
-                Vector2 r = new Vector2((float)rng.NextDouble() - 0.5f, (float)rng.NextDouble() - 0.5f) * 120f;
+                Vector2 r = new Vector2((float)rng.NextDouble() - 0.5f, (float)rng.NextDouble() - 0.5f) * 70f;
                 target = transform.position + new Vector3(r.x, 0f, r.y);
             }
             else
