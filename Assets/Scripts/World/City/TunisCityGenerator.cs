@@ -280,8 +280,9 @@ namespace Tunisia.World.City
         static Arch PickStyle(Vector2 c, CityRng rng, bool onAvenue)
         {
             float r = rng.Value;
-            if (onAvenue) return r < 0.6f ? Arch.Colonial : r < 0.8f ? Arch.ArtDeco : r < 0.95f ? Arch.Modernist : Arch.Brutalist;
-            return r < 0.42f ? Arch.Colonial : r < 0.68f ? Arch.ArtDeco : r < 0.92f ? Arch.Modernist : Arch.Brutalist;
+            // The Ville Européenne is 1900-1950: Haussmann/Beaux-Arts and Art Deco, a few post-war infills.
+            if (onAvenue) return r < 0.66f ? Arch.Colonial : r < 0.92f ? Arch.ArtDeco : Arch.Modernist;
+            return r < 0.52f ? Arch.Colonial : r < 0.86f ? Arch.ArtDeco : r < 0.98f ? Arch.Modernist : Arch.Brutalist;
         }
 
         static int DefaultFloors(Arch a, CityRng rng, bool onAvenue)
@@ -290,8 +291,8 @@ namespace Tunisia.World.City
             {
                 case Arch.Colonial: return onAvenue ? rng.Range(5, 8) : rng.Range(4, 7);
                 case Arch.ArtDeco: return rng.Range(4, 8);
-                case Arch.Modernist: return rng.Range(6, 11);
-                case Arch.Brutalist: return rng.Range(6, 11);
+                case Arch.Modernist: return rng.Range(5, 8);   // no taller than the blocks around it
+                case Arch.Brutalist: return rng.Range(6, 10);
                 case Arch.GlassTower: return rng.Range(10, 19);
                 case Arch.Medina: { float r = rng.Value; return r < 0.25f ? 1 : r < 0.8f ? 2 : 3; }
                 default: return 1;
@@ -344,6 +345,7 @@ namespace Tunisia.World.City
                 foreach (var r in roads)
                 {
                     bool onAvenue = OsmCity.IsAvenueBourguiba(r);
+                    bool arcade = OsmCity.IsArcadeStreet(r);
                     foreach (int side in new[] { 1, -1 })
                     {
                         var rng = new CityRng(r.Id * 3 + side + pass * 101);
@@ -386,6 +388,11 @@ namespace Tunisia.World.City
                                         Floors = DefaultFloors(style, srng, onAvenue), Pal = Palette.For(style, srng)
                                     };
                                     if (!med && OsmCity.IsMajor(r)) spec.Floors = Mathf.Max(spec.Floors, 5);
+                                    if (!med && arcade && pass == 0 && style != Arch.Brutalist)
+                                    {
+                                        spec.Arcade = true;
+                                        spec.Floors = Mathf.Max(spec.Floors, 4);
+                                    }
                                     var bb = new Built { Spec = spec, OccId = built.Count };
                                     built.Add(bb);
                                     f.StampPolygon(poly, bb.OccId);
@@ -425,7 +432,8 @@ namespace Tunisia.World.City
                         var poly = CityMath.Clean(new List<Vector2> { o, o + Vector2.right * w * k, o + new Vector2(w * k, d * k), o + Vector2.up * d * k });
                         long seed = (long)(x * 1000f) * 31 + (long)(z * 1000f);
                         var srng = new CityRng(seed);
-                        Arch style = med ? Arch.Medina : (srng.Chance(0.6f) ? Arch.ArtDeco : Arch.Modernist);
+                        float sr = srng.Value;
+                        Arch style = med ? Arch.Medina : sr < 0.4f ? Arch.Colonial : sr < 0.85f ? Arch.ArtDeco : Arch.Modernist;
                         int floors = med ? DefaultFloors(Arch.Medina, srng, false) : srng.Range(3, 6);
                         var spec = new BuildingSpec
                         {
@@ -587,9 +595,10 @@ namespace Tunisia.World.City
                                     taken.Add(p); stats.Trees++;
                                 }
                             }
-                            else if (major || r.Type == "tertiary")
+                            else if (major || r.Type == "tertiary" || r.Type == "residential" || r.Type == "unclassified")
                             {
-                                nextTree = g + rng.Range(9f, 13f);
+                                // Ficus shade on side streets too, a little sparser.
+                                nextTree = g + (major || r.Type == "tertiary" ? rng.Range(9f, 13f) : rng.Range(12f, 17f));
                                 foreach (int side in r.Oneway ? new[] { 1 } : new[] { 1, -1 })
                                 {
                                     Vector2 nn = right * side;
@@ -603,11 +612,12 @@ namespace Tunisia.World.City
                             else nextTree = g + 1000f;
                         }
 
-                        if (avenue && g >= nextCafe)
+                        if (g >= nextCafe)
                         {
-                            nextCafe = g + rng.Range(4.5f, 7f);
+                            // Terraces line Bourguiba; elsewhere a café spills onto the pavement now and then.
+                            nextCafe = g + (avenue ? rng.Range(4.5f, 7f) : rng.Range(16f, 30f));
                             Vector2 p = c + right * (r.HalfWidth + 2.9f);
-                            if (rng.Chance(0.5f) && f.SampleCar(p) > 2.2f && f.OccAt(p) < 0 && f.OccAt(p + right * 1.6f) != StreetField.OccFree && Free(p, 2.6f))
+                            if (rng.Chance(avenue ? 0.5f : 0.3f) && f.SampleCar(p) > 2.2f && f.OccAt(p) < 0 && f.OccAt(p + right * 1.6f) != StreetField.OccFree && Free(p, 2.6f))
                             {
                                 PropGenerator.CafeSet(props.At(p), At(p), (int)(g * 7), rng.Chance(0.7f) ? M.AwningGreen : M.AwningRed);
                                 taken.Add(p); stats.CafeSpots.Add(p);

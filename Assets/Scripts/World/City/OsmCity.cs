@@ -219,6 +219,10 @@ namespace Tunisia.World.City
             r.Type == "primary" || r.Type == "secondary" || r.Type == "trunk" || r.Type == "motorway" ||
             r.Type == "primary_link" || r.Type == "secondary_link";
 
+        /// Streets lined with arcades over the pavement.
+        public static bool IsArcadeStreet(OsmRoad r) =>
+            r.Name != null && (r.Name.Contains("Avenue de France") || r.Name.Contains("Charles de Gaulle") || r.Name.Contains("Rue de Rome"));
+
         public static bool IsAvenueBourguiba(OsmRoad r) =>
             r.Name != null && (r.Name.Contains("Bourguiba") || r.Name.Contains("بورقيبة"));
     }

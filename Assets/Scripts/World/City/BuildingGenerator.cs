@@ -24,6 +24,7 @@ namespace Tunisia.World.City
             public float CurtainFrac;
             public M Sign = M.Count;
             public M Awning = M.Count;
+            public bool Arcade;        // a deep arched bay of an arcade, the shop at the back
             public float UM => (U0 + U1) * 0.5f;
             public float VM => (V0 + V1) * 0.5f;
             public float HW => (U1 - U0) * 0.5f;
@@ -91,20 +92,32 @@ namespace Tunisia.World.City
             bool medina = s.Style == Arch.Medina;
 
             // ---------------- ground floor
-            if (street && !medina)
+            if (street && !medina && s.Arcade)
+            {
+                // Arcade: every bay a deep opening between piers, the shopfronts set back in the shade.
+                for (int j = 0; j < bays; j++)
+                {
+                    float c = (j + 0.5f) * bw;
+                    float ow = bw - 0.75f;
+                    if (ow < 1.2f) continue;
+                    lay.Openings.Add(new Opening { K = Kind.Shop, Arcade = true, Floor = 0, U0 = c - ow * 0.5f, U1 = c + ow * 0.5f, V0 = 0f, V1 = P.GroundH - 0.55f, Depth = 2.6f });
+                }
+            }
+            else if (street && !medina)
             {
                 for (int j = 0; j < bays; j++)
                 {
                     float c = (j + 0.5f) * bw;
                     float r = rng.Value;
-                    Kind k = r < 0.55f ? Kind.Shop : r < 0.80f ? Kind.Roller : r < 0.92f ? Kind.Door : (Kind)(-1);
+                    // Mostly open shops by day; a few rideaux and the building's own doors.
+                    Kind k = r < 0.64f ? Kind.Shop : r < 0.76f ? Kind.Roller : r < 0.89f ? Kind.Door : (Kind)(-1);
                     if ((int)k < 0) continue;
                     float ow = k == Kind.Door ? Mathf.Min(1.7f, bw - 0.8f) : bw - 0.7f;
                     float oh = k == Kind.Door ? Mathf.Min(3.0f, P.GroundH - 1.25f) : P.GroundH - 1.3f;
                     if (ow < 0.8f) continue;
                     var o = new Opening { K = k, Floor = 0, U0 = c - ow * 0.5f, U1 = c + ow * 0.5f, V0 = 0f, V1 = oh, Depth = 0.3f };
                     if (k != Kind.Door && rng.Chance(0.72f)) o.Sign = rng.Pick(Palette.Signs);
-                    if (k == Kind.Shop && rng.Chance(0.32f)) o.Awning = rng.Pick(Palette.Awnings);
+                    if (k == Kind.Shop && rng.Chance(0.6f)) o.Awning = rng.Pick(Palette.Awnings);
                     lay.Openings.Add(o);
                 }
             }
@@ -136,7 +149,9 @@ namespace Tunisia.World.City
             float density = street ? 1f : medina ? 0.35f : 0.78f;
             if (s.Style == Arch.Colonial && street && f.L > 5f && s.Floors >= 3)
             {
+                // Haussmann rhythm: balconies running the width of the étage noble and the top floor.
                 lay.ContinuousBalconyFloors.Add(1);
+                if (s.Floors >= 6 && rng.Chance(0.5f)) lay.ContinuousBalconyFloors.Add(2);
                 if (s.Floors >= 5) lay.ContinuousBalconyFloors.Add(s.Floors - 1);
             }
             for (int fl = 1; fl < s.Floors; fl++)
@@ -155,6 +170,10 @@ namespace Tunisia.World.City
                     {
                         if (contBalc) french = true;
                         else if (street && rng.Chance(P.BalconyChance)) { french = true; o.Balcony = 1; }
+                    }
+                    else if (s.Style == Arch.ArtDeco && street && fl < s.Floors - 1 && rng.Chance(0.22f))
+                    {
+                        french = true; o.Balcony = 1;
                     }
                     else if (s.Style == Arch.Modernist && street && rng.Chance(P.BalconyChance) && fl < s.Floors - 1)
                     {
@@ -176,7 +195,8 @@ namespace Tunisia.World.City
                     if (rng.Chance(P.ShutterChance))
                     {
                         if (medina) o.Shutter = 4;
-                        else if (s.Style == Arch.Colonial)
+                        // Persiennes on Colonial windows, and on most Deco and many post-war ones too.
+                        else if (s.Style == Arch.Colonial || (s.Style == Arch.ArtDeco && rng.Chance(0.6f)) || (s.Style == Arch.Modernist && rng.Chance(0.4f)))
                         {
                             float r = rng.Value;
                             o.Shutter = r < 0.58f ? 1 : r < 0.85f ? 2 : 3;
@@ -279,7 +299,7 @@ namespace Tunisia.World.City
         {
             var pal = s.Pal;
             float d = o.Depth;
-            Reveals(mb, f, o, o.K == Kind.Window ? pal.Wall : M.StoneDark);
+            Reveals(mb, f, o, o.K == Kind.Window || o.Arcade ? pal.Wall : M.StoneDark);
             switch (o.K)
             {
                 case Kind.Window:
@@ -343,6 +363,13 @@ namespace Tunisia.World.City
                 }
                 case Kind.Shop:
                 {
+                    if (o.Arcade)
+                    {
+                        // Impost blocks where the arch springs, and a keystone above the bay.
+                        FBox(mb, pal.Trim, f, o.U0 - 0.18f, o.V1 - 0.12f, 0.03f, 0.2f, 0.12f, 0.05f);
+                        FBox(mb, pal.Trim, f, o.U1 + 0.18f, o.V1 - 0.12f, 0.03f, 0.2f, 0.12f, 0.05f);
+                        FBox(mb, pal.Trim, f, o.UM, o.V1 + 0.18f, 0.06f, 0.16f, 0.2f, 0.07f);
+                    }
                     float riser = 0.45f;
                     mb.Face(M.StoneDark, f.P(o.UM, riser * 0.5f, -d), f.N, Vector3.up, o.HW, riser * 0.5f);
                     float gh = o.V1 - riser;

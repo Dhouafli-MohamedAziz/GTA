@@ -21,11 +21,12 @@ namespace Tunisia.World.City
     {
         public M Wall, Trim, Shutter, Frame, Glass, Roller, Door, Roof;
 
-        static readonly M[] ColonialWalls = { M.WallCream, M.WallWhite, M.WallWhite, M.WallSand, M.WallPeach, M.WallCream };
-        static readonly M[] DecoWalls = { M.WallWhite, M.WallWhite, M.WallCream, M.WallGrey };
+        // Tunis's Ville Européenne is overwhelmingly whitewashed with blue persiennes: ~70% white.
+        static readonly M[] ColonialWalls = { M.WallWhite, M.WallWhite, M.WallWhite, M.WallWhite, M.WallWhite, M.WallCream, M.WallSand };
+        static readonly M[] DecoWalls = { M.WallWhite, M.WallWhite, M.WallWhite, M.WallCream };
         static readonly M[] ModernWalls = { M.ConcreteWhite, M.ConcreteWhite, M.WallWhite, M.ConcreteGrey };
         static readonly M[] MedinaWalls = { M.WallWhite, M.WallWhite, M.WallWhite, M.WallCream, M.WallOchre };
-        static readonly M[] Shutters = { M.ShutterBlue, M.ShutterBlue, M.ShutterGreen, M.ShutterWhite, M.ShutterBrown, M.ShutterBlue };
+        static readonly M[] Shutters = { M.ShutterBlue, M.ShutterBlue, M.ShutterBlue, M.ShutterBlue, M.ShutterBlue, M.ShutterBlue, M.ShutterGreen, M.ShutterWhite };
         static readonly M[] Rollers = { M.RollerGrey, M.RollerGrey, M.RollerBlue, M.RollerGreen };
         static readonly M[] MedinaDoors = { M.DoorBlue, M.DoorBlue, M.DoorGreen, M.Door };
 
@@ -106,13 +107,15 @@ namespace Tunisia.World.City
         public bool[] Street;       // edge faces a street → shopfronts and full detail
         public bool[] Party;        // edge touches a neighbour → blind wall
         public bool Landmark;
+        /// Ground floor is an arcade (Avenue de France, Rue Charles de Gaulle, Rue de Rome).
+        public bool Arcade;
 
         public float Height => P.GroundH + (Floors - 1) * P.FloorH;
 
         public BuildingRecord ToRecord() => new BuildingRecord
         {
             Seed = Seed, Name = Name, Poly = Poly.ToArray(), Style = Style, Floors = Floors, Pal = Pal,
-            Street = Street, Party = Party, Landmark = Landmark
+            Street = Street, Party = Party, Landmark = Landmark, Arcade = Arcade
         };
     }
 
@@ -130,11 +133,12 @@ namespace Tunisia.World.City
         public bool[] Street;
         public bool[] Party;
         public bool Landmark;
+        public bool Arcade;
 
         public BuildingSpec ToSpec() => new BuildingSpec
         {
             Seed = Seed, Name = Name, Poly = new List<UnityEngine.Vector2>(Poly), Style = Style, Floors = Floors,
-            P = StyleParams.For(Style), Pal = Pal, Street = Street, Party = Party, Landmark = Landmark
+            P = StyleParams.For(Style), Pal = Pal, Street = Street, Party = Party, Landmark = Landmark, Arcade = Arcade
         };
     }
 }

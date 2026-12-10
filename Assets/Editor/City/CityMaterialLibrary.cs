@@ -49,8 +49,9 @@ namespace Tunisia.EditorTools.City
             P(M.Glass, H("#3A4B58"), 0.94f, null, 1f, 0.55f);
             P(M.GlassBlue, H("#1C4F86"), 0.94f, null, 1f, 0.35f);
             P(M.GlassBronze, H("#5A4A3A"), 0.93f, null, 1f, 0.5f);
-            P(M.GlassShop, H("#2A2E30"), 0.9f, null, 1f, 0.1f);
-            d[M.GlassShop].Emission = H("#3B2E1E");
+            // Shop windows read as lit interiors (warm), not black holes.
+            P(M.GlassShop, H("#3C3F3D"), 0.9f, null, 1f, 0.1f);
+            d[M.GlassShop].Emission = H("#6A5236");
             P(M.Curtain, H("#D8CDB8"), 0.1f, "Fabric", 1f);
 
             P(M.FrameDark, H("#2B2D2F"), 0.35f, null, 1f, 0.4f);
