@@ -22,6 +22,8 @@ namespace Tunisia.Game.Interaction
 
         ThirdPersonPlayer player;
         PedestrianCrowd crowd;
+        GrandmaErrand errand;
+        Vector3 myHint;
         int otherPromptFrame = -1;
         bool publishing;
         CityResident lastTalked;
@@ -40,6 +42,7 @@ namespace Tunisia.Game.Interaction
         {
             player = FindAnyObjectByType<ThirdPersonPlayer>();
             crowd = FindAnyObjectByType<PedestrianCrowd>();
+            errand = GetComponent<GrandmaErrand>();
         }
 
         void Update()
@@ -55,7 +58,19 @@ namespace Tunisia.Game.Interaction
             var who = Nearest();
             if (who == null) return;
 
-            bool again = who == lastTalked && Time.time - lastTalkTime < talkSeconds + 2f && !askedDirections;
+            // An elder's errand (accept it, or hand over the bag) comes before small talk.
+            string errandKey = errand != null ? errand.PromptFor(who) : null;
+            if (errandKey != null)
+            {
+                publishing = true;
+                Speech.Prompt(errandKey);
+                publishing = false;
+                if (GameInput.InteractPressed) errand.Press(who);
+                return;
+            }
+
+            bool again = who == lastTalked && Time.time - lastTalkTime < talkSeconds + 2f && !askedDirections
+                         && (errand == null || errand.Current == GrandmaErrand.Step.None);
             publishing = true;
             Speech.Prompt(again ? "talk.again" : "talk.prompt");
             publishing = false;
@@ -87,21 +102,23 @@ namespace Tunisia.Game.Interaction
         public void Greet(CityResident who)
         {
             string persona = who.persona != null ? who.persona.name : "";
+            if (greeted.Add(who) && GameState.Count(TalkedCounter) >= sociableTarget)
+                Achievements.Unlock("sociable");
+            lastTalked = who; lastTalkTime = Time.time; askedDirections = false;
+            if (errand != null && errand.TryOffer(who)) { askedDirections = true; return; }
+
             var clock = WorldClock.Current;
             string line = clock != null
                 ? ResidentTalkLogic.LineKey(persona, clock.Now, rng.NextDouble(), rng.NextDouble())
                 : "talk.morning";
             who.Chat(player.transform.position, talkSeconds);
             Speech.Say(ResidentTalkLogic.SpeakerKey(persona), line, talkSeconds);
-
-            lastTalked = who; lastTalkTime = Time.time; askedDirections = false;
-            if (greeted.Add(who) && GameState.Count(TalkedCounter) >= sociableTarget)
-                Achievements.Unlock("sociable");
         }
 
         /// Asks the resident for a café nearby; they mark it on the map.
         public void Directions(CityResident who)
         {
+            if (errand != null && errand.Current != GrandmaErrand.Step.None) { Greet(who); return; }   // keep the errand's pin
             askedDirections = true;
             lastTalkTime = Time.time;
             string persona = who.persona != null ? who.persona.name : "";
@@ -132,13 +149,14 @@ namespace Tunisia.Game.Interaction
             int metres = Mathf.RoundToInt(Vector3.Distance(Flat(cafe.position), Flat(player.transform.position)) / 10f) * 10;
             Speech.Say(ResidentTalkLogic.SpeakerKey(persona), "talk.dir", talkSeconds, hintName, metres);
             Gps.HasHint = true;
-            Gps.Hint = cafe.position;
+            Gps.Hint = myHint = cafe.position;
         }
 
         // The café pin goes away once you get there.
         void TickHint()
         {
-            if (!Gps.HasHint || player == null) return;
+            // Only our own café pin: the errand moves its pin itself.
+            if (!Gps.HasHint || player == null || Gps.Hint != myHint) return;
             if (Vector3.Distance(Flat(Gps.Hint), Flat(player.transform.position)) < 12f)
             {
                 Gps.HasHint = false;

@@ -18,6 +18,7 @@ namespace Tunisia.Core
             "harissa",          // ate something with harissa and felt it
             "observer",         // ten in-game hours at café tables, watching the street
             "sociable",         // chatted with ten people in the street
+            "good_neighbour",   // ran three errands for the elders
         };
 
         public static string NameKey(string id) => "ach." + id + ".name";

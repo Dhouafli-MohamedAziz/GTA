@@ -56,7 +56,7 @@ namespace Tunisia.AI
             for (int i = residents.Count - 1; i >= 0 && ActiveCount() > target; i--)
             {
                 var r = residents[i];
-                if (r != null && r.gameObject.activeSelf && !IsVisible(r.transform.position)) r.gameObject.SetActive(false);
+                if (r != null && r.gameObject.activeSelf && !r.Held && !IsVisible(r.transform.position)) r.gameObject.SetActive(false);
             }
         }
 
@@ -145,7 +145,7 @@ namespace Tunisia.AI
         {
             foreach (var r in residents)
             {
-                if (r == null || !r.gameObject.activeSelf) continue;
+                if (r == null || !r.gameObject.activeSelf || r.Held) continue;
                 if (Vector3.Distance(r.transform.position, player.position) > recycleDistance && TryGetSpawnPoint(out var pos, true))
                     r.Teleport(pos);
             }

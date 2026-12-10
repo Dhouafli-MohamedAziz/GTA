@@ -11615,7 +11615,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 20446057}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.8503509, w: 0.5262161}
+  m_LocalRotation: {x: -0, y: -0, z: -0.57500446, w: -0.81815034}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -47342,7 +47342,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 75998760}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.6447354, w: -0.76440585}
+  m_LocalRotation: {x: -0, y: -0, z: -0.5435404, w: -0.839383}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -67038,6 +67038,7 @@ GameObject:
   - component: {fileID: 110405663}
   - component: {fileID: 110405665}
   - component: {fileID: 110405666}
+  - component: {fileID: 110405667}
   m_Layer: 0
   m_Name: Jobs
   m_TagString: Untagged
@@ -67155,6 +67156,24 @@ MonoBehaviour:
   reach: 2.6
   talkSeconds: 4.5
   sociableTarget: 10
+--- !u!114 &110405667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 110405659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3d0362082667dd4a863048fb0f422d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tunisia.Game::Tunisia.Game.Interaction.GrandmaErrand
+  offerChance: 0.5
+  offerSeconds: 8
+  shopReach: 8
+  giveUpDistance: 350
+  giveUpHours: 10
+  goodNeighbourTarget: 3
 --- !u!1 &110558304
 GameObject:
   m_ObjectHideFlags: 0
@@ -514710,7 +514729,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 833875611}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.6447354, w: -0.76440585}
+  m_LocalRotation: {x: -0, y: -0, z: -0.5435404, w: -0.839383}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -523105,7 +523124,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 847876346}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.8503509, w: 0.5262161}
+  m_LocalRotation: {x: -0, y: -0, z: -0.57500446, w: -0.81815034}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -570228,7 +570247,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 927443686}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.8503509, w: 0.5262161}
+  m_LocalRotation: {x: -0, y: -0, z: -0.57500446, w: -0.81815034}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -617416,7 +617435,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000956818}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.8503509, w: 0.5262161}
+  m_LocalRotation: {x: -0, y: -0, z: -0.57500446, w: -0.81815034}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -687214,7 +687233,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1112326346}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.6447354, w: -0.76440585}
+  m_LocalRotation: {x: -0, y: -0, z: -0.5435404, w: -0.839383}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1499064,7 +1499083,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2143794677}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.6447354, w: -0.76440585}
+  m_LocalRotation: {x: -0, y: -0, z: -0.5435404, w: -0.839383}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

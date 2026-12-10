@@ -71,6 +71,17 @@ namespace Tunisia.AI
 
         public bool IsChatting => chatUntil > 0f;
 
+        /// Held residents wait where they are (somebody is running an errand for them); the crowd
+        /// never moves them away or hides them while held.
+        public bool Held { get; private set; }
+
+        public void Hold(bool on)
+        {
+            Held = on;
+            if (agent != null && agent.isOnNavMesh) { agent.isStopped = on; if (on) agent.ResetPath(); }
+            if (!on) Current = State.Idle;
+        }
+
         bool TickChat()
         {
             if (chatUntil < 0f) return false;
@@ -92,6 +103,12 @@ namespace Tunisia.AI
         {
             if (agent == null || !agent.isOnNavMesh || persona == null) return;
             if (TickChat()) return;
+            if (Held)
+            {
+                if (!agent.isStopped) agent.isStopped = true;
+                if (anim) anim.SetFloat(SpeedHash, 0f, 0.1f, Time.deltaTime);
+                return;
+            }
             var clock = WorldClock.Current;
             if (clock == null) return;
 
@@ -159,6 +176,7 @@ namespace Tunisia.AI
         {
             if (agent == null) agent = GetComponent<NavMeshAgent>();
             agent.Warp(position);
+            Held = false;
             Current = State.Idle;
         }
     }
