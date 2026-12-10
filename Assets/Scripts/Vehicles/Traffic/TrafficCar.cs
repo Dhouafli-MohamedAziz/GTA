@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Tunisia.Vehicles
 {
-    public enum TrafficKind { TaxiJaune, Louage, Car, Pickup }
+    public enum TrafficKind { TaxiJaune, Louage, Car, Pickup, Delivery, Bus }
 
     /// One car following the lane graph. Kinematic and cheap: it keeps a gap to the car ahead
     /// (TrafficManager tells it who that is), slows for the player in front, and picks a random

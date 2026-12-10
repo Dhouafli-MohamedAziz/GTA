@@ -255,28 +255,44 @@ namespace Tunisia.Vehicles
         TrafficKind PickKind()
         {
             double r = rng.NextDouble();
-            return r < 0.35 ? TrafficKind.TaxiJaune : r < 0.47 ? TrafficKind.Louage : r < 0.55 ? TrafficKind.Pickup : TrafficKind.Car;
+            return r < 0.30 ? TrafficKind.TaxiJaune : r < 0.40 ? TrafficKind.Louage : r < 0.46 ? TrafficKind.Pickup
+                 : r < 0.53 ? TrafficKind.Delivery : r < 0.56 ? TrafficKind.Bus : TrafficKind.Car;
         }
 
-        static readonly Color[] CarColors =
+        /// Body colours seen on Tunis streets: lots of white and silver, some sun-faded paint.
+        public static readonly Color[] CarColors =
         {
-            new Color(0.92f, 0.92f, 0.9f), new Color(0.15f, 0.15f, 0.17f), new Color(0.55f, 0.57f, 0.6f),
-            new Color(0.55f, 0.1f, 0.12f), new Color(0.13f, 0.25f, 0.45f), new Color(0.7f, 0.68f, 0.6f)
+            new Color(0.92f, 0.92f, 0.9f), new Color(0.92f, 0.92f, 0.9f), new Color(0.15f, 0.15f, 0.17f),
+            new Color(0.55f, 0.57f, 0.6f), new Color(0.72f, 0.73f, 0.74f), new Color(0.55f, 0.1f, 0.12f),
+            new Color(0.13f, 0.25f, 0.45f), new Color(0.7f, 0.68f, 0.6f), new Color(0.62f, 0.32f, 0.28f),   // faded red
+            new Color(0.38f, 0.5f, 0.6f), new Color(0.2f, 0.36f, 0.27f), new Color(0.82f, 0.74f, 0.52f),    // faded blue, bottle green, sand
+            new Color(0.5f, 0.42f, 0.36f), new Color(0.86f, 0.55f, 0.2f),                                  // bronze, orange
         };
+
+        /// Builds the body of a traffic car of a kind under parent: the shape, paint and extras.
+        public static CarBodies.Shape BuildBody(Transform parent, TrafficKind kind, System.Random rng, System.Func<Color, Material> material, Color? color = null)
+        {
+            var shape = CarBodies.ShapeFor(kind, rng.Next());
+            Color body = color ?? (kind == TrafficKind.TaxiJaune ? CarBodies.TaxiYellow
+                       : kind == TrafficKind.Louage || kind == TrafficKind.Bus ? (kind == TrafficKind.Bus ? CarBodies.BusWhite : CarBodies.LouageWhite)
+                       : CarColors[rng.Next(CarColors.Length)]);
+            Color? extra = kind == TrafficKind.Louage ? CarBodies.LouageBands[rng.Next(CarBodies.LouageBands.Length)] : (Color?)null;
+            bool rack = (kind == TrafficKind.Louage && rng.NextDouble() < 0.45) || (shape == CarBodies.Shape.Estate && rng.NextDouble() < 0.25);
+            CarBodies.Build(parent, shape, body, material, extra, rack);
+            return shape;
+        }
 
         /// Placeholder low-poly bodies until real vehicle models arrive.
         TrafficCar BuildCar(TrafficKind kind, Color? color = null)
         {
             var go = new GameObject($"Traffic_{kind}_{cars.Count:00}");
             go.transform.SetParent(transform, false);
-            Color body = color ?? (kind == TrafficKind.TaxiJaune ? CarBodies.TaxiYellow
-                       : kind == TrafficKind.Louage ? CarBodies.LouageWhite
-                       : CarColors[rng.Next(CarColors.Length)]);
-            CarBodies.Build(go.transform, kind, body, MaterialFor);
-            float len = CarBodies.LengthOf(kind);
+            var shape = BuildBody(go.transform, kind, rng, MaterialFor, color);
+            float len = CarBodies.LengthOf(shape);
+            bool bus = shape == CarBodies.Shape.Bus;
             var box = go.AddComponent<BoxCollider>();
-            box.size = new Vector3(1.8f, 1.6f, len);
-            box.center = new Vector3(0, 0.9f, 0);
+            box.size = new Vector3(bus ? 2.5f : 1.8f, bus ? 3f : 1.6f, len);
+            box.center = new Vector3(0, bus ? 1.5f : 0.9f, 0);
             var car = go.AddComponent<TrafficCar>();
             car.kind = kind;
             car.Length = len;

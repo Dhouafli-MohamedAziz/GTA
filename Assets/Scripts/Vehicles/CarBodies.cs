@@ -5,9 +5,10 @@ using UnityEngine;
 namespace Tunisia.Vehicles
 {
     /// Low-poly car bodies generated in code: a lofted lower body with wheel arches, a glass
-    /// greenhouse with pillars, bumpers, lights and round wheels. Shapes: the saloon and the
-    /// hatchback for ordinary cars, the taxi jaune with its roof sign, the white louage van with its
-    /// red band, and the Peugeot 404 bâchée with its canvas cover. Used by traffic at runtime, by
+    /// greenhouse with pillars, bumpers, lights and round wheels. Shapes: the saloon, hatchback,
+    /// small city car and estate for ordinary cars, the taxi jaune with its roof sign, the white
+    /// louage van with its coloured band, the Peugeot 404 bâchée with its canvas cover, a delivery
+    /// van, the green-and-white city bus and a mobylette (parked; it has no rider). Used by traffic at runtime, by
     /// street events and the AHLA cheat, and by the editor for the player's taxi.
     public static class CarBodies
     {
@@ -22,13 +23,48 @@ namespace Tunisia.Vehicles
         public static readonly Color Plate = new Color(0.08f, 0.08f, 0.09f);   // Tunisian plates: white on black
         public static readonly Color Canvas = new Color(0.36f, 0.38f, 0.27f);
         public static readonly Color LouageBand = new Color(0.75f, 0.1f, 0.1f);
+        /// Louage bands by service: red between governorates, blue within one, yellow rural.
+        public static readonly Color[] LouageBands = { new Color(0.75f, 0.1f, 0.1f), new Color(0.12f, 0.3f, 0.65f), new Color(0.9f, 0.72f, 0.1f) };
+        public static readonly Color BusWhite = new Color(0.93f, 0.94f, 0.92f);
+        public static readonly Color BusGreen = new Color(0.1f, 0.48f, 0.3f);
 
         public const float WheelRadius = 0.31f;
 
-        public static float LengthOf(TrafficKind kind) => kind == TrafficKind.Louage ? 5.2f : 4.3f;
+        public static float LengthOf(TrafficKind kind) =>
+            kind == TrafficKind.Louage ? 5.2f : kind == TrafficKind.Bus ? 11f : kind == TrafficKind.Delivery ? 4.4f : 4.3f;
+
+        public static float LengthOf(Shape shape)
+        {
+            switch (shape)
+            {
+                case Shape.Van: return 5.2f;
+                case Shape.Bus: return 11f;
+                case Shape.CityCar: return 3.8f;
+                case Shape.Estate: return 4.5f;
+                case Shape.Delivery: return 4.4f;
+                case Shape.Scooter: return 1.85f;
+                default: return 4.3f;
+            }
+        }
 
         /// The shape a car of this kind and colour gets (ordinary cars: saloon or hatchback by colour).
-        public enum Shape { Saloon, Hatchback, Taxi, Van, Pickup }
+        public enum Shape { Saloon, Hatchback, Taxi, Van, Pickup, CityCar, Estate, Delivery, Bus, Scooter }
+
+        static readonly Shape[] OrdinaryShapes = { Shape.Saloon, Shape.Saloon, Shape.Hatchback, Shape.Hatchback, Shape.CityCar, Shape.CityCar, Shape.Estate };
+
+        /// The shape for a kind; ordinary cars take one of their four shapes from variant.
+        public static Shape ShapeFor(TrafficKind kind, int variant)
+        {
+            switch (kind)
+            {
+                case TrafficKind.TaxiJaune: return Shape.Taxi;
+                case TrafficKind.Louage: return Shape.Van;
+                case TrafficKind.Pickup: return Shape.Pickup;
+                case TrafficKind.Delivery: return Shape.Delivery;
+                case TrafficKind.Bus: return Shape.Bus;
+                default: return OrdinaryShapes[((variant % OrdinaryShapes.Length) + OrdinaryShapes.Length) % OrdinaryShapes.Length];
+            }
+        }
 
         public static Shape ShapeOf(TrafficKind kind, Color body)
         {
@@ -37,6 +73,8 @@ namespace Tunisia.Vehicles
                 case TrafficKind.TaxiJaune: return Shape.Taxi;
                 case TrafficKind.Louage: return Shape.Van;
                 case TrafficKind.Pickup: return Shape.Pickup;
+                case TrafficKind.Delivery: return Shape.Delivery;
+                case TrafficKind.Bus: return Shape.Bus;
                 default: return ((int)(body.r * 97f + body.g * 61f + body.b * 29f) & 1) == 0 ? Shape.Saloon : Shape.Hatchback;
             }
         }
@@ -50,37 +88,73 @@ namespace Tunisia.Vehicles
         /// Builds the body under parent (no colliders): a "Body" mesh and four "Wheel" pivots, each
         /// spinning about its local X. material maps a colour to a material.
         public static void Build(Transform parent, TrafficKind kind, Color body, Func<Color, Material> material)
+            => Build(parent, ShapeOf(kind, body), body, material);
+
+        /// Builds a given shape. extra overrides the second colour (the louage band, the bus livery).
+        public static void Build(Transform parent, Shape shape, Color body, Func<Color, Material> material, Color? extra = null, bool roofRack = false)
         {
-            var shape = ShapeOf(kind, body);
-            float len = LengthOf(kind);
+            float len = LengthOf(shape);
 
             var go = new GameObject("Body");
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = BodyMesh(shape);
             var mr = go.AddComponent<MeshRenderer>();
-            Color extra = shape == Shape.Van ? LouageBand : shape == Shape.Pickup ? Canvas : body;
+            Color second = extra ?? (shape == Shape.Van ? LouageBand : shape == Shape.Pickup ? Canvas : shape == Shape.Bus ? BusGreen : body);
             mr.sharedMaterials = new[]
             {
                 material(body), material(Glass), material(Trim), material(HeadLight), material(TailLight),
-                material(Plate), material(extra), material(Color.white),
+                material(Plate), material(second), material(Color.white),
             };
+
+            if (roofRack && (shape == Shape.Van || shape == Shape.Estate || shape == Shape.Saloon))
+            {
+                // Luggage on the roof: a rack with a tarpaulin bundle, louage style.
+                var rack = new GameObject("RoofRack");
+                rack.transform.SetParent(parent, false);
+                rack.AddComponent<MeshFilter>().sharedMesh = RackMesh(shape == Shape.Van ? 2.12f : 1.48f, shape == Shape.Van ? 1.6f : 1.0f);
+                rack.AddComponent<MeshRenderer>().sharedMaterials = new[] { material(Trim), material(Canvas) };
+            }
 
             var wheelMesh = WheelMesh();
             var wheelMats = new[] { material(Tyre), material(Rim) };
-            float axle = len * 0.32f;
-            float track = shape == Shape.Van ? 0.8f : 0.76f;
-            foreach (var x in new[] { -track, track })
+            float axle = len * 0.32f, track = 0.76f, scale = 1f;
+            float[] xs;
+            switch (shape)
+            {
+                case Shape.Van: track = 0.8f; break;
+                case Shape.Bus: track = 1.02f; axle = 3.4f; scale = 1.3f; break;
+                case Shape.CityCar: track = 0.72f; break;
+                case Shape.Scooter: axle = 0.62f; scale = 0.7f; break;
+            }
+            xs = shape == Shape.Scooter ? new[] { 0f } : new[] { -track, track };
+            foreach (var x in xs)
                 foreach (var z in new[] { -axle, axle })
                 {
                     var w = new GameObject("Wheel");
                     w.transform.SetParent(parent, false);
-                    w.transform.localPosition = new Vector3(x, WheelRadius, z);
+                    w.transform.localPosition = new Vector3(x, WheelRadius * scale, z);
                     var mesh = new GameObject("Tyre");
                     mesh.transform.SetParent(w.transform, false);
+                    mesh.transform.localScale = new Vector3(shape == Shape.Scooter ? 0.6f : scale, scale, scale);
                     if (x < 0f) mesh.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);   // rim faces out
                     mesh.AddComponent<MeshFilter>().sharedMesh = wheelMesh;
                     mesh.AddComponent<MeshRenderer>().sharedMaterials = wheelMats;
                 }
+        }
+
+        static readonly Dictionary<int, Mesh> racks = new Dictionary<int, Mesh>();
+
+        static Mesh RackMesh(float y, float length)
+        {
+            int key = Mathf.RoundToInt(y * 100f) * 1000 + Mathf.RoundToInt(length * 100f);
+            if (racks.TryGetValue(key, out var m) && m != null) return m;
+            var b = new MeshBuild(2);
+            foreach (float x in new[] { -0.55f, 0.55f }) BoxI(b, 0, new Vector3(x, y + 0.06f, 0f), new Vector3(0.04f, 0.04f, length));
+            foreach (float z in new[] { -length * 0.4f, 0f, length * 0.4f }) BoxI(b, 0, new Vector3(0f, y + 0.06f, z), new Vector3(1.14f, 0.03f, 0.04f));
+            BoxI(b, 1, new Vector3(0.05f, y + 0.24f, -length * 0.08f), new Vector3(0.9f, 0.3f, length * 0.7f));
+            m = b.ToMesh("RoofRack");
+            racks[key] = m;
+            return m;
         }
 
         // ------------------------------------------------------------ body
@@ -94,6 +168,9 @@ namespace Tunisia.Vehicles
             {
                 case Shape.Van: Van(b); break;
                 case Shape.Pickup: Pickup(b); break;
+                case Shape.Delivery: Delivery(b); break;
+                case Shape.Bus: Bus(b); break;
+                case Shape.Scooter: Scooter(b); break;
                 default: Car(b, shape); break;
             }
             m = b.ToMesh("CarBody_" + shape);
@@ -106,9 +183,11 @@ namespace Tunisia.Vehicles
 
         static void Car(MeshBuild b, Shape shape)
         {
-            const float len = 4.3f, h = len * 0.5f, axle = len * 0.32f;
-            bool hatch = shape == Shape.Hatchback;
-            float waist = 0.93f;
+            float len = LengthOf(shape), h = len * 0.5f, axle = len * 0.32f;
+            bool estate = shape == Shape.Estate;
+            bool hatch = shape == Shape.Hatchback || shape == Shape.CityCar || estate;
+            bool small = shape == Shape.CityCar;
+            float waist = small ? 0.9f : 0.93f;
             LowerBody(b, len, axle, (float z, out float top, out float w, out float bot) =>
             {
                 float front = Mathf.InverseLerp(0.75f, h, z);       // the hood falls toward the nose
@@ -119,9 +198,9 @@ namespace Tunisia.Vehicles
                 if (Mathf.Abs(z) > h - 0.12f) bot = 0.4f;
             });
             // Greenhouse: bottom from the A-pillar base to the C-pillar base, roof shorter.
-            float zA = 0.72f, zC = hatch ? -h + 0.18f : -1.18f;
-            float rA = 0.02f, rC = hatch ? -h + 0.42f : -0.72f;
-            Greenhouse(b, waist - 0.01f, 1.42f, zC, zA, rC, rA, 0.8f, 0.66f);
+            float zA = small ? 0.62f : 0.72f, zC = hatch ? -h + 0.18f : -1.18f;
+            float rA = small ? -0.05f : 0.02f, rC = estate ? -h + 0.3f : hatch ? -h + 0.42f : -0.72f;
+            Greenhouse(b, waist - 0.01f, small ? 1.47f : 1.42f, zC, zA, rC, rA, small ? 0.76f : 0.8f, small ? 0.64f : 0.66f);
             EndDetails(b, h, 0.62f, 0.7f, 0.8f, 0.46f, hatch ? 0.84f : 0.88f);
             if (shape == Shape.Taxi)
                 Box(b, Slot.Sign, new Vector3(0f, 1.42f + 0.09f, (rC + rA) * 0.5f), new Vector3(0.52f, 0.18f, 0.24f));
@@ -144,6 +223,58 @@ namespace Tunisia.Vehicles
                 b.Quad(Slot.Extra, new Vector3(s * 0.905f, 0.84f, -h + 0.15f), new Vector3(s * 0.905f, 0.84f, h - 0.4f),
                        new Vector3(s * 0.905f, 0.98f, h - 0.4f), new Vector3(s * 0.905f, 0.98f, -h + 0.15f), new Vector3(s, 0f, 0f));
             EndDetails(b, h, 0.7f, 0.72f, 0.84f, 0.5f, 1.0f);
+        }
+
+        /// A Partner/Berlingo-style delivery van: short bonnet, glazed cab, tall painted load box.
+        static void Delivery(MeshBuild b)
+        {
+            const float len = 4.4f, h = len * 0.5f, axle = len * 0.32f;
+            LowerBody(b, len, axle, (float z, out float top, out float w, out float bot) =>
+            {
+                float front = Mathf.InverseLerp(1.15f, h, z);
+                top = z > 1.15f ? Mathf.Lerp(1.0f, 0.84f, front * front) : 1.0f;
+                w = Mathf.Lerp(0.86f, 0.8f, Mathf.Pow(Mathf.InverseLerp(h - 0.4f, h, Mathf.Abs(z)), 2f));
+                bot = Arch(z, axle, 0.32f);
+                if (Mathf.Abs(z) > h - 0.12f) bot = 0.4f;
+            });
+            Greenhouse(b, 0.99f, 1.8f, 0.2f, 1.15f, 0.25f, 0.55f, 0.82f, 0.76f);
+            Box(b, Slot.Paint, new Vector3(0f, 1.4f, -0.98f), new Vector3(1.64f, 0.82f, 2.36f));
+            EndDetails(b, h, 0.7f, 0.7f, 0.84f, 0.48f, 1.0f);
+        }
+
+        /// The city bus: long flat box, a continuous band of windows, a green livery stripe and a
+        /// destination board over the windscreen.
+        static void Bus(MeshBuild b)
+        {
+            const float len = 11f, h = len * 0.5f, axle = 3.4f;
+            LowerBody(b, len, axle, (float z, out float top, out float w, out float bot) =>
+            {
+                top = 1.2f;
+                w = Mathf.Lerp(1.24f, 1.16f, Mathf.Pow(Mathf.InverseLerp(h - 0.25f, h, Mathf.Abs(z)), 2f));
+                bot = Arch(z, axle, 0.36f);
+                if (Mathf.Abs(z) > h - 0.12f) bot = 0.4f;
+            });
+            Greenhouse(b, 1.19f, 2.95f, -h + 0.1f, h - 0.05f, -h + 0.12f, h - 0.15f, 1.22f, 1.2f);
+            foreach (float s in new[] { -1f, 1f })
+                b.Quad(Slot.Extra, new Vector3(s * 1.245f, 0.62f, -h + 0.2f), new Vector3(s * 1.245f, 0.62f, h - 0.2f),
+                       new Vector3(s * 1.245f, 0.95f, h - 0.2f), new Vector3(s * 1.245f, 0.95f, -h + 0.2f), new Vector3(s, 0f, 0f));
+            Box(b, Slot.Extra, new Vector3(0f, 2.98f, 0f), new Vector3(2.38f, 0.06f, len - 0.4f));
+            Box(b, Slot.Sign, new Vector3(0f, 2.68f, h - 0.02f), new Vector3(1.6f, 0.26f, 0.06f));
+            EndDetails(b, h, 0.62f, 0.95f, 1.2f, 0.5f, 1.2f);
+        }
+
+        /// A mobylette / scooter, parked: floorboard, leg shield, seat, handlebars.
+        static void Scooter(MeshBuild b)
+        {
+            Box(b, Slot.Paint, new Vector3(0f, 0.36f, 0f), new Vector3(0.3f, 0.08f, 0.85f));
+            Box(b, Slot.Paint, new Vector3(0f, 0.72f, 0.42f), new Vector3(0.42f, 0.66f, 0.08f));
+            Box(b, Slot.Paint, new Vector3(0f, 0.6f, -0.42f), new Vector3(0.36f, 0.32f, 0.72f));
+            Box(b, Slot.Trim, new Vector3(0f, 0.81f, -0.38f), new Vector3(0.27f, 0.1f, 0.6f));
+            Box(b, Slot.Trim, new Vector3(0f, 0.75f, 0.55f), new Vector3(0.05f, 0.7f, 0.05f));
+            Box(b, Slot.Trim, new Vector3(0f, 1.1f, 0.55f), new Vector3(0.62f, 0.04f, 0.04f));
+            Box(b, Slot.Glass, new Vector3(0f, 1.2f, 0.52f), new Vector3(0.36f, 0.16f, 0.02f));
+            Box(b, Slot.HeadLight, new Vector3(0f, 0.98f, 0.6f), new Vector3(0.13f, 0.1f, 0.04f));
+            Box(b, Slot.TailLight, new Vector3(0f, 0.6f, -0.8f), new Vector3(0.12f, 0.06f, 0.03f));
         }
 
         static void Pickup(MeshBuild b)
@@ -280,7 +411,9 @@ namespace Tunisia.Vehicles
             }
         }
 
-        static void Box(MeshBuild b, Slot slot, Vector3 c, Vector3 size)
+        static void Box(MeshBuild b, Slot slot, Vector3 c, Vector3 size) => BoxI(b, (int)slot, c, size);
+
+        static void BoxI(MeshBuild b, int slot, Vector3 c, Vector3 size)
         {
             Vector3 e = size * 0.5f;
             Vector3 P(float x, float y, float z) => c + new Vector3(x * e.x, y * e.y, z * e.z);
