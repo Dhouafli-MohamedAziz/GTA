@@ -16,6 +16,9 @@ namespace Tunisia.Game.Jobs
         public Vector3 pickup, dropoff;
         /// Where the passenger stands on the pavement next to the pickup.
         public Vector3 pickupKerb;
+        /// The pickup and drop-off on the lane graph (index, metres along), for the GPS route.
+        public int pickupLane = -1, dropoffLane = -1;
+        public float pickupAlong, dropoffAlong;
         public string pickupName, dropoffName;
         public PassengerMood mood;
         /// Seconds of driving the passenger thinks is fair (beyond that, no tip).
@@ -87,7 +90,8 @@ namespace Tunisia.Game.Jobs
                 case TaxiState.ToPickup:
                     Fare.waitedSeconds += dt;
                     if (Fare.waitedSeconds > MaxPickupWait) { LastFare = Fare; Fare = null; State = TaxiState.Cruising; cruiseTimer = NextCruise(); return TaxiEvent.FareLost; }
-                    if (Stopped(carPos, Fare.pickup, carSpeed)) { State = TaxiState.Riding; return TaxiEvent.PickedUp; }
+                    // Pulling up at the kerb where they stand counts as much as the lane point.
+                    if (Stopped(carPos, Fare.pickup, carSpeed) || (Fare.pickupKerb != Vector3.zero && Stopped(carPos, Fare.pickupKerb, carSpeed))) { State = TaxiState.Riding; return TaxiEvent.PickedUp; }
                     return TaxiEvent.None;
 
                 case TaxiState.Riding:

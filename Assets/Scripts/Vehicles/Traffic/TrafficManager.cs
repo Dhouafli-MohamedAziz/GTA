@@ -153,11 +153,27 @@ namespace Tunisia.Vehicles
         {
             if (c.speed > 0.6f || c.Holding) { c.honkCooldown = Mathf.Max(c.honkCooldown, 1f); return; }
             if ((c.honkCooldown -= dt) > 0f) return;
+            if (InQuietZone(c.transform.position)) { c.honkCooldown = 3f; return; }   // a taxi picking up: patience
             float d = Vector3.Distance(c.transform.position, player.position);
             if (!blockedByPlayer && d > 45f) return;
             c.honkCooldown = blockedByPlayer ? Random.Range(2f, 5f) : Random.Range(4f, 10f);
             if (!blockedByPlayer && Random.value > 0.5f) return;
             Tunisia.Core.SoundCue.At(Random.value < 0.6f ? "horn_short" : "horn", c.transform.position + Vector3.up);
+        }
+
+        /// Places drivers keep calm and clear: the taxi's pickup and drop-off. No car parks or spawns
+        /// within QuietRadius, and drivers held up there wait without honking.
+        public static readonly List<Vector3> QuietZones = new List<Vector3>();
+        public const float QuietRadius = 25f;
+
+        static bool InQuietZone(Vector3 p)
+        {
+            foreach (var q in QuietZones)
+            {
+                float dx = q.x - p.x, dz = q.z - p.z;
+                if (dx * dx + dz * dz < QuietRadius * QuietRadius) return true;
+            }
+            return false;
         }
 
         /// Things traffic brakes for besides other traffic: the player's taxi and other driveable cars.
@@ -196,7 +212,7 @@ namespace Tunisia.Vehicles
                 lane = graph.NearestLane(guess, out along, 25f);
                 if (lane < 0) continue;
                 Vector3 pos = graph.Sample(lane, along, out _);
-                if (IsVisible(pos) || Crowded(lane, along)) continue;
+                if (IsVisible(pos) || Crowded(lane, along) || InQuietZone(pos)) continue;
                 return true;
             }
             lane = -1; along = 0f;

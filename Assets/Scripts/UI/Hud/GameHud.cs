@@ -30,6 +30,7 @@ namespace Tunisia.UI
         Label jobTitle, jobObjective, jobMeter, jobHint, subSpeaker, subSpoken, subText, toast;
         string storyText, walletText = "—";
         bool photoActive, photoClean, menuOpen;
+        Minimap minimap;
         float subtitleUntil, toastUntil, deltaUntil, promptUntil;
         readonly HashSet<string> achievements = new HashSet<string>();
         int lastMinute = -1;
@@ -102,6 +103,13 @@ namespace Tunisia.UI
                     dayLine.text = Loc.Weekday(now.Weekday) + (hasWeather ? "  ·  " + Loc.Get("weather." + weather) : "");
                     if (phoneOpen) RenderPhone();   // the phone's clock
                 }
+            }
+
+            if (minimap != null)
+            {
+                bool show = World.City.Gps.Graph != null && !photoActive && !phoneOpen;
+                minimap.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                if (show) minimap.Tick();
             }
 
             float t = Time.unscaledTime;
@@ -520,6 +528,11 @@ namespace Tunisia.UI
             photoBar.Add(pbar);
             photoBar.style.display = DisplayStyle.None;
             hud.Add(photoBar);
+
+            // Bottom left: the minimap (roads around the player, the GPS route and the next stop).
+            minimap = new Minimap();
+            Place(minimap, left: 28, bottom: 28);
+            hud.Add(minimap);
 
             // Bottom right: the phone.
             phone = El("ah-phone");

@@ -54,6 +54,10 @@ namespace Tunisia.Core
             { "taxi.paid",         new[] { "Khalles {0} (pourboire {1})", "Payé {0} (pourboire {1})", "Paid {0} (tip {1})" } },
             { "taxi.ended",        new[] { "Kammelt: {0} courset, {1}", "Service fini : {0} courses, {1}", "Shift over: {0} rides, {1}" } },
             { "taxi.left",         new[] { "Kharjet mel taxi: el khedma wfet.", "Tu as quitté le taxi : service terminé.", "You left the taxi: shift over." } },
+            { "taxi.confirmend",   new[] { "Ekbes E marra o5ra bech tsakker el khedma", "Appuie encore sur E pour finir le service", "Press E again to end the shift" } },
+            { "taxi.comeback",     new[] { "Erja3 lel taxi ({0}s), el client yestanna", "Remonte dans le taxi ({0} s), le client attend", "Get back in the taxi ({0}s), your fare is waiting" } },
+            { "taxi.getin",        new[] { "F: erkeb taxi 3ammi Hédi", "F : monter dans le taxi de tonton Hédi", "F: get in Uncle Hédi's taxi" } },
+            { "taxi.find",         new[] { "Taxi 3ammi Hédi: {0}", "Taxi de tonton Hédi : {0}", "Uncle Hédi's taxi: {0}" } },
             { "taxi.lost",         new[] { "El client mrawa7: tawwelt barcha.", "Le client est parti : trop long.", "The fare gave up: you took too long." } },
 
             // Passengers (spoken: shown in Derja with a subtitle)

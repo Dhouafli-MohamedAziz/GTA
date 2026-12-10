@@ -539,6 +539,17 @@ namespace Tunisia.UI
             DrawMapGUI();
         }
 
+        /// A diamond pin with a dark outline.
+        static void MapPin(Vector2 c, Color color)
+        {
+            GL.Begin(GL.QUADS);
+            GL.Color(new Color(0.05f, 0.07f, 0.1f, 1f));
+            GL.Vertex3(c.x, c.y - 13f, 0); GL.Vertex3(c.x + 13f, c.y, 0); GL.Vertex3(c.x, c.y + 13f, 0); GL.Vertex3(c.x - 13f, c.y, 0);
+            GL.Color(color);
+            GL.Vertex3(c.x, c.y - 10f, 0); GL.Vertex3(c.x + 10f, c.y, 0); GL.Vertex3(c.x, c.y + 10f, 0); GL.Vertex3(c.x - 10f, c.y, 0);
+            GL.End();
+        }
+
         void DrawMapGUI()
         {
             float sw = Screen.width;
@@ -639,6 +650,27 @@ namespace Tunisia.UI
                 }
             }
             GL.End();
+
+            // 4b. The GPS: route, next stop, and the uncle's parked taxi.
+            if (Tunisia.World.City.Gps.Active && Tunisia.World.City.Gps.Route.Count > 1)
+            {
+                var route = Tunisia.World.City.Gps.Route;
+                GL.Begin(GL.QUADS);
+                GL.Color(Tunisia.World.City.Gps.Color);
+                for (int i = 0; i + 1 < route.Count; i++)
+                {
+                    Vector2 a = WorldToMap(new Vector2(route[i].x, route[i].z));
+                    Vector2 b = WorldToMap(new Vector2(route[i + 1].x, route[i + 1].z));
+                    Vector2 d = b - a;
+                    if (d.sqrMagnitude < 1e-4f) continue;
+                    Vector2 n = new Vector2(-d.y, d.x).normalized * 3f;
+                    GL.Vertex3(a.x + n.x, a.y + n.y, 0); GL.Vertex3(b.x + n.x, b.y + n.y, 0);
+                    GL.Vertex3(b.x - n.x, b.y - n.y, 0); GL.Vertex3(a.x - n.x, a.y - n.y, 0);
+                }
+                GL.End();
+            }
+            if (Tunisia.World.City.Gps.Active) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Target.x, Tunisia.World.City.Gps.Target.z)), Tunisia.World.City.Gps.Color);
+            if (Tunisia.World.City.Gps.HasMarker) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Marker.x, Tunisia.World.City.Gps.Marker.z)), new Color(1f, 0.8f, 0.2f));
 
             // 5. Player Indicator (Vibrant Cyan Arrow + Pulsing Radar)
             if (player)
