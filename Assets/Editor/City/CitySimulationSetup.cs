@@ -113,6 +113,7 @@ namespace Tunisia.EditorTools.City
                 AssetDatabase.CreateAsset(graph, LaneGraphPath);
             }
             graph.lanes = LaneGraph.Build(city);
+            graph.namedStreets = LaneGraph.BuildNamedStreets(city);
             EditorUtility.SetDirty(graph);
             AssetDatabase.SaveAssetIfDirty(graph);
             return graph;

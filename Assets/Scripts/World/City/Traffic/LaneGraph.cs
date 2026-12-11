@@ -22,7 +22,52 @@ namespace Tunisia.World.City
             public string roadName;
         }
 
+        [Serializable]
+        public sealed class NamedStreet
+        {
+            public string name;
+            public Vector3[] points;
+        }
+
         public List<Lane> lanes = new List<Lane>();
+        public List<NamedStreet> namedStreets = new List<NamedStreet>();
+
+        /// Nearest named OSM street within range, including pedestrian streets omitted from traffic lanes.
+        public string NearestStreet(Vector3 p, float maxDistance)
+        {
+            string bestName = null;
+            float bestD = maxDistance * maxDistance;
+            var position = new Vector2(p.x, p.z);
+            foreach (var street in namedStreets)
+            {
+                if (street.points == null || street.points.Length < 2) continue;
+                for (int i = 0; i + 1 < street.points.Length; i++)
+                {
+                    var a = new Vector2(street.points[i].x, street.points[i].z);
+                    var b = new Vector2(street.points[i + 1].x, street.points[i + 1].z);
+                    var ab = b - a;
+                    float len2 = ab.sqrMagnitude;
+                    float t = len2 > 1e-6f ? Mathf.Clamp01(Vector2.Dot(position - a, ab) / len2) : 0f;
+                    float d = (a + ab * t - position).sqrMagnitude;
+                    if (d < bestD) { bestD = d; bestName = street.name; }
+                }
+            }
+            return bestName;
+        }
+
+        public static List<NamedStreet> BuildNamedStreets(OsmCity city)
+        {
+            var streets = new List<NamedStreet>();
+            foreach (var road in city.Roads)
+            {
+                if (string.IsNullOrWhiteSpace(road.Name) || road.Pts == null || road.Pts.Count < 2) continue;
+                var street = new NamedStreet { name = road.Name, points = new Vector3[road.Pts.Count] };
+                for (int i = 0; i < road.Pts.Count; i++)
+                    street.points[i] = new Vector3(road.Pts[i].x, 0f, road.Pts[i].y);
+                streets.Add(street);
+            }
+            return streets;
+        }
 
         /// Position and heading at a distance along a lane.
         public Vector3 Sample(int lane, float distance, out Vector3 forward)
