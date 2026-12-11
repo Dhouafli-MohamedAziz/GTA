@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Tunisia.World.City;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -40,6 +41,17 @@ public class CitySceneTests
     }
 
     [Test]
+    public void Map_UsesPlayableCityDataAndOrigin()
+    {
+        var map = Components<Tunisia.UI.MedinaMapManager>().SingleOrDefault();
+        Assert.That(map, Is.Not.Null, "The playable scene needs one Tab map manager.");
+        Assert.That(map.overpassJson, Is.Not.Null, "The city map data must be included in the scene build.");
+        Assert.That(map.overpassJson.name, Is.EqualTo("tunis_centreville"));
+        Assert.That(map.mapOriginLat, Is.EqualTo(TunisCityGenerator.OriginLat).Within(1e-9));
+        Assert.That(map.mapOriginLon, Is.EqualTo(TunisCityGenerator.OriginLon).Within(1e-9));
+    }
+
+    [Test]
     public void Scene_HasOneCityRootAndNoLegacyRoots()
     {
         var roots = scene.GetRootGameObjects();
@@ -67,6 +79,16 @@ public class CitySceneTests
         Vector3 c = r != null ? r.bounds.center : tower.position;
         Assert.That(new Vector2(c.x, c.z).magnitude, Is.LessThan(5f),
             "The world origin is the Clock Tower (36.800244, 10.1862).");
+    }
+
+    [Test]
+    public void BourguibaMemorial_MatchesGoogleMapsPosition()
+    {
+        var statue = AllTransforms().FirstOrDefault(t => t.name == "Statue_Habib_Bourguiba");
+        Assert.That(statue, Is.Not.Null, "The Bourguiba memorial is missing.");
+        Vector2 actual = new Vector2(statue.position.x, statue.position.z);
+        Assert.That(Vector2.Distance(actual, TunisCityGenerator.BourguibaMemorialPosition), Is.LessThan(1f),
+            "The memorial should be placed at its Google Maps pin, projected from the Clock Tower origin.");
     }
 
     [Test]

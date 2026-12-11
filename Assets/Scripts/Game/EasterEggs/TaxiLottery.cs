@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Tunisia.Game.EasterEggs
 {
-    /// Hailing a passing taxi jaune on foot: it pulls up, and the driver almost always refuses your
+    /// Hailing a passing taxi jaune on foot: the driver keeps moving and almost always refuses your
     /// destination. A yes on the very first try is the rarest achievement in the game.
     public sealed class TaxiLottery : MonoBehaviour
     {
@@ -34,7 +34,6 @@ namespace Tunisia.Game.EasterEggs
             Speech.Prompt("egg.hail.hint");
             if (!GameInput.InteractPressed) return;
             cooldown = 3f;
-            taxi.Hold(3f);
             SoundCue.At("horn_short", taxi.transform.position + Vector3.up);
             var outcome = Hail(rng, GameState.Count("taxi_hails"));
             if (outcome.accepted)

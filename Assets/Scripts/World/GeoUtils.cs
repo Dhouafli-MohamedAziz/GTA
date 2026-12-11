@@ -16,9 +16,14 @@ public static class GeoUtils
 
     public static Vector3 ToWorld(double lat, double lon)
     {
-        double x = (lon - originLon) * System.Math.PI / 180.0 * EarthRadius
-                   * System.Math.Cos(originLat * System.Math.PI / 180.0);
-        double z = (lat - originLat) * System.Math.PI / 180.0 * EarthRadius;
+        return ToWorld(lat, lon, originLat, originLon);
+    }
+
+    public static Vector3 ToWorld(double lat, double lon, double projectionOriginLat, double projectionOriginLon)
+    {
+        double x = (lon - projectionOriginLon) * System.Math.PI / 180.0 * EarthRadius
+                   * System.Math.Cos(projectionOriginLat * System.Math.PI / 180.0);
+        double z = (lat - projectionOriginLat) * System.Math.PI / 180.0 * EarthRadius;
         return new Vector3((float)x, 0f, (float)z);
     }
 }

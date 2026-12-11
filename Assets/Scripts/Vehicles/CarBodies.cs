@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace Tunisia.Vehicles
 {
-    /// Low-poly car bodies generated in code: a lofted lower body with wheel arches, a glass
-    /// greenhouse with pillars, bumpers, lights and round wheels. Shapes: the saloon, hatchback,
+    /// Low-poly car bodies generated in code: a lofted lower body with wheel arches, glass, wing mirrors,
+    /// panel details, bumpers, lights and round wheels. Shapes include the saloon, hatchback,
     /// small city car and estate for ordinary cars, the taxi jaune with its roof sign, the white
     /// louage van with its coloured band, the Peugeot 404 bâchée with its canvas cover, a delivery
     /// van, the green-and-white city bus and a mobylette (parked; it has no rider). Used by traffic at runtime, by
@@ -80,7 +80,7 @@ namespace Tunisia.Vehicles
         }
 
         // Material slots of the body mesh, in submesh order.
-        enum Slot { Paint, Glass, Trim, HeadLight, TailLight, Plate, Extra, Sign }
+        enum Slot { Paint, Glass, Trim, HeadLight, TailLight, Plate, Extra, Sign, PanelSeam }
 
         static readonly Dictionary<Shape, Mesh> bodies = new Dictionary<Shape, Mesh>();
         static Mesh wheel;
@@ -103,7 +103,7 @@ namespace Tunisia.Vehicles
             mr.sharedMaterials = new[]
             {
                 material(body), material(Glass), material(Trim), material(HeadLight), material(TailLight),
-                material(Plate), material(second), material(Color.white),
+                material(Plate), material(second), material(Color.white), material(Color.Lerp(body, Trim, 0.4f)),
             };
 
             if (roofRack && (shape == Shape.Van || shape == Shape.Estate || shape == Shape.Saloon))
@@ -163,7 +163,7 @@ namespace Tunisia.Vehicles
         public static Mesh BodyMesh(Shape shape)
         {
             if (bodies.TryGetValue(shape, out var m) && m != null) return m;
-            var b = new MeshBuild(8);
+            var b = new MeshBuild(9);
             switch (shape)
             {
                 case Shape.Van: Van(b); break;
@@ -201,6 +201,7 @@ namespace Tunisia.Vehicles
             float zA = small ? 0.62f : 0.72f, zC = hatch ? -h + 0.18f : -1.18f;
             float rA = small ? -0.05f : 0.02f, rC = estate ? -h + 0.3f : hatch ? -h + 0.42f : -0.72f;
             Greenhouse(b, waist - 0.01f, small ? 1.47f : 1.42f, zC, zA, rC, rA, small ? 0.76f : 0.8f, small ? 0.64f : 0.66f);
+            SideHardware(b, small ? 0.76f : 0.82f, 1.15f, zA - 0.08f, 0.9f, 0.16f, -0.72f);
             EndDetails(b, h, 0.62f, 0.7f, 0.8f, 0.46f, hatch ? 0.84f : 0.88f);
             if (shape == Shape.Taxi)
                 Box(b, Slot.Sign, new Vector3(0f, 1.42f + 0.09f, (rC + rA) * 0.5f), new Vector3(0.52f, 0.18f, 0.24f));
@@ -222,6 +223,7 @@ namespace Tunisia.Vehicles
             foreach (float s in new[] { -1f, 1f })
                 b.Quad(Slot.Extra, new Vector3(s * 0.905f, 0.84f, -h + 0.15f), new Vector3(s * 0.905f, 0.84f, h - 0.4f),
                        new Vector3(s * 0.905f, 0.98f, h - 0.4f), new Vector3(s * 0.905f, 0.98f, -h + 0.15f), new Vector3(s, 0f, 0f));
+            SideHardware(b, 0.88f, 1.58f, 1.66f, 1.08f, 0.35f, -0.8f);
             EndDetails(b, h, 0.7f, 0.72f, 0.84f, 0.5f, 1.0f);
         }
 
@@ -239,6 +241,15 @@ namespace Tunisia.Vehicles
             });
             Greenhouse(b, 0.99f, 1.8f, 0.2f, 1.15f, 0.25f, 0.55f, 0.82f, 0.76f);
             Box(b, Slot.Paint, new Vector3(0f, 1.4f, -0.98f), new Vector3(1.64f, 0.82f, 2.36f));
+            SideHardware(b, 0.82f, 1.5f, 1.02f, 1.32f, 0.55f);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Box(b, Slot.PanelSeam, new Vector3(s * 0.826f, 1.4f, -1.25f), new Vector3(0.01f, 0.62f, 0.01f));
+                Box(b, Slot.Trim, new Vector3(s * 0.833f, 1.34f, -0.95f), new Vector3(0.014f, 0.03f, 0.08f));
+            }
+            Box(b, Slot.PanelSeam, new Vector3(0f, 1.4f, -2.17f), new Vector3(0.01f, 0.65f, 0.012f));
+            foreach (float x in new[] { -0.14f, 0.14f })
+                Box(b, Slot.Trim, new Vector3(x, 1.35f, -2.18f), new Vector3(0.05f, 0.08f, 0.015f));
             EndDetails(b, h, 0.7f, 0.7f, 0.84f, 0.48f, 1.0f);
         }
 
@@ -289,6 +300,7 @@ namespace Tunisia.Vehicles
                 if (Mathf.Abs(z) > h - 0.12f) bot = 0.4f;
             });
             Greenhouse(b, 0.94f, 1.58f, -0.15f, 0.95f, -0.05f, 0.55f, 0.8f, 0.7f);
+            SideHardware(b, 0.8f, 1.24f, 0.82f, 0.9f, 0.18f, -0.55f);
             // The bâche: a canvas hood over the load bed, rounded at the top.
             Box(b, Slot.Extra, new Vector3(0f, 1.25f, -1.2f), new Vector3(1.62f, 0.6f, 1.85f));
             Box(b, Slot.Extra, new Vector3(0f, 1.58f, -1.2f), new Vector3(1.4f, 0.08f, 1.8f));
@@ -389,6 +401,9 @@ namespace Tunisia.Vehicles
         static void EndDetails(MeshBuild b, float h, float lightY, float lightX, float bodyHalf, float bumperTop, float tailTop)
         {
             const float o = 0.012f;
+            float front = h + o;
+            b.Quad(Slot.Trim, new Vector3(-0.3f, 0.48f, front), new Vector3(0.3f, 0.48f, front),
+                   new Vector3(0.3f, 0.65f, front), new Vector3(-0.3f, 0.65f, front), Vector3.forward);
             // Bumpers: dark bands across both ends.
             foreach (float s in new[] { -1f, 1f })
             {
@@ -408,6 +423,17 @@ namespace Tunisia.Vehicles
                 float ty = Mathf.Min(tailTop - 0.12f, lightY + 0.06f);
                 b.Quad(Slot.TailLight, new Vector3(x - 0.12f, ty - 0.07f, zr), new Vector3(x + 0.12f, ty - 0.07f, zr),
                        new Vector3(x + 0.12f, ty + 0.07f, zr), new Vector3(x - 0.12f, ty + 0.07f, zr), Vector3.back);
+            }
+        }
+
+        static void SideHardware(MeshBuild b, float halfWidth, float mirrorY, float mirrorZ, float handleY, params float[] handleZs)
+        {
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Box(b, Slot.Trim, new Vector3(side * (halfWidth + 0.05f), mirrorY, mirrorZ), new Vector3(0.09f, 0.025f, 0.035f));
+                Box(b, Slot.Paint, new Vector3(side * (halfWidth + 0.14f), mirrorY + 0.015f, mirrorZ + 0.025f), new Vector3(0.12f, 0.1f, 0.14f));
+                foreach (float z in handleZs)
+                    Box(b, Slot.Trim, new Vector3(side * (halfWidth + 0.01f), handleY, z), new Vector3(0.02f, 0.035f, 0.12f));
             }
         }
 

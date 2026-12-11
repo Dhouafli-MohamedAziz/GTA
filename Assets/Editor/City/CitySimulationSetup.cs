@@ -73,6 +73,22 @@ namespace Tunisia.EditorTools.City
             return set;
         }
 
+        public const string StreetPropsPath = "Assets/Generated/City/TunisCity_StreetProps.asset";
+
+        public static StreetPropSet SaveStreetProps(List<StreetPropSpot> spots)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<StreetPropSet>(StreetPropsPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<StreetPropSet>();
+                AssetDatabase.CreateAsset(set, StreetPropsPath);
+            }
+            set.spots = new List<StreetPropSpot>(spots);
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssetIfDirty(set);
+            return set;
+        }
+
         public static StreetLightSet SaveStreetLights(List<Vector4> lights)
         {
             var set = AssetDatabase.LoadAssetAtPath<StreetLightSet>(StreetLightsPath);
@@ -154,6 +170,14 @@ namespace Tunisia.EditorTools.City
             var parked = Get<Tunisia.Vehicles.ParkedCars>(traffic);
             parked.parking = AssetDatabase.LoadAssetAtPath<ParkingSet>(ParkingPath);
             EditorUtility.SetDirty(parked);
+
+            // Textured CC0 street props (café chairs, bins, planters, crates) around the player.
+            if (AssetDatabase.LoadAssetAtPath<StreetPropLibrary>(PolyHavenProps.LibraryPath) == null) PolyHavenProps.Build();
+            var propsGo = GameObject.Find("StreetProps");
+            if (propsGo == null) propsGo = new GameObject("StreetProps");
+            var streetProps = Get<StreetProps>(propsGo);
+            streetProps.set = AssetDatabase.LoadAssetAtPath<StreetPropSet>(StreetPropsPath);
+            EditorUtility.SetDirty(streetProps);
 
             // Residents: the crowd gets the default personas (created once, then tuned in the Inspector).
             var crowd = Object.FindAnyObjectByType<Tunisia.AI.PedestrianCrowd>();

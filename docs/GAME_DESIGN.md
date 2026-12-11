@@ -104,7 +104,7 @@ Every feature must serve at least one pillar.
 13. **"Radio Harissa FM".** A fictional car radio with parody ads.
 
 **Built so far** (`Assets/Scripts/Game/EasterEggs`, on the `EasterEggs` object; unlocks are saved as `ach.<id>` collectibles and listed in the phone's Achievements app, `AchievementDefs`):
-- **Taxi lottery** (`TaxiLottery`): on foot near a passing taxi jaune, press E to hail it. It stops, and the driver refuses 88 % of the time with one of four excuses. "First-try taxi" needs a yes on your very first hail; "Taxi lottery" comes after ten refusals.
+- **Taxi lottery** (`TaxiLottery`): on foot near a passing taxi jaune, press E to hail it. It keeps driving, and the driver refuses 88 % of the time with one of four excuses. "First-try taxi" needs a yes on your very first hail; "Taxi lottery" comes after ten refusals.
 - **Khalti calls** (`KhaltiCalls`): between 08:00 and 22:00, at most every 2.5 game hours, always at a bad moment (mid-fare or in the rain), sometimes otherwise. Three calls mid-fare unlock "Klit?".
 - **Le Pacha** (`LePacha`): the orange cat naps in a different one of seven spots each day (the market, theatre, church, gate, clock tower, a café and a hotel nearest the centre, snapped to the pavement). Pet him with E. Finding all seven spots unlocks "The Pacha's friend".
 - **Cheat code AHLA** (`CheatCodes`): spawns a pale-blue Peugeot 404 bâchée you can drive (slowly).
@@ -177,7 +177,7 @@ Finishing unlocks "One day in Tunis", and Khalti sends a last message. The step 
 **Built so far** (`Assets/Scripts/Audio`, `AudioDirector` on the `Audio` object): every sound is generated in code at start-up by `ProceduralAudio`, so there are no third-party recordings to license yet. Gameplay code never touches audio: it publishes a `SoundCue` (Core) and the director plays it, in 2D or on a pool of eight 3D voices.
 - **City bed:** low traffic rumble, looping, whose loudness follows the day (`AudioDirector.BedLevel`): quiet before dawn, morning rush, the midday lull, the evening rush, the kharja, then night.
 - **Rain** fades in while it pours (`WeatherChanged`).
-- **Cars:** each driveable car has an engine note whose pitch follows speed. H (gamepad left shoulder) honks. A traffic driver held up by the player honks, and those queued behind join in now and then. The taxi you hail gives a short toot.
+- **Cars:** each driveable car has an engine note whose pitch follows speed. H (gamepad left shoulder) honks. Traffic keeps rolling through tight gaps; a driver approaching the player honks now and then. The taxi you hail gives a short toot as it passes.
 - **Wedding zaffa:** double-toot horns from the convoy and a maqsum darbouka from the second car.
 - **Le Pacha** meows when petted. Coins sound when you are paid, the phone buzzes with each message, and a chime plays for an achievement.
 - **The adhan** is never synthesised. `AudioDirector.adhan` is reserved for a licensed recording, to be played as distant ambience at prayer times (not wired yet).

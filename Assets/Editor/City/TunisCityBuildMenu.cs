@@ -70,6 +70,7 @@ namespace Tunisia.EditorTools.City
                 CitySimulationSetup.SavePoiDatabase(stats.Pois);
                 CitySimulationSetup.SaveStreetLights(stats.StreetLights);
                 CitySimulationSetup.SaveParking(stats.Parking);
+                CitySimulationSetup.SaveStreetProps(stats.StreetProps);
                 CitySimulationSetup.SaveCanopies(stats.Canopies);
                 PedestrianNavMeshBaker.SaveCrossings(stats.Crossings);
                 CitySimulationSetup.SaveLaneGraph(json.text);
@@ -110,8 +111,7 @@ namespace Tunisia.EditorTools.City
             Debug.Log("[TunisCity] Static batching disabled on the city. Save the scene, then press Play.");
         }
 
-        /// The Bourguiba equestrian statue stands on the clock-tower island, right in front of the
-        /// clock on the avenue side, saluting down Avenue Habib Bourguiba with the clock behind it.
+        /// Places the memorial at its mapped position west and south of the Clock Tower, facing down the avenue.
         static void PlaceMemorial(Transform root, Vector2 spot)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BourguibaMemorial.prefab");
@@ -120,8 +120,7 @@ namespace Tunisia.EditorTools.City
             go.name = "Statue_Habib_Bourguiba";
             go.transform.SetPositionAndRotation(new Vector3(spot.x, StreetMesher.CurbH, spot.y), Quaternion.Euler(0f, 270f, 0f));
 
-            // The prefab's 12 x 16 m terrace (with crowd barriers) does not fit on the island ring:
-            // the pedestal stands straight on the paving.
+            // The prefab's oversized terrace and barriers would crowd the avenue median.
             var terrace = go.transform.Find("Plaza_Foundation");
             if (terrace != null) terrace.gameObject.SetActive(false);
             var pedestal = go.transform.Find("Pedestal_Architecture");

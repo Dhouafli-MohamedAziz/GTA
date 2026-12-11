@@ -72,7 +72,13 @@ namespace Tunisia.Game
             {
                 var rb = taxi.GetComponent<Rigidbody>();
                 taxi.transform.SetPositionAndRotation(d.taxiPosition, Quaternion.Euler(0f, d.taxiYaw, 0f));
-                if (rb != null) { rb.position = d.taxiPosition; rb.rotation = taxi.transform.rotation; }
+                if (rb != null)
+                {
+                    rb.position = d.taxiPosition;
+                    rb.rotation = taxi.transform.rotation;
+                    rb.linearVelocity = Vector3.zero;
+                    rb.angularVelocity = Vector3.zero;
+                }
             }
             if (d.hasPlayer && player != null)
             {

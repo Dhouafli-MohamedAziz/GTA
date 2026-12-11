@@ -32,10 +32,10 @@ Generated meshes live in `Assets/Generated/City/Meshes/` and are git-ignored: re
 |---|---|
 | `OsmCity` | Parses Overpass JSON: footprints, roads (widths from `lanes`/type), junction nodes, trees, parks, plazas. |
 | `StreetField` | Signed-distance raster (0.75 m) of carriageways and all ways + 1 m occupancy grid. |
-| `StreetMesher` | Marching-squares ground: asphalt, 15 cm sidewalks, granite kerbs with real vertical faces, Medina cobbles, lane paint, zebra crossings, stop lines. |
+| `StreetMesher` | Marching-squares ground: asphalt, 15 cm sidewalks, granite kerbs with ramped road-to-sidewalk transitions, Medina cobbles, lane paint, zebra crossings, stop lines. |
 | `ArchStyle` | Seven families: Colonial (Haussmann/Beaux-Arts), Art Deco, 1960s Modernist, Brutalist, Glass tower, Hôtel Africa, Medina house — palettes + proportions. |
 | `BuildingGenerator` | Facades with recessed windows, joinery, persiennes (open/closed/half), wrought-iron balconies, shopfronts (glass, roller shutters, signs, awnings), cornices, string courses, pilasters, AC units, parapets and rooftop clutter (water tanks, solar heaters, dishes, antennas). |
-| `Landmarks` | Clock Tower + fountain, Cathédrale Saint-Vincent-de-Paul, Bab Bhar, Hôtel du Lac. |
+| `Landmarks` | Clock Tower + fountain, Bourguiba memorial, Cathédrale Saint-Vincent-de-Paul, Bab Bhar, Hôtel du Lac. |
 | `PropGenerator` | Avenue cast-iron lanterns, modern street lights, traffic lights, ficus, palms, benches, café terraces, flag bunting. |
 | `TunisCityGenerator` | Orchestrates: OSM buildings, street-frontage infill lots, block-interior fill, props, scene assembly. |
 | `CityStreamer` | Detail streaming (see below). |
@@ -57,6 +57,8 @@ Editor side (`Assets/Editor/City`): `CityTextureFactory` (procedural tileable PB
 incl. pseudo-script shop signs and the Tunisian flag), `CityMaterialLibrary` (URP materials),
 `TunisCityBuildMenu` (menu, mesh packing, GTA look, `CityShowcase.Capture` for review renders),
 `CitySimulationSetup` (POI database, the `CitySimulation` object, sun and night-glow wiring, `PreviewTime`).
+On Avenue Habib Bourguiba, pollarded ficus rows use a 6.5 m planting rhythm and fuller crowns to
+create the continuous shade canopy seen along the promenade.
 
 ### Residents (`Tunisia.AI`)
 - **Pedestrian NavMesh** (`PedestrianNavMeshBaker`, baked by every city build, ~10 s, git-ignored): sidewalks, plazas, kerbs and Medina alleys are walkable; asphalt is the "Road" area (cost 6), so people cross streets but prefer the pavement; buildings block. Loaded by the `NavMeshSurface` on `CitySimulation`. Long routes (> ~400 m) can come back partial, so trips stay local.
@@ -67,7 +69,7 @@ incl. pseudo-script shop signs and the Tunisian flag), `CityMaterialLibrary` (UR
 ### Traffic (`Tunisia.Vehicles`)
 - **Lane graph** (`LaneGraph`, saved by every city build to `Assets/Generated/City/TunisCity_Lanes.asset`, ~1 300 lanes): OSM car roads split at junctions, one lane per direction offset to the right (one-way streets and roundabouts down the middle, in their legal direction). Each lane lists the lanes leaving its end junction; no U-turns except at dead ends. Speed limits per road class (primary 50 km/h, residential ~30).
 - **`TrafficCar`** is kinematic: it follows its lane, keeps `MinGap + speed × headway` to the car ahead (`TargetSpeed`), brakes for the player standing in front, and takes a random exit at each junction. Taxis drive a little keener.
-- **`TrafficManager`** (on the `Traffic` object) keeps `GameConfig.maxTrafficCars × Density(time)` cars around the player (rush hours 7:00–9:30 and 16:30–19:30, quiet nights), spawning them 45–160 m away out of view and recycling them beyond 200 m. Mix: 35 % taxis jaunes, 12 % white louages with a red band, 8 % bâchée pickups, the rest private cars. Bodies are placeholder boxes until real vehicle models arrive.
+- **`TrafficManager`** (on the `Traffic` object) keeps `GameConfig.maxTrafficCars × Density(time)` cars around the player (80 at rush hour, at least 50 % off-peak), spawning them 30–100 m away out of view and recycling them beyond 125 m. Mix: 35 % taxis jaunes, 12 % white louages with a red band, 8 % bâchée pickups, the rest private cars. Bodies are placeholder boxes until real vehicle models arrive.
 - Not yet: traffic lights, lane changes, double parking, honking.
 
 ## Streaming (performance)
@@ -80,7 +82,7 @@ Every building keeps only a silhouette (LOD1) and a collider in the scene (~2.9 
 
 ## Tuning
 
-- Landmark overrides (OSM ids) are at the top of `TunisCityGenerator`.
+- Landmark overrides (OSM ids) are at the top of `TunisCityGenerator`; the Bourguiba memorial uses its Google Maps pin (36.8001688, 10.1856375), projected from the Clock Tower origin. A 10 m clear radius plus an 8 m half-width west approach corridor keeps trees, street props and kerbside parking from crowding or obscuring the statue.
 - District rules: `OsmCity.MedinaEdgeX` (Medina west of Bab Bhar), `PickStyle`, `DefaultFloors`.
 - Colours: `CityMaterialLibrary.Defs()`; facade proportions: `StyleParams.For()`.
 - Everything is seeded by OSM id, so rebuilds are identical unless data or rules change.

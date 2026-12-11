@@ -21,6 +21,34 @@ namespace Tunisia.World.City
 
         static void RecordLight(Vector3 p, float range) { if (LightSink != null) LightSink.Add(new Vector4(p.x, p.y, p.z, range)); }
 
+        /// When set, café chairs and tables, bins, planters and crates are not modelled here: they
+        /// are recorded as spots for the textured CC0 props (StreetProps shows them near the player).
+        /// Whatever still reads from afar (parasols, shrubs) stays in the merged mesh.
+        public static List<StreetPropSpot> PropSink;
+
+        static void RecordProp(Vector3 p, float yaw, StreetPropKind kind) => PropSink.Add(new StreetPropSpot(p, yaw, kind));
+
+        static float Yaw(Vector3 facing) => Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
+
+        /// Heights of the crates, for stacking.
+        static float CrateHeight(StreetPropKind k) => k == StreetPropKind.WoodCrate ? 0.35f : k == StreetPropKind.CrateWhite ? 0.25f : 0.26f;
+
+        /// A small stack of crates against a shop front or a kiosk: one or two on the ground, sometimes one on top.
+        public static void CrateStack(Vector3 p, Vector3 along, int seed)
+        {
+            if (PropSink == null) return;
+            var rng = new CityRng(seed);
+            along.y = 0f; along.Normalize();
+            var kind = rng.Chance(0.45f) ? StreetPropKind.CrateRed : rng.Chance(0.6f) ? StreetPropKind.CrateWhite : StreetPropKind.WoodCrate;
+            float w = kind == StreetPropKind.WoodCrate ? 0.85f : kind == StreetPropKind.CrateWhite ? 0.53f : 0.43f;
+            float yaw = Yaw(Vector3.Cross(along, U)) + 90f;
+            int bottom = rng.Chance(0.6f) ? 2 : 1;
+            for (int i = 0; i < bottom; i++)
+                RecordProp(p + along * (i - (bottom - 1) * 0.5f) * w, yaw + rng.Range(-4f, 4f), kind);
+            if (rng.Chance(0.6f))
+                RecordProp(p + U * CrateHeight(kind) + along * rng.Range(-0.1f, 0.1f), yaw + rng.Range(-8f, 8f), kind);
+        }
+
         public static void AvenueLamp(MeshBuffer mb, Vector3 p, bool twin)
         {
             mb.Cylinder(M.LampPost, p, U, 0.26f, 0.22f, 0.25f, 12);
@@ -173,11 +201,14 @@ namespace Tunisia.World.City
             mb.Box(M.SignWhite, p + U * 0.86f + facing * 1.0f, r, U, facing, new Vector3(0.9f, 0.03f, 0.18f));
             mb.Box(sign, p + U * 2.55f, r, U, facing, new Vector3(1.15f, 0.22f, 0.84f));
             mb.Box(M.AwningGreen, p + U * 2.05f + facing * 1.15f, r, U, (facing - U * 0.4f).normalized, new Vector3(1.1f, 0.02f, 0.4f));
+            int seed = (int)(p.x * 31f + p.z * 17f);
+            if (PropSink != null && (seed & 1) == 0) CrateStack(p + r * 1.75f + facing * 0.2f, facing, seed);
         }
 
         /// Green street bin on a post.
         public static void Bin(MeshBuffer mb, Vector3 p)
         {
+            if (PropSink != null) { RecordProp(p, (p.x * 37f + p.z * 11f) % 360f, StreetPropKind.Bin); return; }
             mb.Cylinder(M.Metal, p, U, 0.035f, 0.035f, 0.55f, 6, false);
             mb.Cylinder(M.ShutterGreen, p + U * 0.45f, U, 0.24f, 0.26f, 0.6f, 10);
         }
@@ -205,6 +236,21 @@ namespace Tunisia.World.City
         /// Square stone planter with a shrub.
         public static void Planter(MeshBuffer mb, Vector3 p, int seed)
         {
+            if (PropSink != null)
+            {
+                // A wooden planter box or a big clay pot; the shrub stays in the merged mesh.
+                if ((seed & 1) == 0)
+                {
+                    RecordProp(p, 0f, StreetPropKind.PlanterBox);
+                    mb.Blob(M.Foliage, p + U * 0.62f, new Vector3(0.52f, 0.3f, 0.24f), seed, 0.3f, 0);
+                }
+                else
+                {
+                    RecordProp(p, (seed * 47) % 360, StreetPropKind.ClayPot);
+                    mb.Blob(M.Foliage, p + U * 0.82f, new Vector3(0.38f, 0.34f, 0.38f), seed, 0.3f, 0);
+                }
+                return;
+            }
             mb.Box(M.StoneTrim, p + U * 0.3f, Vector3.right, U, Vector3.forward, new Vector3(0.45f, 0.3f, 0.45f));
             mb.Blob(M.Foliage, p + U * 0.85f, new Vector3(0.45f, 0.38f, 0.45f), seed, 0.3f, 0);
         }
@@ -213,6 +259,20 @@ namespace Tunisia.World.City
         public static void CafeSet(MeshBuffer mb, Vector3 p, int seed, M umbrella)
         {
             var rng = new CityRng(seed);
+            if (PropSink != null)
+            {
+                // Monobloc chairs around a round table (and now and then a little succulent on it).
+                RecordProp(p, rng.Range(0f, 360f), StreetPropKind.Table);
+                if (rng.Chance(0.35f)) RecordProp(p + U * 0.75f + new Vector3(rng.Range(-0.15f, 0.15f), 0f, rng.Range(-0.15f, 0.15f)), rng.Range(0f, 360f), StreetPropKind.Succulent);
+                for (int k = 0; k < 4; k++)
+                {
+                    float a = k * Mathf.PI * 0.5f + rng.Range(-0.3f, 0.3f);
+                    Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    RecordProp(p + d * rng.Range(0.62f, 0.72f), Yaw(-d) + rng.Range(-12f, 12f), StreetPropKind.Chair);
+                }
+            }
+            else
+            {
             mb.Cylinder(M.Metal, p, U, 0.03f, 0.03f, 0.72f, 6, false);
             mb.Cylinder(M.WallWhite, p + U * 0.72f, U, 0.35f, 0.35f, 0.03f, 12);
             for (int k = 0; k < 4; k++)
@@ -224,6 +284,7 @@ namespace Tunisia.World.City
                 mb.Box(M.Bench, c + U * 0.45f, r, U, d, new Vector3(0.21f, 0.025f, 0.2f));
                 mb.Box(M.Bench, c + U * 0.72f + d * 0.2f, r, U, d, new Vector3(0.21f, 0.25f, 0.02f));
                 mb.Box(M.Metal, c + U * 0.22f, r, U, d, new Vector3(0.18f, 0.22f, 0.17f));
+            }
             }
             if (umbrella != M.Count)
             {

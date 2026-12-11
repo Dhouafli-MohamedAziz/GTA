@@ -28,11 +28,12 @@ namespace Tunisia.World.City
         public readonly List<Vector4> StreetLights = new List<Vector4>();
         /// Tree canopies (x/z centre, y underside, w radius) for the camera's CanopyCeiling.
         public readonly List<Vector4> Canopies = new List<Vector4>();
-        /// Where the Bourguiba equestrian statue stands: on the clock-tower island, on the
-        /// avenue side, right in front of the clock (x/z).
+        /// Google Maps position of the Bourguiba equestrian statue, projected to local x/z metres.
         public Vector2 MemorialSpot;
         /// Kerbside parking (x/z, yaw in degrees, w: 0 car, 1 mobylette on the pavement, 2 double-parked).
         public readonly List<Vector4> Parking = new List<Vector4>();
+        /// Textured CC0 street props (café chairs and tables, bins, planters, crates) for StreetProps.
+        public readonly List<StreetPropSpot> StreetProps = new List<StreetPropSpot>();
         /// Zebra crossings (x/z centre, road heading in degrees, half road width) for the NavMesh.
         public readonly List<Vector4> Crossings = new List<Vector4>();
         public override string ToString() =>
@@ -45,12 +46,15 @@ namespace Tunisia.World.City
     public static class TunisCityGenerator
     {
         public const double OriginLat = 36.800244, OriginLon = 10.1862;   // Clock tower
+        public const double MemorialLatitude = 36.8001688, MemorialLongitude = 10.1856375; // Google Maps pin
         public const double South = 36.7950, West = 10.1715, North = 36.8050, East = 10.1925;
         public const float CellSize = 0.75f;
         public const float BlockSize = 192f;
-        /// Distance from the clock tower to the Bourguiba statue, due west (avenue side), on the
-        /// paved ring between the fountain basin (r 16.8) and the roundabout carriageway (r ~25.5).
-        public const float MemorialRadius = 21.3f;
+        public const float MemorialClearRadius = 10f;
+        public const float MemorialApproachLength = 22f;
+        public const float MemorialApproachHalfWidth = 8f;
+        public static Vector2 BourguibaMemorialPosition =>
+            OsmCity.Project(MemorialLatitude, MemorialLongitude, OriginLat, OriginLon);
 
         // OSM ids of landmarks with bespoke treatment
         const long IdCathedral = 100080986, IdBabBhar = 109465243, IdHotelDuLac = 225656384,
@@ -95,7 +99,11 @@ namespace Tunisia.World.City
                 { towerC = CityMath.Centroid(r.Pts); break; }
             }
             field.StampDisk(towerC, 26f, StreetField.OccReserved);
-            stats.MemorialSpot = towerC + Vector2.left * MemorialRadius;
+            stats.MemorialSpot = BourguibaMemorialPosition;
+            field.StampDisk(stats.MemorialSpot, MemorialClearRadius, StreetField.OccReserved);
+            for (float along = 5f; along < MemorialApproachLength; along += 5f)
+                field.StampDisk(stats.MemorialSpot + Vector2.left * along, MemorialApproachHalfWidth, StreetField.OccReserved);
+            field.StampDisk(stats.MemorialSpot + Vector2.left * MemorialApproachLength, MemorialApproachHalfWidth, StreetField.OccReserved);
             foreach (var p in city.Parks) field.StampPolygon(p, StreetField.OccReserved);
             foreach (var p in city.Plazas) field.StampPolygon(p, StreetField.OccReserved);
 
@@ -225,8 +233,9 @@ namespace Tunisia.World.City
             var props = new TileBuffers(64f);
             PropGenerator.LightSink = stats.StreetLights;
             PropGenerator.CanopySink = stats.Canopies;
-            try { PlaceProps(city, field, junctions, bourguiba, towerC, props, stats); }
-            finally { PropGenerator.LightSink = null; PropGenerator.CanopySink = null; }
+            PropGenerator.PropSink = stats.StreetProps;
+            try { PlaceProps(city, field, junctions, bourguiba, towerC, stats.MemorialSpot, props, stats); }
+            finally { PropGenerator.LightSink = null; PropGenerator.CanopySink = null; PropGenerator.PropSink = null; }
             foreach (var kv in props.Tiles)
             {
                 var go = MakeRendererObject($"Props_{kv.Key.x}_{kv.Key.y}", propsRoot, kv.Value, ctx, ShadowCastingMode.On);
@@ -236,6 +245,9 @@ namespace Tunisia.World.City
             ctx.Progress("Points of interest", 0.99f);
             stats.Pois.AddRange(PoiCatalog.FromOsm(json, city, OriginLat, OriginLon));
             stats.Pois.AddRange(PoiCatalog.CafesFromSpots(stats.CafeSpots, city));
+            PropGenerator.PropSink = stats.StreetProps;
+            try { ShopCrates(field, stats); }
+            finally { PropGenerator.PropSink = null; }
 
             ctx.Progress("Done", 1f);
             return stats;
@@ -488,12 +500,24 @@ namespace Tunisia.World.City
 
         // ================================================================ props
 
+        static bool IsMemorialClearance(Vector2 p, Vector2 memorial)
+        {
+            var offset = p - memorial;
+            if (offset.sqrMagnitude < MemorialClearRadius * MemorialClearRadius) return true;
+            float along = Mathf.Clamp(-offset.x, 0f, MemorialApproachLength);
+            if (along <= 0f) return false;
+            var nearest = memorial + Vector2.left * along;
+            return (p - nearest).sqrMagnitude < MemorialApproachHalfWidth * MemorialApproachHalfWidth;
+        }
+
         static void PlaceProps(OsmCity city, StreetField f, StreetMesher.Junctions j, List<OsmRoad> bourguiba,
-                               Vector2 towerC, TileBuffers props, CityStats stats)
+                               Vector2 towerC, Vector2 memorial, TileBuffers props, CityStats stats)
         {
             var taken = new List<Vector2>();
+            bool NearMemorial(Vector2 p) => IsMemorialClearance(p, memorial);
             bool Free(Vector2 p, float minDist)
             {
+                if (NearMemorial(p)) return false;
                 foreach (var t in taken) if ((t - p).sqrMagnitude < minDist * minDist) return false;
                 return true;
             }
@@ -514,7 +538,7 @@ namespace Tunisia.World.City
                 {
                     long id = r.Nodes[i];
                     if (!j.Pos.ContainsKey(id) || !j.Major[id]) continue;
-                    if (NearTower(j.Pos[id])) continue;
+                    if (NearTower(j.Pos[id]) || NearMemorial(j.Pos[id])) continue;
                     for (int side = -1; side <= 1; side += 2)
                     {
                         int k = i + side;
@@ -561,7 +585,7 @@ namespace Tunisia.World.City
                     {
                         float g = acc + s;
                         Vector2 c = a + d * s;
-                        if (NearJunction(c, 5f) || NearTower(c)) continue;
+                        if (NearJunction(c, 5f) || NearTower(c) || NearMemorial(c)) continue;
 
                         if (g >= nextLamp)
                         {
@@ -592,12 +616,12 @@ namespace Tunisia.World.City
                         {
                             if (avenue)
                             {
-                                nextTree = g + 7.5f;
+                                nextTree = g + 6.5f;
                                 foreach (float off in new[] { 2.3f, 7.4f })
                                 {
                                     Vector2 p = c + left * (r.HalfWidth + off);
                                     if (f.SampleCar(p) < 1.2f || f.OccAt(p) >= 0 || !Free(p, 3.2f)) continue;
-                                    PropGenerator.Ficus(props.At(p), At(p), (int)(p.x * 31 + p.y * 17), 1f);
+                                    PropGenerator.Ficus(props.At(p), At(p), (int)(p.x * 31 + p.y * 17), 1.08f);
                                     taken.Add(p); stats.Trees++;
                                 }
                             }
@@ -626,6 +650,7 @@ namespace Tunisia.World.City
                                 if (NearJunction(c, 11f)) break;
                                 Vector2 nn = right * side;
                                 Vector2 p = c + nn * (r.HalfWidth - 1.1f);
+                                if (NearMemorial(p)) continue;
                                 var prng = new CityRng((long)(p.x * 97f) * 31 + (long)(p.y * 89f));
                                 if (!prng.Chance(0.7f)) continue;
                                 // Two-way: cars on the left kerb face the other way.
@@ -636,7 +661,7 @@ namespace Tunisia.World.City
                                 if (r.Oneway && r.HalfWidth >= 5.2f && prng.Chance(0.06f))
                                 {
                                     Vector2 q = p - nn * 2.1f;
-                                    stats.Parking.Add(new Vector4(q.x, q.y, yaw, 2f));
+                                    if (!NearMemorial(q)) stats.Parking.Add(new Vector4(q.x, q.y, yaw, 2f));
                                 }
                             }
                         }
@@ -686,7 +711,7 @@ namespace Tunisia.World.City
                         {
                             nextBunting = g + 30f;
                             Vector2 pa = c + left * (r.HalfWidth + 0.8f), pb = c + right * (r.HalfWidth + 0.8f);
-                            if (f.SampleCar(pa) > 0.3f && f.SampleCar(pb) > 0.3f)
+                            if (!NearMemorial(pa) && !NearMemorial(pb) && f.SampleCar(pa) > 0.3f && f.SampleCar(pb) > 0.3f)
                             {
                                 var mb = props.At(c);
                                 PropGenerator.Pole(mb, At(pa), 7.6f);
@@ -774,7 +799,7 @@ namespace Tunisia.World.City
                 // Rings are phased so nothing stands on the south axis (spawn / camera sightline).
                 for (int k = 0; k < 10; k++)
                 {
-                    if (k == 5) continue;   // due west: the Bourguiba statue stands there
+                    if (k == 5) continue;   // keep the westward promenade to the statue clear
                     float a = k / 10f * Mathf.PI * 2f;
                     Vector2 p = towerC + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 21.5f;
                     PropGenerator.Palm(mb, At(p), 500 + k);
@@ -790,6 +815,30 @@ namespace Tunisia.World.City
                     Vector3 from = new Vector3(towerC.x, 19.5f, towerC.y) + new Vector3(dir.x, 0f, dir.y) * 1.55f;
                     PropGenerator.Bunting(mb, from, At(p) + new Vector3(dir.x, 0f, dir.y) * 0.4f + Vector3.up * 8f, 1.4f, 0.9f);
                     stats.Lamps++;
+                }
+            }
+        }
+
+        /// Crates of produce and bottles stacked on the pavement beside shops and the market.
+        static void ShopCrates(StreetField f, CityStats stats)
+        {
+            foreach (var poi in stats.Pois)
+            {
+                if (poi.type != PoiType.Shop && poi.type != PoiType.Market && poi.type != PoiType.Supermarket) continue;
+                Vector3 outward = poi.position - poi.center; outward.y = 0f;
+                if (outward.sqrMagnitude < 0.01f) continue;
+                outward.Normalize();
+                Vector3 side = Vector3.Cross(Vector3.up, outward);
+                int stacks = poi.type == PoiType.Market ? 4 : 1;
+                int seed = poi.id != null ? poi.id.GetHashCode() : (int)(poi.position.x * 13f);
+                int placed = 0;
+                foreach (float s in new[] { 1.6f, -1.6f, 2.8f, -2.8f, 4.0f, -4.0f, 5.2f, -5.2f })
+                {
+                    Vector3 c = poi.position + side * s;
+                    var ground = new Vector2(c.x, c.z);
+                    if (!InSidewalk(f, ground) || IsMemorialClearance(ground, stats.MemorialSpot)) continue;
+                    PropGenerator.CrateStack(new Vector3(c.x, StreetMesher.CurbH, c.z), side, seed + placed * 7919);
+                    if (++placed >= stacks) break;
                 }
             }
         }

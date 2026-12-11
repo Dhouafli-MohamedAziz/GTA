@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee3890245ce8c8540be22e891fcbfd50, type: 3}
+  m_Name: StreetPropLibrary
+  m_EditorClassIdentifier: Tunisia.World::Tunisia.World.City.StreetPropLibrary
+  entries:
+  - kind: 0
+    prefab: {fileID: 1866245284386088188, guid: 3827851845d10374ea5d49159a7bf464, type: 3}
+    height: 0.87984145
+  - kind: 1
+    prefab: {fileID: 5523833446444243752, guid: 0ee2db910c29eec47bb9c98e941b61c6, type: 3}
+    height: 0.7460269
+  - kind: 2
+    prefab: {fileID: 6552919065990268553, guid: 2d02e1b1234e61c4592562d013223a1e, type: 3}
+    height: 0.9061601
+  - kind: 3
+    prefab: {fileID: 1964740293390880258, guid: b04f71c69a125d44db27dbf30ff3505f, type: 3}
+    height: 0.5099621
+  - kind: 4
+    prefab: {fileID: 5242406272136289419, guid: 51dda557a5810b7479c8ec11b8f6f584, type: 3}
+    height: 0.53248906
+  - kind: 5
+    prefab: {fileID: 7655512826707040196, guid: 9441e2f04bedd9c4b8cfe947179e9bf5, type: 3}
+    height: 0.26745772
+  - kind: 6
+    prefab: {fileID: 7141938250231444229, guid: b9752e485c41ab044b49f769ace507d2, type: 3}
+    height: 0.2641695
+  - kind: 7
+    prefab: {fileID: 8952292617455944351, guid: 389718f34e0653f419dea9a52db07bd1, type: 3}
+    height: 0.25408924
+  - kind: 8
+    prefab: {fileID: 646996110428073679, guid: 3bd9bbc660ec09a4c9b10d644074bfa0, type: 3}
+    height: 0.34961838

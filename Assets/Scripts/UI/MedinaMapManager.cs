@@ -29,6 +29,10 @@ namespace Tunisia.UI
         public float minZoomMeters = 40f;
         public float maxZoomMeters = 1500f;      // Dynamically adjusted to city bounds
 
+        [Header("Map Data Origin")]
+        public double mapOriginLat = Tunisia.World.City.TunisCityGenerator.OriginLat;
+        public double mapOriginLon = Tunisia.World.City.TunisCityGenerator.OriginLon;
+
         [Header("State")]
         public bool isMapOpen = false;
 
@@ -65,10 +69,19 @@ namespace Tunisia.UI
             public string label;
             public Color color;
         }
+        struct VisibleMapPOI
+        {
+            public MapPOI poi;
+            public float distanceSquared;
+        }
 
         readonly List<MapPoly> buildings = new List<MapPoly>();
         readonly List<MapRoad> roads = new List<MapRoad>();
         readonly List<MapPOI> pois = new List<MapPOI>();
+        readonly List<Vector2> clippedPolygonA = new List<Vector2>();
+        readonly List<Vector2> clippedPolygonB = new List<Vector2>();
+        readonly List<VisibleMapPOI> visiblePois = new List<VisibleMapPOI>(8);
+        readonly List<Rect> placedPoiLabels = new List<Rect>(8);
 
         static Material lineMat;
         GUIStyle titleStyle;
@@ -163,14 +176,10 @@ namespace Tunisia.UI
         {
             EnsureReferences();
 
-            if (builder != null)
-            {
-                if (builder.overpassJson != null) overpassJson = builder.overpassJson;
-                GeoUtils.SetOrigin(builder.originLat, builder.originLon);
-            }
+            if (builder != null && builder.overpassJson != null)
+                overpassJson = builder.overpassJson;
 
-            double curLat = builder != null ? builder.originLat : 0.0;
-            double curLon = builder != null ? builder.originLon : 0.0;
+            GetMapOrigin(out double curLat, out double curLon);
 
             // If JSON or Origin or data is empty, parse dynamically
             bool needsParse = (buildings.Count == 0 && roads.Count == 0)
@@ -188,12 +197,9 @@ namespace Tunisia.UI
         {
             if (!overpassJson) return;
 
-            if (builder != null)
-            {
-                GeoUtils.SetOrigin(builder.originLat, builder.originLon);
-                lastParsedLat = builder.originLat;
-                lastParsedLon = builder.originLon;
-            }
+            GetMapOrigin(out double originLat, out double originLon);
+            lastParsedLat = originLat;
+            lastParsedLon = originLon;
             lastParsedJson = overpassJson;
 
             buildings.Clear();
@@ -221,7 +227,7 @@ namespace Tunisia.UI
                         if (g == null || g.Type != JTokenType.Object || g["lat"] == null || g["lon"] == null)
                             continue;
 
-                        Vector3 w = GeoUtils.ToWorld((double)g["lat"], (double)g["lon"]);
+                        Vector3 w = GeoUtils.ToWorld((double)g["lat"], (double)g["lon"], originLat, originLon);
                         pts.Add(new Vector2(w.x, w.z));
 
                         minX = Mathf.Min(minX, w.x);
@@ -303,6 +309,20 @@ namespace Tunisia.UI
             catch (System.Exception ex)
             {
                 Debug.LogWarning("[MedinaMapManager] Error parsing overpass JSON: " + ex.Message);
+            }
+        }
+
+        void GetMapOrigin(out double lat, out double lon)
+        {
+            if (builder != null && builder.overpassJson != null)
+            {
+                lat = builder.originLat;
+                lon = builder.originLon;
+            }
+            else
+            {
+                lat = mapOriginLat;
+                lon = mapOriginLon;
             }
         }
 
@@ -478,7 +498,9 @@ namespace Tunisia.UI
             {
                 fontSize = 11,
                 fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
+                alignment = TextAnchor.MiddleCenter,
+                clipping = TextClipping.Clip,
+                wordWrap = false
             };
 
             hintStyle = new GUIStyle(GUI.skin.button)
@@ -584,20 +606,6 @@ namespace Tunisia.UI
 
             // Viewport center in world meters
             Vector2 curCenter = mapCenter + panOffset;
-            float aspect = 1f;
-            float halfW = currentZoom * 0.5f;
-            float halfH = (currentZoom / aspect) * 0.5f;
-
-            // Helper Lambda: World meters to Screen Pixels inside mapRect
-            Vector2 WorldToMap(Vector2 w)
-            {
-                float nx = (w.x - (curCenter.x - halfW)) / currentZoom;
-                float ny = (w.y - (curCenter.y - halfH)) / currentZoom;
-                return new Vector2(
-                    mapRect.x + nx * mapRect.width,
-                    mapRect.y + (1f - ny) * mapRect.height
-                );
-            }
 
             // 3. Draw Roads
             GL.Begin(GL.LINES);
@@ -606,8 +614,9 @@ namespace Tunisia.UI
             {
                 for (int i = 0; i < road.pts.Count - 1; i++)
                 {
-                    Vector2 p1 = WorldToMap(road.pts[i]);
-                    Vector2 p2 = WorldToMap(road.pts[i + 1]);
+                    Vector2 p1 = WorldToMap(road.pts[i], mapRect, curCenter, currentZoom);
+                    Vector2 p2 = WorldToMap(road.pts[i + 1], mapRect, curCenter, currentZoom);
+                    if (!ClipLineToRect(ref p1, ref p2, mapRect)) continue;
                     Vector2 dir = (p2 - p1).normalized;
                     Vector2 n = new Vector2(-dir.y, dir.x) * 2f;
                     GL.Vertex3(p1.x, p1.y, 0); GL.Vertex3(p2.x, p2.y, 0);
@@ -621,14 +630,15 @@ namespace Tunisia.UI
             GL.Begin(GL.TRIANGLES);
             foreach (var b in buildings)
             {
-                if (b.pts.Count < 3) continue;
+                var clipped = ClipPolygonToRect(b.pts, mapRect, curCenter, currentZoom);
+                if (clipped.Count < 3) continue;
                 GL.Color(b.color);
 
-                Vector2 p0 = WorldToMap(b.pts[0]);
-                for (int i = 1; i < b.pts.Count - 1; i++)
+                Vector2 p0 = clipped[0];
+                for (int i = 1; i < clipped.Count - 1; i++)
                 {
-                    Vector2 p1 = WorldToMap(b.pts[i]);
-                    Vector2 p2 = WorldToMap(b.pts[i + 1]);
+                    Vector2 p1 = clipped[i];
+                    Vector2 p2 = clipped[i + 1];
                     GL.Vertex3(p0.x, p0.y, 0);
                     GL.Vertex3(p1.x, p1.y, 0);
                     GL.Vertex3(p2.x, p2.y, 0);
@@ -641,10 +651,11 @@ namespace Tunisia.UI
             GL.Color(new Color(0.18f, 0.20f, 0.25f, 0.8f));
             foreach (var b in buildings)
             {
-                for (int i = 0; i < b.pts.Count - 1; i++)
+                var clipped = ClipPolygonToRect(b.pts, mapRect, curCenter, currentZoom);
+                for (int i = 0; i < clipped.Count; i++)
                 {
-                    Vector2 p1 = WorldToMap(b.pts[i]);
-                    Vector2 p2 = WorldToMap(b.pts[i + 1]);
+                    Vector2 p1 = clipped[i];
+                    Vector2 p2 = clipped[(i + 1) % clipped.Count];
                     GL.Vertex3(p1.x, p1.y, 0);
                     GL.Vertex3(p2.x, p2.y, 0);
                 }
@@ -659,8 +670,9 @@ namespace Tunisia.UI
                 GL.Color(Tunisia.World.City.Gps.Color);
                 for (int i = 0; i + 1 < route.Count; i++)
                 {
-                    Vector2 a = WorldToMap(new Vector2(route[i].x, route[i].z));
-                    Vector2 b = WorldToMap(new Vector2(route[i + 1].x, route[i + 1].z));
+                    Vector2 a = WorldToMap(new Vector2(route[i].x, route[i].z), mapRect, curCenter, currentZoom);
+                    Vector2 b = WorldToMap(new Vector2(route[i + 1].x, route[i + 1].z), mapRect, curCenter, currentZoom);
+                    if (!ClipLineToRect(ref a, ref b, mapRect)) continue;
                     Vector2 d = b - a;
                     if (d.sqrMagnitude < 1e-4f) continue;
                     Vector2 n = new Vector2(-d.y, d.x).normalized * 3f;
@@ -669,60 +681,75 @@ namespace Tunisia.UI
                 }
                 GL.End();
             }
-            if (Tunisia.World.City.Gps.Active) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Target.x, Tunisia.World.City.Gps.Target.z)), Tunisia.World.City.Gps.Color);
-            if (Tunisia.World.City.Gps.HasMarker) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Marker.x, Tunisia.World.City.Gps.Marker.z)), new Color(1f, 0.8f, 0.2f));
-            if (Tunisia.World.City.Gps.HasHint) MapPin(WorldToMap(new Vector2(Tunisia.World.City.Gps.Hint.x, Tunisia.World.City.Gps.Hint.z)), new Color(0.4f, 0.75f, 1f));
+            if (Tunisia.World.City.Gps.Active)
+            {
+                Vector2 pos = WorldToMap(new Vector2(Tunisia.World.City.Gps.Target.x, Tunisia.World.City.Gps.Target.z), mapRect, curCenter, currentZoom);
+                if (mapRect.Contains(pos)) MapPin(pos, Tunisia.World.City.Gps.Color);
+            }
+            if (Tunisia.World.City.Gps.HasMarker)
+            {
+                Vector2 pos = WorldToMap(new Vector2(Tunisia.World.City.Gps.Marker.x, Tunisia.World.City.Gps.Marker.z), mapRect, curCenter, currentZoom);
+                if (mapRect.Contains(pos)) MapPin(pos, new Color(1f, 0.8f, 0.2f));
+            }
+            if (Tunisia.World.City.Gps.HasHint)
+            {
+                Vector2 pos = WorldToMap(new Vector2(Tunisia.World.City.Gps.Hint.x, Tunisia.World.City.Gps.Hint.z), mapRect, curCenter, currentZoom);
+                if (mapRect.Contains(pos)) MapPin(pos, new Color(0.4f, 0.75f, 1f));
+            }
 
             // 5. Player Indicator (Vibrant Cyan Arrow + Pulsing Radar)
             if (player)
             {
                 Vector2 playerWorld = new Vector2(player.position.x, player.position.z);
-                Vector2 pMap = WorldToMap(playerWorld);
+                Vector2 pMap = WorldToMap(playerWorld, mapRect, curCenter, currentZoom);
 
-                // Radar Ripple Wave
-                float pulse = (Time.unscaledTime * 1.5f) % 1f;
-                float r = 8f + pulse * 28f;
-                GL.Begin(GL.LINES);
-                GL.Color(new Color(0f, 0.95f, 1f, (1f - pulse) * 0.9f));
-                int segs = 24;
-                for (int i = 0; i < segs; i++)
+                if (mapRect.Contains(pMap))
                 {
-                    float a1 = (i / (float)segs) * Mathf.PI * 2f;
-                    float a2 = ((i + 1) / (float)segs) * Mathf.PI * 2f;
-                    GL.Vertex3(pMap.x + Mathf.Cos(a1) * r, pMap.y + Mathf.Sin(a1) * r, 0);
-                    GL.Vertex3(pMap.x + Mathf.Cos(a2) * r, pMap.y + Mathf.Sin(a2) * r, 0);
+                    // Radar Ripple Wave
+                    float pulse = (Time.unscaledTime * 1.5f) % 1f;
+                    float r = 8f + pulse * 28f;
+                    GL.Begin(GL.LINES);
+                    GL.Color(new Color(0f, 0.95f, 1f, (1f - pulse) * 0.9f));
+                    int segs = 24;
+                    for (int i = 0; i < segs; i++)
+                    {
+                        float a1 = (i / (float)segs) * Mathf.PI * 2f;
+                        float a2 = ((i + 1) / (float)segs) * Mathf.PI * 2f;
+                        GL.Vertex3(pMap.x + Mathf.Cos(a1) * r, pMap.y + Mathf.Sin(a1) * r, 0);
+                        GL.Vertex3(pMap.x + Mathf.Cos(a2) * r, pMap.y + Mathf.Sin(a2) * r, 0);
+                    }
+                    GL.End();
+
+                    // Arrow Geometry pointing with player heading
+                    float yaw = player.eulerAngles.y;
+                    float rad = (yaw - 90f) * Mathf.Deg2Rad;
+                    Vector2 fwd = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                    Vector2 rgt = new Vector2(-fwd.y, fwd.x);
+
+                    Vector2 tip = pMap + fwd * 15f;
+                    Vector2 left = pMap - fwd * 8f + rgt * 7f;
+                    Vector2 right = pMap - fwd * 8f - rgt * 7f;
+                    Vector2 mid = pMap - fwd * 4f;
+
+                    GL.Begin(GL.TRIANGLES);
+                    GL.Color(new Color(0f, 0.95f, 1f, 1f));
+                    GL.Vertex3(tip.x, tip.y, 0);
+                    GL.Vertex3(left.x, left.y, 0);
+                    GL.Vertex3(mid.x, mid.y, 0);
+
+                    GL.Vertex3(tip.x, tip.y, 0);
+                    GL.Vertex3(mid.x, mid.y, 0);
+                    GL.Vertex3(right.x, right.y, 0);
+
+                    // White Inner Core
+                    GL.Color(Color.white);
+                    Vector2 innerLeft = pMap + (left - pMap) * 0.5f;
+                    Vector2 innerRight = pMap + (right - pMap) * 0.5f;
+                    GL.Vertex3(tip.x, tip.y, 0);
+                    GL.Vertex3(innerLeft.x, innerLeft.y, 0);
+                    GL.Vertex3(innerRight.x, innerRight.y, 0);
+                    GL.End();
                 }
-                GL.End();
-
-                // Arrow Geometry pointing with player heading
-                float yaw = player.eulerAngles.y;
-                float rad = (yaw - 90f) * Mathf.Deg2Rad;
-                Vector2 fwd = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-                Vector2 rgt = new Vector2(-fwd.y, fwd.x);
-
-                Vector2 tip = pMap + fwd * 15f;
-                Vector2 left = pMap - fwd * 8f + rgt * 7f;
-                Vector2 right = pMap - fwd * 8f - rgt * 7f;
-                Vector2 mid = pMap - fwd * 4f;
-
-                GL.Begin(GL.TRIANGLES);
-                GL.Color(new Color(0f, 0.95f, 1f, 1f));
-                GL.Vertex3(tip.x, tip.y, 0);
-                GL.Vertex3(left.x, left.y, 0);
-                GL.Vertex3(mid.x, mid.y, 0);
-
-                GL.Vertex3(tip.x, tip.y, 0);
-                GL.Vertex3(mid.x, mid.y, 0);
-                GL.Vertex3(right.x, right.y, 0);
-
-                // White Inner Core
-                GL.Color(Color.white);
-                Vector2 innerLeft = pMap + (left - pMap) * 0.5f;
-                Vector2 innerRight = pMap + (right - pMap) * 0.5f;
-                GL.Vertex3(tip.x, tip.y, 0);
-                GL.Vertex3(innerLeft.x, innerLeft.y, 0);
-                GL.Vertex3(innerRight.x, innerRight.y, 0);
-                GL.End();
             }
 
             // 6. Viewport Border Frame
@@ -741,16 +768,7 @@ namespace Tunisia.UI
             GUI.color = new Color(0f, 0.95f, 1f, 0.95f);
             GUI.Label(new Rect(mapRect.x + mapRect.width - 50, mapRect.y + 12, 40, 45), "▲\nN", titleStyle);
 
-            // Landmark POI Labels
-            foreach (var p in pois)
-            {
-                Vector2 pos = WorldToMap(p.pos);
-                if (mapRect.Contains(pos))
-                {
-                    poiStyle.normal.textColor = p.color;
-                    GUI.Label(new Rect(pos.x - 70, pos.y - 12, 140, 24), "• " + p.label, poiStyle);
-                }
-            }
+            DrawPoiLabels(curCenter, mapRect);
 
             // Header Title
             GUI.color = Color.white;
@@ -775,6 +793,167 @@ namespace Tunisia.UI
             {
                 SetMapActive(false);
             }
+        }
+
+        void DrawPoiLabels(Vector2 curCenter, Rect mapRect)
+        {
+            const int maxLabels = 5;
+            visiblePois.Clear();
+
+            foreach (var poi in pois)
+            {
+                Vector2 pos = WorldToMap(poi.pos, mapRect, curCenter, currentZoom);
+                if (!mapRect.Contains(pos)) continue;
+
+                float distanceSquared = (poi.pos - curCenter).sqrMagnitude;
+                int insertAt = visiblePois.Count;
+                for (int i = 0; i < visiblePois.Count; i++)
+                {
+                    if (distanceSquared < visiblePois[i].distanceSquared)
+                    {
+                        insertAt = i;
+                        break;
+                    }
+                }
+
+                if (insertAt >= maxLabels) continue;
+                visiblePois.Insert(insertAt, new VisibleMapPOI { poi = poi, distanceSquared = distanceSquared });
+                if (visiblePois.Count > maxLabels) visiblePois.RemoveAt(maxLabels);
+            }
+
+            placedPoiLabels.Clear();
+            foreach (var visible in visiblePois)
+            {
+                Vector2 pos = WorldToMap(visible.poi.pos, mapRect, curCenter, currentZoom);
+                float width = Mathf.Min(132f, mapRect.width - 12f);
+                Rect labelRect = new Rect(
+                    Mathf.Clamp(pos.x - width * 0.5f, mapRect.xMin + 6f, mapRect.xMax - width - 6f),
+                    Mathf.Clamp(pos.y - 12f, mapRect.yMin + 6f, mapRect.yMax - 30f),
+                    width,
+                    24f);
+                Rect paddedRect = new Rect(labelRect.x - 4f, labelRect.y - 2f, labelRect.width + 8f, labelRect.height + 4f);
+
+                bool overlaps = false;
+                foreach (var placed in placedPoiLabels)
+                {
+                    if (placed.Overlaps(paddedRect))
+                    {
+                        overlaps = true;
+                        break;
+                    }
+                }
+                if (overlaps) continue;
+
+                poiStyle.normal.textColor = visible.poi.color;
+                GUI.Label(labelRect, visible.poi.label, poiStyle);
+                placedPoiLabels.Add(paddedRect);
+            }
+        }
+
+        List<Vector2> ClipPolygonToRect(List<Vector2> worldPoints, Rect rect, Vector2 center, float zoom)
+        {
+            clippedPolygonA.Clear();
+            clippedPolygonB.Clear();
+            for (int i = 0; i < worldPoints.Count; i++)
+                clippedPolygonA.Add(WorldToMap(worldPoints[i], rect, center, zoom));
+
+            List<Vector2> input = clippedPolygonA;
+            List<Vector2> output = clippedPolygonB;
+            for (int edge = 0; edge < 4 && input.Count > 0; edge++)
+            {
+                ClipPolygonEdge(input, output, rect, edge);
+                List<Vector2> swap = input;
+                input = output;
+                output = swap;
+            }
+            return input;
+        }
+
+        static void ClipPolygonEdge(List<Vector2> input, List<Vector2> output, Rect rect, int edge)
+        {
+            output.Clear();
+            Vector2 previous = input[input.Count - 1];
+            bool previousInside = IsInsideMapRect(previous, rect, edge);
+            for (int i = 0; i < input.Count; i++)
+            {
+                Vector2 current = input[i];
+                bool currentInside = IsInsideMapRect(current, rect, edge);
+                if (currentInside != previousInside)
+                    output.Add(IntersectMapRectEdge(previous, current, rect, edge));
+                if (currentInside)
+                    output.Add(current);
+                previous = current;
+                previousInside = currentInside;
+            }
+        }
+
+        static bool IsInsideMapRect(Vector2 point, Rect rect, int edge)
+        {
+            switch (edge)
+            {
+                case 0: return point.x >= rect.xMin;
+                case 1: return point.x <= rect.xMax;
+                case 2: return point.y >= rect.yMin;
+                default: return point.y <= rect.yMax;
+            }
+        }
+
+        static Vector2 IntersectMapRectEdge(Vector2 a, Vector2 b, Rect rect, int edge)
+        {
+            if (edge < 2)
+            {
+                float x = edge == 0 ? rect.xMin : rect.xMax;
+                float t = (x - a.x) / (b.x - a.x);
+                return new Vector2(x, Mathf.Lerp(a.y, b.y, t));
+            }
+
+            float y = edge == 2 ? rect.yMin : rect.yMax;
+            float ratio = (y - a.y) / (b.y - a.y);
+            return new Vector2(Mathf.Lerp(a.x, b.x, ratio), y);
+        }
+
+        static bool ClipLineToRect(ref Vector2 a, ref Vector2 b, Rect rect)
+        {
+            Vector2 delta = b - a;
+            float enter = 0f;
+            float exit = 1f;
+            if (!ClipLineTest(-delta.x, a.x - rect.xMin, ref enter, ref exit)
+                || !ClipLineTest(delta.x, rect.xMax - a.x, ref enter, ref exit)
+                || !ClipLineTest(-delta.y, a.y - rect.yMin, ref enter, ref exit)
+                || !ClipLineTest(delta.y, rect.yMax - a.y, ref enter, ref exit))
+                return false;
+
+            Vector2 start = a;
+            a = start + delta * enter;
+            b = start + delta * exit;
+            return true;
+        }
+
+        static bool ClipLineTest(float p, float q, ref float enter, ref float exit)
+        {
+            if (Mathf.Approximately(p, 0f)) return q >= 0f;
+            float ratio = q / p;
+            if (p < 0f)
+            {
+                if (ratio > exit) return false;
+                if (ratio > enter) enter = ratio;
+            }
+            else
+            {
+                if (ratio < enter) return false;
+                if (ratio < exit) exit = ratio;
+            }
+            return true;
+        }
+
+        static Vector2 WorldToMap(Vector2 world, Rect mapRect, Vector2 center, float zoom)
+        {
+            float nx = (world.x - (center.x - zoom * 0.5f)) / zoom;
+            float ny = (world.y - (center.y - zoom * 0.5f)) / zoom;
+            return new Vector2(
+                mapRect.x + nx * mapRect.width,
+                mapRect.y + (1f - ny) * mapRect.height
+            );
         }
 
         string GetNearestDistrict(Vector3 pos)

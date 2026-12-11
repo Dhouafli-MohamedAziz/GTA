@@ -59,10 +59,56 @@ public class TrafficTests
     [Test]
     public void TargetSpeed_KeepsADistanceToTheCarAhead()
     {
-        Assert.AreEqual(0f, TrafficCar.TargetSpeed(13.9f, TrafficCar.MinGap, 0f), "Stop at the minimum gap.");
+        Assert.AreEqual(TrafficCar.RollingSpeed, TrafficCar.TargetSpeed(13.9f, TrafficCar.MinGap, 0f), "Ambient traffic keeps rolling at a tight gap.");
+        Assert.AreEqual(TrafficCar.RollingSpeed, TrafficCar.TargetSpeed(13.9f, 0f, 0f), "A blocked lane must not leave ambient cars stationary.");
         Assert.AreEqual(13.9f, TrafficCar.TargetSpeed(13.9f, 60f, 13.9f), 1e-3f, "Free road: the speed limit.");
         float close = TrafficCar.TargetSpeed(13.9f, 6f, 0f), far = TrafficCar.TargetSpeed(13.9f, 15f, 0f);
         Assert.Less(close, far, "Closer to a stopped car means slower.");
+        Assert.AreEqual(0f, TrafficCar.TargetSpeed(0f, 0f, 0f), "A closed lane speed limit remains respected.");
+    }
+
+    [Test]
+    public void TrafficCar_KeepsMovingWhenBlockedAndRecoversFromDeadEnd()
+    {
+        var graph = ScriptableObject.CreateInstance<LaneGraph>();
+        var carObject = new GameObject("TrafficCarTest");
+        try
+        {
+            graph.lanes = new List<LaneGraph.Lane>
+            {
+                new LaneGraph.Lane
+                {
+                    points = new[] { Vector3.zero, new Vector3(10f, 0f, 0f) },
+                    length = 10f,
+                    speed = 5f,
+                    next = new int[0]
+                },
+                new LaneGraph.Lane
+                {
+                    points = new[] { new Vector3(10f, 0f, 0f), new Vector3(20f, 0f, 0f) },
+                    length = 10f,
+                    speed = 5f,
+                    next = new int[0]
+                }
+            };
+            var car = carObject.AddComponent<TrafficCar>();
+            car.Init(graph, 0, 0f, TrafficKind.Car, 1);
+            car.Drive(0.1f, 0f, 0f);
+            Assert.Greater(car.speed, 0f);
+            Assert.Greater(car.distance, 0f);
+
+            car.Init(graph, 0, 9f, TrafficKind.Car, 1);
+            Assert.AreEqual(1, car.PeekNext());
+            car.Drive(1f, 60f, 0f);
+
+            Assert.AreEqual(1, car.lane);
+            Assert.Greater(car.speed, 0f);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(carObject);
+            UnityEngine.Object.DestroyImmediate(graph);
+        }
     }
 
     [Test]
@@ -72,7 +118,7 @@ public class TrafficTests
         float At(float h) => TrafficManager.Density(WorldTime.At(day, h, 36.8, 10.19, 1));
         Assert.AreEqual(1f, At(8f));
         Assert.AreEqual(1f, At(18f));
-        Assert.Less(At(3f), 0.2f);
+        Assert.GreaterOrEqual(At(3f), 0.5f, "Night traffic remains active.");
         Assert.Less(At(13f), At(8f));
     }
 

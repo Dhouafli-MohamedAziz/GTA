@@ -13,8 +13,8 @@ namespace Tunisia.Vehicles
         public LaneGraph graph;
         public Transform player;
         [Tooltip("Cars at rush hour. GameConfig.maxTrafficCars overrides it when a clock is present.")]
-        public int maxCars = 20;
-        public float spawnMin = 45f, spawnMax = 160f, recycleDistance = 200f;
+        public int maxCars = 80;
+        public float spawnMin = 30f, spawnMax = 100f, recycleDistance = 125f;
         public int seed = 404;
 
         readonly List<TrafficCar> cars = new List<TrafficCar>();
@@ -74,13 +74,13 @@ namespace Tunisia.Vehicles
         public static float Density(WorldTime t)
         {
             float h = t.Hour;
-            if (h < 5.5f) return 0.1f;
-            if (h < 7f) return 0.4f;
+            if (h < 5.5f) return 0.5f;
+            if (h < 7f) return 0.65f;
             if (h < 9.5f) return 1f;          // morning rush
-            if (h < 16.5f) return 0.7f;
+            if (h < 16.5f) return 0.8f;
             if (h < 19.5f) return 1f;         // evening rush
-            if (h < 23f) return 0.6f;
-            return 0.25f;
+            if (h < 23f) return 0.7f;
+            return 0.55f;
         }
 
         void Update()
@@ -148,10 +148,10 @@ namespace Tunisia.Vehicles
             return best;
         }
 
-        /// Warm chaos: a driver stopped by the player honks; the cars queued behind join in.
+        /// Warm chaos: a driver approaching the player honks now and then, even while rolling.
         void Honk(TrafficCar c, float dt, bool blockedByPlayer)
         {
-            if (c.speed > 0.6f || c.Holding) { c.honkCooldown = Mathf.Max(c.honkCooldown, 1f); return; }
+            if (c.speed > 0.6f && !blockedByPlayer) { c.honkCooldown = Mathf.Max(c.honkCooldown, 1f); return; }
             if ((c.honkCooldown -= dt) > 0f) return;
             if (InQuietZone(c.transform.position)) { c.honkCooldown = 3f; return; }   // a taxi picking up: patience
             float d = Vector3.Distance(c.transform.position, player.position);
@@ -262,11 +262,17 @@ namespace Tunisia.Vehicles
         /// Body colours seen on Tunis streets: lots of white and silver, some sun-faded paint.
         public static readonly Color[] CarColors =
         {
+            new Color(0.92f, 0.92f, 0.9f), new Color(0.92f, 0.92f, 0.9f), new Color(0.92f, 0.92f, 0.9f),
             new Color(0.92f, 0.92f, 0.9f), new Color(0.92f, 0.92f, 0.9f), new Color(0.15f, 0.15f, 0.17f),
-            new Color(0.55f, 0.57f, 0.6f), new Color(0.72f, 0.73f, 0.74f), new Color(0.55f, 0.1f, 0.12f),
-            new Color(0.13f, 0.25f, 0.45f), new Color(0.7f, 0.68f, 0.6f), new Color(0.62f, 0.32f, 0.28f),   // faded red
-            new Color(0.38f, 0.5f, 0.6f), new Color(0.2f, 0.36f, 0.27f), new Color(0.82f, 0.74f, 0.52f),    // faded blue, bottle green, sand
-            new Color(0.5f, 0.42f, 0.36f), new Color(0.86f, 0.55f, 0.2f),                                  // bronze, orange
+            new Color(0.15f, 0.15f, 0.17f), new Color(0.55f, 0.57f, 0.6f), new Color(0.55f, 0.57f, 0.6f),
+            new Color(0.72f, 0.73f, 0.74f), new Color(0.72f, 0.73f, 0.74f), new Color(0.72f, 0.73f, 0.74f),
+            new Color(0.55f, 0.1f, 0.12f), new Color(0.13f, 0.25f, 0.45f), new Color(0.7f, 0.68f, 0.6f),
+            new Color(0.62f, 0.32f, 0.28f), new Color(0.38f, 0.5f, 0.6f), new Color(0.2f, 0.36f, 0.27f),
+            new Color(0.82f, 0.74f, 0.52f), new Color(0.5f, 0.42f, 0.36f), new Color(0.86f, 0.55f, 0.2f),
+        };
+        static readonly Color[] DeliveryColors =
+        {
+            new Color(0.92f, 0.92f, 0.9f), new Color(0.72f, 0.73f, 0.74f), new Color(0.7f, 0.68f, 0.6f),
         };
 
         /// Builds the body of a traffic car of a kind under parent: the shape, paint and extras.
@@ -275,6 +281,7 @@ namespace Tunisia.Vehicles
             var shape = CarBodies.ShapeFor(kind, rng.Next());
             Color body = color ?? (kind == TrafficKind.TaxiJaune ? CarBodies.TaxiYellow
                        : kind == TrafficKind.Louage || kind == TrafficKind.Bus ? (kind == TrafficKind.Bus ? CarBodies.BusWhite : CarBodies.LouageWhite)
+                       : kind == TrafficKind.Delivery ? DeliveryColors[rng.Next(DeliveryColors.Length)]
                        : CarColors[rng.Next(CarColors.Length)]);
             Color? extra = kind == TrafficKind.Louage ? CarBodies.LouageBands[rng.Next(CarBodies.LouageBands.Length)] : (Color?)null;
             bool rack = (kind == TrafficKind.Louage && rng.NextDouble() < 0.45) || (shape == CarBodies.Shape.Estate && rng.NextDouble() < 0.25);

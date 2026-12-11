@@ -12,7 +12,7 @@ namespace Tunisia.Core
 
         [Header("Budgets")]
         public int maxPedestrians = 60;
-        public int maxTrafficCars = 20;
+        public int maxTrafficCars = 80;
 
         [Header("Time")]
         [Tooltip("Real minutes for one in-game day.")]

@@ -4,12 +4,13 @@ using UnityEngine;
 namespace Tunisia.World.City
 {
     /// Turns the carriageway distance field into ground geometry:
-    /// asphalt at y = 0, raised sidewalks with granite kerbs (true vertical faces),
+    /// asphalt at y = 0, raised sidewalks with granite kerbs and ramped road transitions,
     /// cobbles in the Medina, plus lane paint and zebra crossings.
     public static class StreetMesher
     {
         public const float CurbH = 0.15f;
         public const float CurbW = 0.30f;
+        public static float CurbHeightAt(float roadDistance) => Mathf.Clamp01(roadDistance / CurbW) * CurbH;
 
         struct PV { public Vector2 P; public float V; public PV(Vector2 p, float v) { P = p; V = v; } }
 
@@ -96,41 +97,19 @@ namespace Tunisia.World.City
             M walk = city.InMedina(p00) ? M.Cobble : M.Sidewalk;
 
             Fan(mb, Clip(sq, 0f, true), 0f, M.Asphalt);
-            Fan(mb, Clip(Clip(sq, 0f, false), CurbW, true), CurbH, M.Curb);
+            FanCurb(mb, Clip(Clip(sq, 0f, false), CurbW, true));
             Fan(mb, Clip(sq, CurbW, false), CurbH, walk);
-
-            // Vertical kerb face along the zero contour.
-            var cross = new List<Vector2>(4);
-            for (int i = 0; i < 4; i++)
-            {
-                PV s = sq[i], e = sq[(i + 1) % 4];
-                if ((s.V < 0f) != (e.V < 0f))
-                {
-                    float t = s.V / (s.V - e.V);
-                    cross.Add(Vector2.Lerp(s.P, e.P, t));
-                }
-            }
-            for (int i = 0; i + 1 < cross.Count; i += 2)
-            {
-                Vector2 p = cross[i], q = cross[i + 1];
-                Vector2 dir = q - p;
-                if (dir.sqrMagnitude < 1e-6f) continue;
-                Vector2 nrm = new Vector2(dir.y, -dir.x).normalized;
-                Vector2 mid = (p + q) * 0.5f;
-                float ahead = Bilinear(sq, mid + nrm * 0.05f, p00, f.Cell);
-                float behind = Bilinear(sq, mid - nrm * 0.05f, p00, f.Cell);
-                if (ahead > behind) { var tmp = p; p = q; q = tmp; }   // face must look at the road
-                mb.Quad(M.Curb,
-                    new Vector3(p.x, -0.02f, p.y), new Vector3(p.x, CurbH, p.y),
-                    new Vector3(q.x, CurbH, q.y), new Vector3(q.x, -0.02f, q.y));
-            }
         }
 
-        static float Bilinear(List<PV> sq, Vector2 p, Vector2 p00, float cell)
+        static void FanCurb(MeshBuffer mb, List<PV> poly)
         {
-            float tx = Mathf.Clamp01((p.x - p00.x) / cell), tz = Mathf.Clamp01((p.y - p00.y) / cell);
-            // sq order: 00, 10, 11, 01
-            return Mathf.Lerp(Mathf.Lerp(sq[0].V, sq[1].V, tx), Mathf.Lerp(sq[3].V, sq[2].V, tx), tz);
+            if (poly.Count < 3) return;
+            int s = mb.VertexCount;
+            foreach (var pv in poly)
+            {
+                mb.AddVertex(new Vector3(pv.P.x, CurbHeightAt(pv.V), pv.P.y), Vector3.up, pv.P);
+            }
+            for (int i = 1; i < poly.Count - 1; i++) mb.AddTriangle(M.Curb, s, s + i + 1, s + i);
         }
 
         static List<PV> Clip(List<PV> poly, float t, bool keepBelow)

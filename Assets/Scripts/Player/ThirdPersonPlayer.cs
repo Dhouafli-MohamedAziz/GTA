@@ -181,9 +181,24 @@ public class ThirdPersonPlayer : MonoBehaviour
         // Vehicle Chase Camera (GTA behind-car perspective)
         if (currentVehicle != null)
         {
-            Vector3 carTargetPos = currentVehicle.transform.position + Vector3.up * 2.2f - currentVehicle.transform.forward * 6.2f;
-            cam.position = Vector3.SmoothDamp(cam.position, carTargetPos, ref carCamVel, 0.08f);
-            cam.LookAt(currentVehicle.transform.position + Vector3.up * 1.4f);
+            Vector3 carPos = currentVehicle.transform.position;
+            Vector3 forward = currentVehicle.transform.forward; forward.y = 0f; forward.Normalize();
+            float speed = 0f;
+            var speedField = currentVehicle.GetType().GetField("currentSpeed");
+            if (speedField != null) speed = Mathf.Abs((float)speedField.GetValue(currentVehicle));
+            float distance = Mathf.Lerp(6.2f, 8.2f, Mathf.Clamp01(speed / 22f));
+            Vector3 carPivot = carPos + Vector3.up * 1.4f;
+            Vector3 wanted = carPivot - forward * distance + Vector3.up * 1.8f;
+            Vector3 carDir = wanted - carPivot;
+            float len = carDir.magnitude;
+            int mask = ~LayerMask.GetMask("Ignore Raycast");
+            if (len > 0.01f && Physics.Raycast(carPivot, carDir.normalized, out var carHit, len, mask, QueryTriggerInteraction.Ignore))
+            {
+                if (carHit.collider != null && carHit.collider.transform != currentVehicle.transform)
+                    wanted = carPivot + carDir.normalized * Mathf.Max(2f, carHit.distance - 0.25f);
+            }
+            cam.position = Vector3.SmoothDamp(cam.position, wanted, ref carCamVel, 0.09f);
+            cam.LookAt(carPivot + forward * Mathf.Lerp(1f, 5f, Mathf.Clamp01(speed / 22f)));
             return;
         }
 
@@ -247,6 +262,7 @@ public class ThirdPersonPlayer : MonoBehaviour
 
             transform.SetParent(currentVehicle.transform, false);
             transform.localPosition = new Vector3(-0.4f, 0.4f, 0f);
+            transform.localRotation = Quaternion.identity;
         }
     }
 
@@ -257,15 +273,44 @@ public class ThirdPersonPlayer : MonoBehaviour
         var car = currentVehicle;
         car.SendMessage("ExitVehicle", this, SendMessageOptions.RequireReceiver);
         currentVehicle = null;
-
         transform.SetParent(null);
-        // Step out to the left driver door
-        transform.position = car.transform.position - car.transform.right * 2.2f + Vector3.up * 0.1f;
+
+        // Step out through the clearest side and place the player on the actual ground.
+        Vector3 exitPos = FindSafeExitPosition(car.transform);
+        transform.position = exitPos;
         transform.rotation = car.transform.rotation;
 
         SetOnFootBodyVisible(true);
 
+        verticalSpeed = 0f;
+        planarSpeed = 0f;
         cc.enabled = true;
+    }
+
+    Vector3 FindSafeExitPosition(Transform car)
+    {
+        Vector3[] candidates =
+        {
+            car.position - car.right * 2.2f,
+            car.position + car.right * 2.2f,
+            car.position - car.right * 2.2f - car.forward,
+            car.position + car.right * 2.2f - car.forward,
+        };
+
+        Vector3 fallback = candidates[0];
+        foreach (var candidate in candidates)
+        {
+            Vector3 probe = candidate + Vector3.up * 2f;
+            Vector3 ground = candidate;
+            if (Physics.Raycast(probe, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore))
+                ground = hit.point + Vector3.up * 0.08f;
+
+            Vector3 check = ground + Vector3.up * 0.9f;
+            if (!Physics.CheckCapsule(check + Vector3.down * 0.75f, check + Vector3.up * 0.75f, 0.28f,
+                ~LayerMask.GetMask("Ignore Raycast"), QueryTriggerInteraction.Ignore))
+                return ground;
+        }
+        return fallback + Vector3.up * 0.08f;
     }
 
     void SetOnFootBodyVisible(bool visible)

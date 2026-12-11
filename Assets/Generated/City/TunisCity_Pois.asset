@@ -882,8 +882,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -266.65253, y: 0, z: -14.447044}
-    center: {x: -266.65253, y: 0, z: -14.447044}
+    position: {x: -128.27547, y: 0, z: 2.9293344}
+    center: {x: -128.27547, y: 0, z: 2.9293344}
     medina: 0
     schedule:
       open: 6
@@ -894,8 +894,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 638.2582, y: 0, z: 104.26833}
-    center: {x: 638.2582, y: 0, z: 104.26833}
+    position: {x: -266.65253, y: 0, z: -14.447044}
+    center: {x: -266.65253, y: 0, z: -14.447044}
     medina: 0
     schedule:
       open: 6
@@ -906,8 +906,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: 613.5415, y: 0, z: 100.51517}
-    center: {x: 613.5415, y: 0, z: 100.51517}
+    position: {x: 638.2582, y: 0, z: 104.26833}
+    center: {x: 638.2582, y: 0, z: 104.26833}
     medina: 0
     schedule:
       open: 6
@@ -918,8 +918,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: 582.89276, y: 0, z: 95.86123}
-    center: {x: 582.89276, y: 0, z: 95.86123}
+    position: {x: 613.5415, y: 0, z: 100.51517}
+    center: {x: 613.5415, y: 0, z: 100.51517}
     medina: 0
     schedule:
       open: 6
@@ -930,8 +930,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: 290.40775, y: 0, z: 54.14142}
-    center: {x: 290.40775, y: 0, z: 54.14142}
+    position: {x: 582.89276, y: 0, z: 95.86123}
+    center: {x: 582.89276, y: 0, z: 95.86123}
     medina: 0
     schedule:
       open: 6
@@ -942,8 +942,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -807.2019, y: 0, z: -93.178535}
-    center: {x: -807.2019, y: 0, z: -93.178535}
+    position: {x: 290.40775, y: 0, z: 54.14142}
+    center: {x: 290.40775, y: 0, z: 54.14142}
     medina: 0
     schedule:
       open: 6
@@ -954,8 +954,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -547.3898, y: 0, z: -1121.0045}
-    center: {x: -547.3898, y: 0, z: -1121.0045}
+    position: {x: -807.2019, y: 0, z: -93.178535}
+    center: {x: -807.2019, y: 0, z: -93.178535}
     medina: 0
     schedule:
       open: 6
@@ -966,8 +966,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -517.82605, y: 0, z: -1062.8188}
-    center: {x: -517.82605, y: 0, z: -1062.8188}
+    position: {x: -547.3898, y: 0, z: -1121.0045}
+    center: {x: -547.3898, y: 0, z: -1121.0045}
     medina: 0
     schedule:
       open: 6
@@ -978,8 +978,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -498.60223, y: 0, z: -924.33234}
-    center: {x: -498.60223, y: 0, z: -924.33234}
+    position: {x: -517.82605, y: 0, z: -1062.8188}
+    center: {x: -517.82605, y: 0, z: -1062.8188}
     medina: 0
     schedule:
       open: 6
@@ -990,8 +990,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -503.79126, y: 0, z: -899.39874}
-    center: {x: -503.79126, y: 0, z: -899.39874}
+    position: {x: -498.60223, y: 0, z: -924.33234}
+    center: {x: -498.60223, y: 0, z: -924.33234}
     medina: 0
     schedule:
       open: 6
@@ -1002,8 +1002,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -532.75507, y: 0, z: -758.6394}
-    center: {x: -532.75507, y: 0, z: -758.6394}
+    position: {x: -503.79126, y: 0, z: -899.39874}
+    center: {x: -503.79126, y: 0, z: -899.39874}
     medina: 0
     schedule:
       open: 6
@@ -1014,8 +1014,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -550.00195, y: 0, z: -642.3199}
-    center: {x: -550.00195, y: 0, z: -642.3199}
+    position: {x: -532.75507, y: 0, z: -758.6394}
+    center: {x: -532.75507, y: 0, z: -758.6394}
     medina: 0
     schedule:
       open: 6
@@ -1026,8 +1026,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -556.3797, y: 0, z: -594.7455}
-    center: {x: -556.3797, y: 0, z: -594.7455}
+    position: {x: -550.00195, y: 0, z: -642.3199}
+    center: {x: -550.00195, y: 0, z: -642.3199}
     medina: 0
     schedule:
       open: 6
@@ -1038,8 +1038,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -490.27203, y: 0, z: -187.17288}
-    center: {x: -490.27203, y: 0, z: -187.17288}
+    position: {x: -556.3797, y: 0, z: -594.7455}
+    center: {x: -556.3797, y: 0, z: -594.7455}
     medina: 0
     schedule:
       open: 6
@@ -1050,8 +1050,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -495.54626, y: 0, z: -140.96841}
-    center: {x: -495.54626, y: 0, z: -140.96841}
+    position: {x: -490.27203, y: 0, z: -187.17288}
+    center: {x: -490.27203, y: 0, z: -187.17288}
     medina: 0
     schedule:
       open: 6
@@ -1062,8 +1062,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: 5.322985, y: 0, z: -755.7244}
-    center: {x: 5.322985, y: 0, z: -755.7244}
+    position: {x: -495.54626, y: 0, z: -140.96841}
+    center: {x: -495.54626, y: 0, z: -140.96841}
     medina: 0
     schedule:
       open: 6
@@ -1074,8 +1074,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -6.1277623, y: 0, z: -661.348}
-    center: {x: -6.1277623, y: 0, z: -661.348}
+    position: {x: 5.322985, y: 0, z: -755.7244}
+    center: {x: 5.322985, y: 0, z: -755.7244}
     medina: 0
     schedule:
       open: 6
@@ -1086,8 +1086,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -9.327759, y: 0, z: -633.5315}
-    center: {x: -9.327759, y: 0, z: -633.5315}
+    position: {x: -6.1277623, y: 0, z: -661.348}
+    center: {x: -6.1277623, y: 0, z: -661.348}
     medina: 0
     schedule:
       open: 6
@@ -1098,8 +1098,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -15.938039, y: 0, z: -582.9839}
-    center: {x: -15.938039, y: 0, z: -582.9839}
+    position: {x: -9.327759, y: 0, z: -633.5315}
+    center: {x: -9.327759, y: 0, z: -633.5315}
     medina: 0
     schedule:
       open: 6
@@ -1110,8 +1110,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -12.369339, y: 0, z: -543.7714}
-    center: {x: -12.369339, y: 0, z: -543.7714}
+    position: {x: -15.938039, y: 0, z: -582.9839}
+    center: {x: -15.938039, y: 0, z: -582.9839}
     medina: 0
     schedule:
       open: 6
@@ -1122,8 +1122,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 23.892149, y: 0, z: -538.88464}
-    center: {x: 23.892149, y: 0, z: -538.88464}
+    position: {x: -12.369339, y: 0, z: -543.7714}
+    center: {x: -12.369339, y: 0, z: -543.7714}
     medina: 0
     schedule:
       open: 6
@@ -1134,8 +1134,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 47.76075, y: 0, z: -536.37665}
-    center: {x: 47.76075, y: 0, z: -536.37665}
+    position: {x: 23.892149, y: 0, z: -538.88464}
+    center: {x: 23.892149, y: 0, z: -538.88464}
     medina: 0
     schedule:
       open: 6
@@ -1146,8 +1146,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -428.8017, y: 0, z: 113.71992}
-    center: {x: -428.8017, y: 0, z: 113.71992}
+    position: {x: 47.76075, y: 0, z: -536.37665}
+    center: {x: 47.76075, y: 0, z: -536.37665}
     medina: 0
     schedule:
       open: 6
@@ -1158,8 +1158,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -382.21194, y: 0, z: 621.67804}
-    center: {x: -382.21194, y: 0, z: 621.67804}
+    position: {x: -428.8017, y: 0, z: 113.71992}
+    center: {x: -428.8017, y: 0, z: 113.71992}
     medina: 0
     schedule:
       open: 6
@@ -1170,8 +1170,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -388.67627, y: 0, z: 647.05585}
-    center: {x: -388.67627, y: 0, z: 647.05585}
+    position: {x: -382.21194, y: 0, z: 621.67804}
+    center: {x: -382.21194, y: 0, z: 621.67804}
     medina: 0
     schedule:
       open: 6
@@ -1182,8 +1182,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -404.48166, y: 0, z: 711.5388}
-    center: {x: -404.48166, y: 0, z: 711.5388}
+    position: {x: -388.67627, y: 0, z: 647.05585}
+    center: {x: -388.67627, y: 0, z: 647.05585}
     medina: 0
     schedule:
       open: 6
@@ -1194,8 +1194,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -408.4409, y: 0, z: 728.07135}
-    center: {x: -408.4409, y: 0, z: 728.07135}
+    position: {x: -404.48166, y: 0, z: 711.5388}
+    center: {x: -404.48166, y: 0, z: 711.5388}
     medina: 0
     schedule:
       open: 6
@@ -1206,8 +1206,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -415.4278, y: 0, z: 757.2464}
-    center: {x: -415.4278, y: 0, z: 757.2464}
+    position: {x: -408.4409, y: 0, z: 728.07135}
+    center: {x: -408.4409, y: 0, z: 728.07135}
     medina: 0
     schedule:
       open: 6
@@ -1218,8 +1218,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -94.49597, y: 0, z: 269.0286}
-    center: {x: -94.49597, y: 0, z: 269.0286}
+    position: {x: -415.4278, y: 0, z: 757.2464}
+    center: {x: -415.4278, y: 0, z: 757.2464}
     medina: 0
     schedule:
       open: 6
@@ -1230,8 +1230,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: 69.31382, y: 0, z: -93.48435}
-    center: {x: 69.31382, y: 0, z: -93.48435}
+    position: {x: -94.49597, y: 0, z: 269.0286}
+    center: {x: -94.49597, y: 0, z: 269.0286}
     medina: 0
     schedule:
       open: 6
@@ -1242,8 +1242,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -687.5355, y: 0, z: -687.8141}
-    center: {x: -687.5355, y: 0, z: -687.8141}
+    position: {x: 69.31382, y: 0, z: -93.48435}
+    center: {x: 69.31382, y: 0, z: -93.48435}
     medina: 0
     schedule:
       open: 6
@@ -1254,8 +1254,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -697.7361, y: 0, z: -618.51654}
-    center: {x: -697.7361, y: 0, z: -618.51654}
+    position: {x: -687.5355, y: 0, z: -687.8141}
+    center: {x: -687.5355, y: 0, z: -687.8141}
     medina: 0
     schedule:
       open: 6
@@ -1266,8 +1266,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -736.4098, y: 0, z: -296.46127}
-    center: {x: -736.4098, y: 0, z: -296.46127}
+    position: {x: -697.7361, y: 0, z: -618.51654}
+    center: {x: -697.7361, y: 0, z: -618.51654}
     medina: 0
     schedule:
       open: 6
@@ -1278,8 +1278,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -876.1886, y: 0, z: 155.75145}
-    center: {x: -876.1886, y: 0, z: 155.75145}
+    position: {x: -736.4098, y: 0, z: -296.46127}
+    center: {x: -736.4098, y: 0, z: -296.46127}
     medina: 0
     schedule:
       open: 6
@@ -1290,8 +1290,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -881.7429, y: 0, z: -477.3935}
-    center: {x: -881.7429, y: 0, z: -477.3935}
+    position: {x: -876.1886, y: 0, z: 155.75145}
+    center: {x: -876.1886, y: 0, z: 155.75145}
     medina: 0
     schedule:
       open: 6
@@ -1302,8 +1302,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -263.43933, y: 0, z: 542.576}
-    center: {x: -263.43933, y: 0, z: 542.576}
+    position: {x: -881.7429, y: 0, z: -477.3935}
+    center: {x: -881.7429, y: 0, z: -477.3935}
     medina: 0
     schedule:
       open: 6
@@ -1314,8 +1314,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -266.50967, y: 0, z: 562.0407}
-    center: {x: -266.50967, y: 0, z: 562.0407}
+    position: {x: -263.43933, y: 0, z: 542.576}
+    center: {x: -263.43933, y: 0, z: 542.576}
     medina: 0
     schedule:
       open: 6
@@ -1326,8 +1326,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -271.74423, y: 0, z: 599.2962}
-    center: {x: -271.74423, y: 0, z: 599.2962}
+    position: {x: -266.50967, y: 0, z: 562.0407}
+    center: {x: -266.50967, y: 0, z: 562.0407}
     medina: 0
     schedule:
       open: 6
@@ -1338,8 +1338,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -278.58167, y: 0, z: 662.89355}
-    center: {x: -278.58167, y: 0, z: 662.89355}
+    position: {x: -271.74423, y: 0, z: 599.2962}
+    center: {x: -271.74423, y: 0, z: 599.2962}
     medina: 0
     schedule:
       open: 6
@@ -1350,8 +1350,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -280.58044, y: 0, z: 682.7934}
-    center: {x: -280.58044, y: 0, z: 682.7934}
+    position: {x: -278.58167, y: 0, z: 662.89355}
+    center: {x: -278.58167, y: 0, z: 662.89355}
     medina: 0
     schedule:
       open: 6
@@ -1362,8 +1362,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -268.43375, y: 0, z: -494.0328}
-    center: {x: -268.43375, y: 0, z: -494.0328}
+    position: {x: -280.58044, y: 0, z: 682.7934}
+    center: {x: -280.58044, y: 0, z: 682.7934}
     medina: 0
     schedule:
       open: 6
@@ -1374,8 +1374,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -960.13947, y: 0, z: -322.3605}
-    center: {x: -960.13947, y: 0, z: -322.3605}
+    position: {x: -268.43375, y: 0, z: -494.0328}
+    center: {x: -268.43375, y: 0, z: -494.0328}
     medina: 0
     schedule:
       open: 6
@@ -1386,8 +1386,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -905.0465, y: 0, z: -591.75305}
-    center: {x: -905.0465, y: 0, z: -591.75305}
+    position: {x: -960.13947, y: 0, z: -322.3605}
+    center: {x: -960.13947, y: 0, z: -322.3605}
     medina: 0
     schedule:
       open: 6
@@ -1398,8 +1398,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -884.86664, y: 0, z: -661.4292}
-    center: {x: -884.86664, y: 0, z: -661.4292}
+    position: {x: -905.0465, y: 0, z: -591.75305}
+    center: {x: -905.0465, y: 0, z: -591.75305}
     medina: 0
     schedule:
       open: 6
@@ -1410,8 +1410,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -865.79913, y: 0, z: -732.45026}
-    center: {x: -865.79913, y: 0, z: -732.45026}
+    position: {x: -884.86664, y: 0, z: -661.4292}
+    center: {x: -884.86664, y: 0, z: -661.4292}
     medina: 0
     schedule:
       open: 6
@@ -1422,8 +1422,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -861.299, y: 0, z: -749.43384}
-    center: {x: -861.299, y: 0, z: -749.43384}
+    position: {x: -865.79913, y: 0, z: -732.45026}
+    center: {x: -865.79913, y: 0, z: -732.45026}
     medina: 0
     schedule:
       open: 6
@@ -1434,8 +1434,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -856.9736, y: 0, z: -765.8743}
-    center: {x: -856.9736, y: 0, z: -765.8743}
+    position: {x: -861.299, y: 0, z: -749.43384}
+    center: {x: -861.299, y: 0, z: -749.43384}
     medina: 0
     schedule:
       open: 6
@@ -1446,8 +1446,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -627.30133, y: 0, z: -593.50604}
-    center: {x: -627.30133, y: 0, z: -593.50604}
+    position: {x: -856.9736, y: 0, z: -765.8743}
+    center: {x: -856.9736, y: 0, z: -765.8743}
     medina: 0
     schedule:
       open: 6
@@ -1458,8 +1458,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -625.26904, y: 0, z: -611.31213}
-    center: {x: -625.26904, y: 0, z: -611.31213}
+    position: {x: -627.30133, y: 0, z: -593.50604}
+    center: {x: -627.30133, y: 0, z: -593.50604}
     medina: 0
     schedule:
       open: 6
@@ -1470,8 +1470,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -989.7412, y: 0, z: 592.9084}
-    center: {x: -989.7412, y: 0, z: 592.9084}
+    position: {x: -625.26904, y: 0, z: -611.31213}
+    center: {x: -625.26904, y: 0, z: -611.31213}
     medina: 0
     schedule:
       open: 6
@@ -1482,8 +1482,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -513.0852, y: 0, z: 155.53577}
-    center: {x: -513.0852, y: 0, z: 155.53577}
+    position: {x: -989.7412, y: 0, z: 592.9084}
+    center: {x: -989.7412, y: 0, z: 592.9084}
     medina: 0
     schedule:
       open: 6
@@ -1494,8 +1494,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -899.60187, y: 0, z: 603.8802}
-    center: {x: -899.60187, y: 0, z: 603.8802}
+    position: {x: -513.0852, y: 0, z: 155.53577}
+    center: {x: -513.0852, y: 0, z: 155.53577}
     medina: 0
     schedule:
       open: 6
@@ -1506,8 +1506,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -873.74445, y: 0, z: 434.77798}
-    center: {x: -873.74445, y: 0, z: 434.77798}
+    position: {x: -899.60187, y: 0, z: 603.8802}
+    center: {x: -899.60187, y: 0, z: 603.8802}
     medina: 0
     schedule:
       open: 6
@@ -1518,8 +1518,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -971.7432, y: 0, z: -351.03497}
-    center: {x: -971.7432, y: 0, z: -351.03497}
+    position: {x: -873.74445, y: 0, z: 434.77798}
+    center: {x: -873.74445, y: 0, z: 434.77798}
     medina: 0
     schedule:
       open: 6
@@ -1530,8 +1530,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -969.80786, y: 0, z: -153.03394}
-    center: {x: -969.80786, y: 0, z: -153.03394}
+    position: {x: -971.7432, y: 0, z: -351.03497}
+    center: {x: -971.7432, y: 0, z: -351.03497}
     medina: 0
     schedule:
       open: 6
@@ -1542,8 +1542,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: 567.87415, y: 0, z: 64.84355}
-    center: {x: 567.87415, y: 0, z: 64.84355}
+    position: {x: -969.80786, y: 0, z: -153.03394}
+    center: {x: -969.80786, y: 0, z: -153.03394}
     medina: 0
     schedule:
       open: 6
@@ -1554,8 +1554,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -790.03613, y: 0, z: 453.82898}
-    center: {x: -790.03613, y: 0, z: 453.82898}
+    position: {x: 568.36847, y: 0, z: 64.91862}
+    center: {x: 568.36847, y: 0, z: 64.91862}
     medina: 0
     schedule:
       open: 6
@@ -1566,8 +1566,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -865.96625, y: 0, z: 513.2737}
-    center: {x: -865.96625, y: 0, z: 513.2737}
+    position: {x: 593.08514, y: 0, z: 68.671486}
+    center: {x: 593.08514, y: 0, z: 68.671486}
     medina: 0
     schedule:
       open: 6
@@ -1578,8 +1578,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -871.48364, y: 0, z: 557.93414}
-    center: {x: -871.48364, y: 0, z: 557.93414}
+    position: {x: -790.03613, y: 0, z: 453.82898}
+    center: {x: -790.03613, y: 0, z: 453.82898}
     medina: 0
     schedule:
       open: 6
@@ -1590,8 +1590,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -874.89655, y: 0, z: 584.5351}
-    center: {x: -874.89655, y: 0, z: 584.5351}
+    position: {x: -865.96625, y: 0, z: 513.2737}
+    center: {x: -865.96625, y: 0, z: 513.2737}
     medina: 0
     schedule:
       open: 6
@@ -1602,8 +1602,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 354.18744, y: 0, z: -95.143684}
-    center: {x: 354.18744, y: 0, z: -95.143684}
+    position: {x: -871.48364, y: 0, z: 557.93414}
+    center: {x: -871.48364, y: 0, z: 557.93414}
     medina: 0
     schedule:
       open: 6
@@ -1614,8 +1614,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 597.9084, y: 0, z: 36.562607}
-    center: {x: 597.9084, y: 0, z: 36.562607}
+    position: {x: -874.89655, y: 0, z: 584.5351}
+    center: {x: -874.89655, y: 0, z: 584.5351}
     medina: 0
     schedule:
       open: 6
@@ -1626,8 +1626,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: 256.22424, y: 0, z: 87.868996}
-    center: {x: 256.22424, y: 0, z: 87.868996}
+    position: {x: 354.18744, y: 0, z: -95.143684}
+    center: {x: 354.18744, y: 0, z: -95.143684}
     medina: 0
     schedule:
       open: 6
@@ -1638,8 +1638,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: 149.95534, y: 0, z: 735.99725}
-    center: {x: 149.95534, y: 0, z: 735.99725}
+    position: {x: 597.9084, y: 0, z: 36.562607}
+    center: {x: 597.9084, y: 0, z: 36.562607}
     medina: 0
     schedule:
       open: 6
@@ -1650,8 +1650,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: 162.19383, y: 0, z: 642.79736}
-    center: {x: 162.19383, y: 0, z: 642.79736}
+    position: {x: 256.22424, y: 0, z: 87.868996}
+    center: {x: 256.22424, y: 0, z: 87.868996}
     medina: 0
     schedule:
       open: 6
@@ -1662,8 +1662,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: 167.79228, y: 0, z: 600.1634}
-    center: {x: 167.79228, y: 0, z: 600.1634}
+    position: {x: 149.95534, y: 0, z: 735.99725}
+    center: {x: 149.95534, y: 0, z: 735.99725}
     medina: 0
     schedule:
       open: 6
@@ -1674,8 +1674,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: 196.66148, y: 0, z: 583.1494}
-    center: {x: 196.66148, y: 0, z: 583.1494}
+    position: {x: 162.19383, y: 0, z: 642.79736}
+    center: {x: 162.19383, y: 0, z: 642.79736}
     medina: 0
     schedule:
       open: 6
@@ -1686,8 +1686,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: 200.25041, y: 0, z: 554.3724}
-    center: {x: 200.25041, y: 0, z: 554.3724}
+    position: {x: 167.79228, y: 0, z: 600.1634}
+    center: {x: 167.79228, y: 0, z: 600.1634}
     medina: 0
     schedule:
       open: 6
@@ -1698,8 +1698,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: 258.59457, y: 0, z: -267.38306}
-    center: {x: 258.59457, y: 0, z: -267.38306}
+    position: {x: 196.66148, y: 0, z: 583.1494}
+    center: {x: 196.66148, y: 0, z: 583.1494}
     medina: 0
     schedule:
       open: 6
@@ -1710,8 +1710,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: 312.09448, y: 0, z: -533.1359}
-    center: {x: 312.09448, y: 0, z: -533.1359}
+    position: {x: 200.25041, y: 0, z: 554.3724}
+    center: {x: 200.25041, y: 0, z: 554.3724}
     medina: 0
     schedule:
       open: 6
@@ -1722,8 +1722,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 325.55972, y: 0, z: -608.09033}
-    center: {x: 325.55972, y: 0, z: -608.09033}
+    position: {x: 258.59457, y: 0, z: -267.38306}
+    center: {x: 258.59457, y: 0, z: -267.38306}
     medina: 0
     schedule:
       open: 6
@@ -1734,8 +1734,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 112.576065, y: 0, z: 35.205223}
-    center: {x: 112.576065, y: 0, z: 35.205223}
+    position: {x: 312.09448, y: 0, z: -533.1359}
+    center: {x: 312.09448, y: 0, z: -533.1359}
     medina: 0
     schedule:
       open: 6
@@ -1746,8 +1746,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: 299.25745, y: 0, z: -566.35425}
-    center: {x: 299.25745, y: 0, z: -566.35425}
+    position: {x: 325.55972, y: 0, z: -608.09033}
+    center: {x: 325.55972, y: 0, z: -608.09033}
     medina: 0
     schedule:
       open: 6
@@ -1758,8 +1758,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: 108.29967, y: 0, z: -256.27438}
-    center: {x: 108.29967, y: 0, z: -256.27438}
+    position: {x: 112.576065, y: 0, z: 35.205223}
+    center: {x: 112.576065, y: 0, z: 35.205223}
     medina: 0
     schedule:
       open: 6
@@ -1770,8 +1770,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: 410.6644, y: 0, z: -716.3194}
-    center: {x: 410.6644, y: 0, z: -716.3194}
+    position: {x: 299.25745, y: 0, z: -566.35425}
+    center: {x: 299.25745, y: 0, z: -566.35425}
     medina: 0
     schedule:
       open: 6
@@ -1782,8 +1782,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: 396.73166, y: 0, z: -639.71893}
-    center: {x: 396.73166, y: 0, z: -639.71893}
+    position: {x: 108.29967, y: 0, z: -256.27438}
+    center: {x: 108.29967, y: 0, z: -256.27438}
     medina: 0
     schedule:
       open: 6
@@ -1794,8 +1794,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: 392.1769, y: 0, z: -617.17444}
-    center: {x: 392.1769, y: 0, z: -617.17444}
+    position: {x: 410.6644, y: 0, z: -716.3194}
+    center: {x: 410.6644, y: 0, z: -716.3194}
     medina: 0
     schedule:
       open: 6
@@ -1806,8 +1806,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: 388.21625, y: 0, z: -597.57056}
-    center: {x: 388.21625, y: 0, z: -597.57056}
+    position: {x: 396.73166, y: 0, z: -639.71893}
+    center: {x: 396.73166, y: 0, z: -639.71893}
     medina: 0
     schedule:
       open: 6
@@ -1818,8 +1818,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: 170.30801, y: 0, z: 693.08813}
-    center: {x: 170.30801, y: 0, z: 693.08813}
+    position: {x: 392.1769, y: 0, z: -617.17444}
+    center: {x: 392.1769, y: 0, z: -617.17444}
     medina: 0
     schedule:
       open: 6
@@ -1830,8 +1830,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: 183.06067, y: 0, z: 587.8965}
-    center: {x: 183.06067, y: 0, z: 587.8965}
+    position: {x: 388.21625, y: 0, z: -597.57056}
+    center: {x: 388.21625, y: 0, z: -597.57056}
     medina: 0
     schedule:
       open: 6
@@ -1842,8 +1842,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 188.77208, y: 0, z: 534.488}
-    center: {x: 188.77208, y: 0, z: 534.488}
+    position: {x: 170.30801, y: 0, z: 693.08813}
+    center: {x: 170.30801, y: 0, z: 693.08813}
     medina: 0
     schedule:
       open: 6
@@ -1854,8 +1854,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 2.4508042, y: 0, z: 291.2213}
-    center: {x: 2.4508042, y: 0, z: 291.2213}
+    position: {x: 183.06067, y: 0, z: 587.8965}
+    center: {x: 183.06067, y: 0, z: 587.8965}
     medina: 0
     schedule:
       open: 6
@@ -1866,8 +1866,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -31.816301, y: 0, z: 547.5916}
-    center: {x: -31.816301, y: 0, z: 547.5916}
+    position: {x: 188.77208, y: 0, z: 534.488}
+    center: {x: 188.77208, y: 0, z: 534.488}
     medina: 0
     schedule:
       open: 6
@@ -1878,8 +1878,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -67.96315, y: 0, z: 806.59186}
-    center: {x: -67.96315, y: 0, z: 806.59186}
+    position: {x: 2.4508042, y: 0, z: 291.2213}
+    center: {x: 2.4508042, y: 0, z: 291.2213}
     medina: 0
     schedule:
       open: 6
@@ -1890,8 +1890,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -71.42317, y: 0, z: 836.39166}
-    center: {x: -71.42317, y: 0, z: 836.39166}
+    position: {x: -31.816301, y: 0, z: 547.5916}
+    center: {x: -31.816301, y: 0, z: 547.5916}
     medina: 0
     schedule:
       open: 6
@@ -1902,8 +1902,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: 173.74255, y: 0, z: 232.05493}
-    center: {x: 173.74255, y: 0, z: 232.05493}
+    position: {x: -67.96315, y: 0, z: 806.59186}
+    center: {x: -67.96315, y: 0, z: 806.59186}
     medina: 0
     schedule:
       open: 6
@@ -1914,8 +1914,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: 129.54942, y: 0, z: 225.5045}
-    center: {x: 129.54942, y: 0, z: 225.5045}
+    position: {x: -71.42317, y: 0, z: 836.39166}
+    center: {x: -71.42317, y: 0, z: 836.39166}
     medina: 0
     schedule:
       open: 6
@@ -1926,8 +1926,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: 42.497124, y: 0, z: 215.1846}
-    center: {x: 42.497124, y: 0, z: 215.1846}
+    position: {x: 173.74255, y: 0, z: 232.05493}
+    center: {x: 173.74255, y: 0, z: 232.05493}
     medina: 0
     schedule:
       open: 6
@@ -1938,8 +1938,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: 633.4402, y: 0, z: 227.20822}
-    center: {x: 633.4402, y: 0, z: 227.20822}
+    position: {x: 129.54942, y: 0, z: 225.5045}
+    center: {x: 129.54942, y: 0, z: 225.5045}
     medina: 0
     schedule:
       open: 6
@@ -1950,8 +1950,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: 607.3335, y: 0, z: 278.97028}
-    center: {x: 607.3335, y: 0, z: 278.97028}
+    position: {x: 42.497124, y: 0, z: 215.1846}
+    center: {x: 42.497124, y: 0, z: 215.1846}
     medina: 0
     schedule:
       open: 6
@@ -1962,8 +1962,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 145.85854, y: 0, z: -603.6568}
-    center: {x: 145.85854, y: 0, z: -603.6568}
+    position: {x: 633.4402, y: 0, z: 227.20822}
+    center: {x: 633.4402, y: 0, z: 227.20822}
     medina: 0
     schedule:
       open: 6
@@ -1974,8 +1974,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 98.37581, y: 0, z: -661.71185}
-    center: {x: 98.37581, y: 0, z: -661.71185}
+    position: {x: 607.3335, y: 0, z: 278.97028}
+    center: {x: 607.3335, y: 0, z: 278.97028}
     medina: 0
     schedule:
       open: 6
@@ -1986,8 +1986,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: 76.66484, y: 0, z: -688.4633}
-    center: {x: 76.66484, y: 0, z: -688.4633}
+    position: {x: 145.85854, y: 0, z: -603.6568}
+    center: {x: 145.85854, y: 0, z: -603.6568}
     medina: 0
     schedule:
       open: 6
@@ -1998,8 +1998,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -38.037163, y: 0, z: -831.42206}
-    center: {x: -38.037163, y: 0, z: -831.42206}
+    position: {x: 98.37581, y: 0, z: -661.71185}
+    center: {x: 98.37581, y: 0, z: -661.71185}
     medina: 0
     schedule:
       open: 6
@@ -2010,8 +2010,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -73.06949, y: 0, z: -875.6019}
-    center: {x: -73.06949, y: 0, z: -875.6019}
+    position: {x: 76.66484, y: 0, z: -688.4633}
+    center: {x: 76.66484, y: 0, z: -688.4633}
     medina: 0
     schedule:
       open: 6
@@ -2022,8 +2022,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -224.80098, y: 0, z: -1064.8877}
-    center: {x: -224.80098, y: 0, z: -1064.8877}
+    position: {x: -38.037163, y: 0, z: -831.42206}
+    center: {x: -38.037163, y: 0, z: -831.42206}
     medina: 0
     schedule:
       open: 6
@@ -2034,8 +2034,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -269.92868, y: 0, z: -1119.9314}
-    center: {x: -269.92868, y: 0, z: -1119.9314}
+    position: {x: -73.06949, y: 0, z: -875.6019}
+    center: {x: -73.06949, y: 0, z: -875.6019}
     medina: 0
     schedule:
       open: 6
@@ -2046,8 +2046,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -118.18773, y: 0, z: 896.7168}
-    center: {x: -118.18773, y: 0, z: 896.7168}
+    position: {x: -224.80098, y: 0, z: -1064.8877}
+    center: {x: -224.80098, y: 0, z: -1064.8877}
     medina: 0
     schedule:
       open: 6
@@ -2058,8 +2058,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -105.398476, y: 0, z: 800.56366}
-    center: {x: -105.398476, y: 0, z: 800.56366}
+    position: {x: -269.92868, y: 0, z: -1119.9314}
+    center: {x: -269.92868, y: 0, z: -1119.9314}
     medina: 0
     schedule:
       open: 6
@@ -2070,8 +2070,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -94.704124, y: 0, z: 720.1629}
-    center: {x: -94.704124, y: 0, z: 720.1629}
+    position: {x: -118.18773, y: 0, z: 896.7168}
+    center: {x: -118.18773, y: 0, z: 896.7168}
     medina: 0
     schedule:
       open: 6
@@ -2082,8 +2082,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -91.52932, y: 0, z: 695.69055}
-    center: {x: -91.52932, y: 0, z: 695.69055}
+    position: {x: -105.398476, y: 0, z: 800.56366}
+    center: {x: -105.398476, y: 0, z: 800.56366}
     medina: 0
     schedule:
       open: 6
@@ -2094,8 +2094,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -85.82547, y: 0, z: 651.0535}
-    center: {x: -85.82547, y: 0, z: 651.0535}
+    position: {x: -94.704124, y: 0, z: 720.1629}
+    center: {x: -94.704124, y: 0, z: 720.1629}
     medina: 0
     schedule:
       open: 6
@@ -2106,8 +2106,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -76.952805, y: 0, z: 581.6181}
-    center: {x: -76.952805, y: 0, z: 581.6181}
+    position: {x: -91.52932, y: 0, z: 695.69055}
+    center: {x: -91.52932, y: 0, z: 695.69055}
     medina: 0
     schedule:
       open: 6
@@ -2118,8 +2118,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -207.41888, y: 0, z: -1049.0337}
-    center: {x: -207.41888, y: 0, z: -1049.0337}
+    position: {x: -85.82547, y: 0, z: 651.0535}
+    center: {x: -85.82547, y: 0, z: 651.0535}
     medina: 0
     schedule:
       open: 6
@@ -2130,8 +2130,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -209.85419, y: 0, z: -1029.1825}
-    center: {x: -209.85419, y: 0, z: -1029.1825}
+    position: {x: -76.952805, y: 0, z: 581.6181}
+    center: {x: -76.952805, y: 0, z: 581.6181}
     medina: 0
     schedule:
       open: 6
@@ -2142,8 +2142,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -218.54724, y: 0, z: -961.83905}
-    center: {x: -218.54724, y: 0, z: -961.83905}
+    position: {x: -207.41888, y: 0, z: -1049.0337}
+    center: {x: -207.41888, y: 0, z: -1049.0337}
     medina: 0
     schedule:
       open: 6
@@ -2154,8 +2154,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -231.83139, y: 0, z: -862.94244}
-    center: {x: -231.83139, y: 0, z: -862.94244}
+    position: {x: -209.85419, y: 0, z: -1029.1825}
+    center: {x: -209.85419, y: 0, z: -1029.1825}
     medina: 0
     schedule:
       open: 6
@@ -2166,8 +2166,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -245.00046, y: 0, z: -760.4052}
-    center: {x: -245.00046, y: 0, z: -760.4052}
+    position: {x: -218.54724, y: 0, z: -961.83905}
+    center: {x: -218.54724, y: 0, z: -961.83905}
     medina: 0
     schedule:
       open: 6
@@ -2178,8 +2178,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -262.62375, y: 0, z: -618.2331}
-    center: {x: -262.62375, y: 0, z: -618.2331}
+    position: {x: -231.83139, y: 0, z: -862.94244}
+    center: {x: -231.83139, y: 0, z: -862.94244}
     medina: 0
     schedule:
       open: 6
@@ -2190,8 +2190,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -280.89673, y: 0, z: -470.0297}
-    center: {x: -280.89673, y: 0, z: -470.0297}
+    position: {x: -245.00046, y: 0, z: -760.4052}
+    center: {x: -245.00046, y: 0, z: -760.4052}
     medina: 0
     schedule:
       open: 6
@@ -2202,8 +2202,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 169.37282, y: 0, z: -268.58307}
-    center: {x: 169.37282, y: 0, z: -268.58307}
+    position: {x: -262.62375, y: 0, z: -618.2331}
+    center: {x: -262.62375, y: 0, z: -618.2331}
     medina: 0
     schedule:
       open: 6
@@ -2214,8 +2214,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -231.8662, y: 0, z: 652.3995}
-    center: {x: -231.8662, y: 0, z: 652.3995}
+    position: {x: -280.89673, y: 0, z: -470.0297}
+    center: {x: -280.89673, y: 0, z: -470.0297}
     medina: 0
     schedule:
       open: 6
@@ -2226,8 +2226,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -222.85358, y: 0, z: 582.1314}
-    center: {x: -222.85358, y: 0, z: 582.1314}
+    position: {x: 169.37282, y: 0, z: -268.58307}
+    center: {x: 169.37282, y: 0, z: -268.58307}
     medina: 0
     schedule:
       open: 6
@@ -2238,8 +2238,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -220.18198, y: 0, z: 561.30206}
-    center: {x: -220.18198, y: 0, z: 561.30206}
+    position: {x: -231.8662, y: 0, z: 652.3995}
+    center: {x: -231.8662, y: 0, z: 652.3995}
     medina: 0
     schedule:
       open: 6
@@ -2250,8 +2250,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -216.20023, y: 0, z: 532.4797}
-    center: {x: -216.20023, y: 0, z: 532.4797}
+    position: {x: -222.85358, y: 0, z: 582.1314}
+    center: {x: -222.85358, y: 0, z: 582.1314}
     medina: 0
     schedule:
       open: 6
@@ -2262,8 +2262,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -156.4377, y: 0, z: 603.60956}
-    center: {x: -156.4377, y: 0, z: 603.60956}
+    position: {x: -220.18198, y: 0, z: 561.30206}
+    center: {x: -220.18198, y: 0, z: 561.30206}
     medina: 0
     schedule:
       open: 6
@@ -2274,8 +2274,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -173.5368, y: 0, z: 736.3525}
-    center: {x: -173.5368, y: 0, z: 736.3525}
+    position: {x: -216.20023, y: 0, z: 532.4797}
+    center: {x: -216.20023, y: 0, z: 532.4797}
     medina: 0
     schedule:
       open: 6
@@ -2286,8 +2286,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -177.01796, y: 0, z: 765.14276}
-    center: {x: -177.01796, y: 0, z: 765.14276}
+    position: {x: -156.4377, y: 0, z: 603.60956}
+    center: {x: -156.4377, y: 0, z: 603.60956}
     medina: 0
     schedule:
       open: 6
@@ -2298,8 +2298,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -183.9727, y: 0, z: 822.6625}
-    center: {x: -183.9727, y: 0, z: 822.6625}
+    position: {x: -173.5368, y: 0, z: 736.3525}
+    center: {x: -173.5368, y: 0, z: 736.3525}
     medina: 0
     schedule:
       open: 6
@@ -2310,8 +2310,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -191.96034, y: 0, z: 893.1065}
-    center: {x: -191.96034, y: 0, z: 893.1065}
+    position: {x: -177.01796, y: 0, z: 765.14276}
+    center: {x: -177.01796, y: 0, z: 765.14276}
     medina: 0
     schedule:
       open: 6
@@ -2322,8 +2322,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 165.72575, y: 0, z: 81.001465}
-    center: {x: 165.72575, y: 0, z: 81.001465}
+    position: {x: -183.9727, y: 0, z: 822.6625}
+    center: {x: -183.9727, y: 0, z: 822.6625}
     medina: 0
     schedule:
       open: 6
@@ -2334,8 +2334,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -57.446312, y: 0, z: 667.803}
-    center: {x: -57.446312, y: 0, z: 667.803}
+    position: {x: -191.96034, y: 0, z: 893.1065}
+    center: {x: -191.96034, y: 0, z: 893.1065}
     medina: 0
     schedule:
       open: 6
@@ -2346,8 +2346,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -64.42384, y: 0, z: 720.7}
-    center: {x: -64.42384, y: 0, z: 720.7}
+    position: {x: 165.72575, y: 0, z: 81.001465}
+    center: {x: 165.72575, y: 0, z: 81.001465}
     medina: 0
     schedule:
       open: 6
@@ -2358,8 +2358,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -73.21523, y: 0, z: 786.1119}
-    center: {x: -73.21523, y: 0, z: 786.1119}
+    position: {x: -57.446312, y: 0, z: 667.803}
+    center: {x: -57.446312, y: 0, z: 667.803}
     medina: 0
     schedule:
       open: 6
@@ -2370,8 +2370,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -101.96764, y: 0, z: 1000.60333}
-    center: {x: -101.96764, y: 0, z: 1000.60333}
+    position: {x: -64.42384, y: 0, z: 720.7}
+    center: {x: -64.42384, y: 0, z: 720.7}
     medina: 0
     schedule:
       open: 6
@@ -2382,8 +2382,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -104.39195, y: 0, z: 1019.0616}
-    center: {x: -104.39195, y: 0, z: 1019.0616}
+    position: {x: -73.21523, y: 0, z: 786.1119}
+    center: {x: -73.21523, y: 0, z: 786.1119}
     medina: 0
     schedule:
       open: 6
@@ -2394,8 +2394,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -115.72039, y: 0, z: 1106.0221}
-    center: {x: -115.72039, y: 0, z: 1106.0221}
+    position: {x: -101.96764, y: 0, z: 1000.60333}
+    center: {x: -101.96764, y: 0, z: 1000.60333}
     medina: 0
     schedule:
       open: 6
@@ -2406,8 +2406,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -131.74121, y: 0, z: 1227.8994}
-    center: {x: -131.74121, y: 0, z: 1227.8994}
+    position: {x: -104.39195, y: 0, z: 1019.0616}
+    center: {x: -104.39195, y: 0, z: 1019.0616}
     medina: 0
     schedule:
       open: 6
@@ -2418,8 +2418,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -135.2415, y: 0, z: 1254.5044}
-    center: {x: -135.2415, y: 0, z: 1254.5044}
+    position: {x: -115.72039, y: 0, z: 1106.0221}
+    center: {x: -115.72039, y: 0, z: 1106.0221}
     medina: 0
     schedule:
       open: 6
@@ -2430,8 +2430,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -169.0333, y: 0, z: 1510.7885}
-    center: {x: -169.0333, y: 0, z: 1510.7885}
+    position: {x: -131.74121, y: 0, z: 1227.8994}
+    center: {x: -131.74121, y: 0, z: 1227.8994}
     medina: 0
     schedule:
       open: 6
@@ -2442,8 +2442,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -179.70639, y: 0, z: 1587.6792}
-    center: {x: -179.70639, y: 0, z: 1587.6792}
+    position: {x: -135.2415, y: 0, z: 1254.5044}
+    center: {x: -135.2415, y: 0, z: 1254.5044}
     medina: 0
     schedule:
       open: 6
@@ -2454,8 +2454,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -182.58853, y: 0, z: 1608.4805}
-    center: {x: -182.58853, y: 0, z: 1608.4805}
+    position: {x: -169.0333, y: 0, z: 1510.7885}
+    center: {x: -169.0333, y: 0, z: 1510.7885}
     medina: 0
     schedule:
       open: 6
@@ -2466,8 +2466,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -193.32486, y: 0, z: 1683.3689}
-    center: {x: -193.32486, y: 0, z: 1683.3689}
+    position: {x: -179.70639, y: 0, z: 1587.6792}
+    center: {x: -179.70639, y: 0, z: 1587.6792}
     medina: 0
     schedule:
       open: 6
@@ -2478,8 +2478,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -196.40358, y: 0, z: 1705.8573}
-    center: {x: -196.40358, y: 0, z: 1705.8573}
+    position: {x: -182.58853, y: 0, z: 1608.4805}
+    center: {x: -182.58853, y: 0, z: 1608.4805}
     medina: 0
     schedule:
       open: 6
@@ -2490,8 +2490,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -198.28032, y: 0, z: 1722.8773}
-    center: {x: -198.28032, y: 0, z: 1722.8773}
+    position: {x: -193.32486, y: 0, z: 1683.3689}
+    center: {x: -193.32486, y: 0, z: 1683.3689}
     medina: 0
     schedule:
       open: 6
@@ -2502,8 +2502,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -221.25337, y: 0, z: 1898.9952}
-    center: {x: -221.25337, y: 0, z: 1898.9952}
+    position: {x: -196.40358, y: 0, z: 1705.8573}
+    center: {x: -196.40358, y: 0, z: 1705.8573}
     medina: 0
     schedule:
       open: 6
@@ -2514,8 +2514,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -239.3839, y: 0, z: 1956.0696}
-    center: {x: -239.3839, y: 0, z: 1956.0696}
+    position: {x: -198.28032, y: 0, z: 1722.8773}
+    center: {x: -198.28032, y: 0, z: 1722.8773}
     medina: 0
     schedule:
       open: 6
@@ -2526,8 +2526,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -248.16368, y: 0, z: 1974.0394}
-    center: {x: -248.16368, y: 0, z: 1974.0394}
+    position: {x: -221.25337, y: 0, z: 1898.9952}
+    center: {x: -221.25337, y: 0, z: 1898.9952}
     medina: 0
     schedule:
       open: 6
@@ -2538,8 +2538,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -272.24826, y: 0, z: 2016.8826}
-    center: {x: -272.24826, y: 0, z: 2016.8826}
+    position: {x: -239.3839, y: 0, z: 1956.0696}
+    center: {x: -239.3839, y: 0, z: 1956.0696}
     medina: 0
     schedule:
       open: 6
@@ -2550,8 +2550,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -330.13425, y: 0, z: 2102.802}
-    center: {x: -330.13425, y: 0, z: 2102.802}
+    position: {x: -248.16368, y: 0, z: 1974.0394}
+    center: {x: -248.16368, y: 0, z: 1974.0394}
     medina: 0
     schedule:
       open: 6
@@ -2562,8 +2562,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -479.26923, y: 0, z: 456.83023}
-    center: {x: -479.26923, y: 0, z: 456.83023}
+    position: {x: -272.24826, y: 0, z: 2016.8826}
+    center: {x: -272.24826, y: 0, z: 2016.8826}
     medina: 0
     schedule:
       open: 6
@@ -2574,8 +2574,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -374.5644, y: 0, z: 471.0185}
-    center: {x: -374.5644, y: 0, z: 471.0185}
+    position: {x: -330.13425, y: 0, z: 2102.802}
+    center: {x: -330.13425, y: 0, z: 2102.802}
     medina: 0
     schedule:
       open: 6
@@ -2586,8 +2586,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -155.35194, y: 0, z: 317.81906}
-    center: {x: -155.35194, y: 0, z: 317.81906}
+    position: {x: -479.26923, y: 0, z: 456.83023}
+    center: {x: -479.26923, y: 0, z: 456.83023}
     medina: 0
     schedule:
       open: 6
@@ -2598,8 +2598,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -377.3719, y: 0, z: 542.8363}
-    center: {x: -377.3719, y: 0, z: 542.8363}
+    position: {x: -374.5644, y: 0, z: 471.0185}
+    center: {x: -374.5644, y: 0, z: 471.0185}
     medina: 0
     schedule:
       open: 6
@@ -2610,8 +2610,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -896.35785, y: 0, z: 245.32835}
-    center: {x: -896.35785, y: 0, z: 245.32835}
+    position: {x: -155.35194, y: 0, z: 317.81906}
+    center: {x: -155.35194, y: 0, z: 317.81906}
     medina: 0
     schedule:
       open: 6
@@ -2622,8 +2622,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -862.3237, y: 0, z: -17.710161}
-    center: {x: -862.3237, y: 0, z: -17.710161}
+    position: {x: -377.3719, y: 0, z: 542.8363}
+    center: {x: -377.3719, y: 0, z: 542.8363}
     medina: 0
     schedule:
       open: 6
@@ -2634,8 +2634,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -972.03046, y: 0, z: -452.23654}
-    center: {x: -972.03046, y: 0, z: -452.23654}
+    position: {x: -896.35785, y: 0, z: 245.32835}
+    center: {x: -896.35785, y: 0, z: 245.32835}
     medina: 0
     schedule:
       open: 6
@@ -2646,8 +2646,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -919.782, y: 0, z: -698.6603}
-    center: {x: -919.782, y: 0, z: -698.6603}
+    position: {x: -862.3237, y: 0, z: -17.710161}
+    center: {x: -862.3237, y: 0, z: -17.710161}
     medina: 0
     schedule:
       open: 6
@@ -2658,8 +2658,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -830.80273, y: 0, z: -210.79462}
-    center: {x: -830.80273, y: 0, z: -210.79462}
+    position: {x: -972.03046, y: 0, z: -452.23654}
+    center: {x: -972.03046, y: 0, z: -452.23654}
     medina: 0
     schedule:
       open: 6
@@ -2670,8 +2670,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -333.60297, y: 0, z: 147.61644}
-    center: {x: -333.60297, y: 0, z: 147.61644}
+    position: {x: -919.782, y: 0, z: -698.6603}
+    center: {x: -919.782, y: 0, z: -698.6603}
     medina: 0
     schedule:
       open: 6
@@ -2682,8 +2682,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -121.88056, y: 0, z: -453.61462}
-    center: {x: -121.88056, y: 0, z: -453.61462}
+    position: {x: -830.80273, y: 0, z: -210.79462}
+    center: {x: -830.80273, y: 0, z: -210.79462}
     medina: 0
     schedule:
       open: 6
@@ -2694,8 +2694,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -206.92056, y: 0, z: -466.4608}
-    center: {x: -206.92056, y: 0, z: -466.4608}
+    position: {x: -333.60297, y: 0, z: 147.61644}
+    center: {x: -333.60297, y: 0, z: 147.61644}
     medina: 0
     schedule:
       open: 6
@@ -2706,8 +2706,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -187.49406, y: 0, z: -620.75867}
-    center: {x: -187.49406, y: 0, z: -620.75867}
+    position: {x: -121.88056, y: 0, z: -453.61462}
+    center: {x: -121.88056, y: 0, z: -453.61462}
     medina: 0
     schedule:
       open: 6
@@ -2718,8 +2718,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -178.2942, y: 0, z: -699.5864}
-    center: {x: -178.2942, y: 0, z: -699.5864}
+    position: {x: -206.92056, y: 0, z: -466.4608}
+    center: {x: -206.92056, y: 0, z: -466.4608}
     medina: 0
     schedule:
       open: 6
@@ -2730,8 +2730,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -153.51453, y: 0, z: -871.8458}
-    center: {x: -153.51453, y: 0, z: -871.8458}
+    position: {x: -187.49406, y: 0, z: -620.75867}
+    center: {x: -187.49406, y: 0, z: -620.75867}
     medina: 0
     schedule:
       open: 6
@@ -2742,8 +2742,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -151.30133, y: 0, z: -889.4344}
-    center: {x: -151.30133, y: 0, z: -889.4344}
+    position: {x: -178.2942, y: 0, z: -699.5864}
+    center: {x: -178.2942, y: 0, z: -699.5864}
     medina: 0
     schedule:
       open: 6
@@ -2754,8 +2754,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -612.23755, y: 0, z: -497.97922}
-    center: {x: -612.23755, y: 0, z: -497.97922}
+    position: {x: -153.51453, y: 0, z: -871.8458}
+    center: {x: -153.51453, y: 0, z: -871.8458}
     medina: 0
     schedule:
       open: 6
@@ -2766,8 +2766,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -608.74524, y: 0, z: -587.57965}
-    center: {x: -608.74524, y: 0, z: -587.57965}
+    position: {x: -151.30133, y: 0, z: -889.4344}
+    center: {x: -151.30133, y: 0, z: -889.4344}
     medina: 0
     schedule:
       open: 6
@@ -2778,8 +2778,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -703.0554, y: 0, z: 158.39764}
-    center: {x: -703.0554, y: 0, z: 158.39764}
+    position: {x: -612.23755, y: 0, z: -497.97922}
+    center: {x: -612.23755, y: 0, z: -497.97922}
     medina: 0
     schedule:
       open: 6
@@ -2790,8 +2790,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: -903.86896, y: 0, z: 49.442772}
-    center: {x: -903.86896, y: 0, z: 49.442772}
+    position: {x: -608.74524, y: 0, z: -587.57965}
+    center: {x: -608.74524, y: 0, z: -587.57965}
     medina: 0
     schedule:
       open: 6
@@ -2802,8 +2802,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: -1055.3298, y: 0, z: -212.32532}
-    center: {x: -1055.3298, y: 0, z: -212.32532}
+    position: {x: -703.0554, y: 0, z: 158.39764}
+    center: {x: -703.0554, y: 0, z: 158.39764}
     medina: 0
     schedule:
       open: 6
@@ -2814,8 +2814,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: -317.79105, y: 0, z: -386.67004}
-    center: {x: -317.79105, y: 0, z: -386.67004}
+    position: {x: -903.86896, y: 0, z: 49.442772}
+    center: {x: -903.86896, y: 0, z: 49.442772}
     medina: 0
     schedule:
       open: 6
@@ -2826,8 +2826,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -264.24768, y: 0, z: -383.16055}
-    center: {x: -264.24768, y: 0, z: -383.16055}
+    position: {x: -1055.3298, y: 0, z: -212.32532}
+    center: {x: -1055.3298, y: 0, z: -212.32532}
     medina: 0
     schedule:
       open: 6
@@ -2838,8 +2838,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: 6.0911417, y: 0, z: -362.2975}
-    center: {x: 6.0911417, y: 0, z: -362.2975}
+    position: {x: -317.79105, y: 0, z: -386.67004}
+    center: {x: -317.79105, y: 0, z: -386.67004}
     medina: 0
     schedule:
       open: 6
@@ -2850,8 +2850,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -381.7783, y: 0, z: -498.65814}
-    center: {x: -381.7783, y: 0, z: -498.65814}
+    position: {x: -264.24768, y: 0, z: -383.16055}
+    center: {x: -264.24768, y: 0, z: -383.16055}
     medina: 0
     schedule:
       open: 6
@@ -2862,8 +2862,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -349.2112, y: 0, z: -751.94226}
-    center: {x: -349.2112, y: 0, z: -751.94226}
+    position: {x: 6.0911417, y: 0, z: -362.2975}
+    center: {x: 6.0911417, y: 0, z: -362.2975}
     medina: 0
     schedule:
       open: 6
@@ -2874,8 +2874,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -336.1247, y: 0, z: -861.8372}
-    center: {x: -336.1247, y: 0, z: -861.8372}
+    position: {x: -381.7783, y: 0, z: -498.65814}
+    center: {x: -381.7783, y: 0, z: -498.65814}
     medina: 0
     schedule:
       open: 6
@@ -2886,8 +2886,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -326.8761, y: 0, z: -938.9538}
-    center: {x: -326.8761, y: 0, z: -938.9538}
+    position: {x: -349.2112, y: 0, z: -751.94226}
+    center: {x: -349.2112, y: 0, z: -751.94226}
     medina: 0
     schedule:
       open: 6
@@ -2898,8 +2898,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -641.4612, y: 0, z: 82.52042}
-    center: {x: -641.4612, y: 0, z: 82.52042}
+    position: {x: -336.1247, y: 0, z: -861.8372}
+    center: {x: -336.1247, y: 0, z: -861.8372}
     medina: 0
     schedule:
       open: 6
@@ -2910,8 +2910,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: 121.0693, y: 0, z: -136.57945}
-    center: {x: 121.0693, y: 0, z: -136.57945}
+    position: {x: -326.8761, y: 0, z: -938.9538}
+    center: {x: -326.8761, y: 0, z: -938.9538}
     medina: 0
     schedule:
       open: 6
@@ -2922,8 +2922,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 594.14624, y: 0, z: -130.70233}
-    center: {x: 594.14624, y: 0, z: -130.70233}
+    position: {x: -641.4612, y: 0, z: 82.52042}
+    center: {x: -641.4612, y: 0, z: 82.52042}
     medina: 0
     schedule:
       open: 6
@@ -2934,8 +2934,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 571.77094, y: 0, z: -137.70668}
-    center: {x: 571.77094, y: 0, z: -137.70668}
+    position: {x: 121.0693, y: 0, z: -136.57945}
+    center: {x: 121.0693, y: 0, z: -136.57945}
     medina: 0
     schedule:
       open: 6
@@ -2946,8 +2946,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -74.79984, y: 0, z: -30.921452}
-    center: {x: -74.79984, y: 0, z: -30.921452}
+    position: {x: 594.14624, y: 0, z: -130.70233}
+    center: {x: 594.14624, y: 0, z: -130.70233}
     medina: 0
     schedule:
       open: 6
@@ -2958,8 +2958,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
-    position: {x: -43.171494, y: 0, z: -26.17255}
-    center: {x: -43.171494, y: 0, z: -26.17255}
+    position: {x: 571.77094, y: 0, z: -137.70668}
+    center: {x: 571.77094, y: 0, z: -137.70668}
     medina: 0
     schedule:
       open: 6
@@ -2970,8 +2970,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Chkobba"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
-    position: {x: -110.97168, y: 0, z: 912.5809}
-    center: {x: -110.97168, y: 0, z: 912.5809}
+    position: {x: -71.83368, y: 0, z: -30.472189}
+    center: {x: -71.83368, y: 0, z: -30.472189}
     medina: 0
     schedule:
       open: 6
@@ -2982,8 +2982,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 du Ficus"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0641\u064A\u0643\u0648\u0633"
-    position: {x: -105.067955, y: 0, z: 868.9787}
-    center: {x: -105.067955, y: 0, z: 868.9787}
+    position: {x: -110.97168, y: 0, z: 912.5809}
+    center: {x: -110.97168, y: 0, z: 912.5809}
     medina: 0
     schedule:
       open: 6
@@ -2994,8 +2994,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Bambalouni"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0628\u0645\u0628\u0627\u0644\u0648\u0646\u064A"
-    position: {x: -98.35918, y: 0, z: 819.43085}
-    center: {x: -98.35918, y: 0, z: 819.43085}
+    position: {x: -105.067955, y: 0, z: 868.9787}
+    center: {x: -105.067955, y: 0, z: 868.9787}
     medina: 0
     schedule:
       open: 6
@@ -3006,8 +3006,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Capucin"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0643\u0627\u0628\u0648\u0633\u0627\u0646"
-    position: {x: -92.1871, y: 0, z: 773.8468}
-    center: {x: -92.1871, y: 0, z: 773.8468}
+    position: {x: -98.35918, y: 0, z: 819.43085}
+    center: {x: -98.35918, y: 0, z: 819.43085}
     medina: 0
     schedule:
       open: 6
@@ -3018,8 +3018,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Les \xC9tourneaux"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0632\u0631\u0632\u0648\u0631"
-    position: {x: -62.79811, y: 0, z: 553.09674}
-    center: {x: -62.79811, y: 0, z: 553.09674}
+    position: {x: -92.1871, y: 0, z: 773.8468}
+    center: {x: -92.1871, y: 0, z: 773.8468}
     medina: 0
     schedule:
       open: 6
@@ -3030,8 +3030,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Ahla w Sahla"
     nameAr: "\u0642\u0647\u0648\u0629 \u0623\u0647\u0644\u0627 \u0648\u0633\u0647\u0644\u0627"
-    position: {x: 188.03082, y: 0, z: 356.04987}
-    center: {x: 188.03082, y: 0, z: 356.04987}
+    position: {x: -62.79811, y: 0, z: 553.09674}
+    center: {x: -62.79811, y: 0, z: 553.09674}
     medina: 0
     schedule:
       open: 6
@@ -3042,8 +3042,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Kharja"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062E\u0631\u062C\u0629"
-    position: {x: 67.4616, y: 0, z: 28.435755}
-    center: {x: 67.4616, y: 0, z: 28.435755}
+    position: {x: 188.03082, y: 0, z: 356.04987}
+    center: {x: 188.03082, y: 0, z: 356.04987}
     medina: 0
     schedule:
       open: 6
@@ -3054,8 +3054,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 Yasmine"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u064A\u0627\u0633\u0645\u064A\u0646"
-    position: {x: 125.426956, y: 0, z: -187.2597}
-    center: {x: 125.426956, y: 0, z: -187.2597}
+    position: {x: 67.4616, y: 0, z: 28.435755}
+    center: {x: 67.4616, y: 0, z: 28.435755}
     medina: 0
     schedule:
       open: 6
@@ -3066,8 +3066,8 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 des Cousins"
     nameAr: "\u0642\u0647\u0648\u0629 \u0648\u0644\u0627\u062F \u0627\u0644\u0639\u0645"
-    position: {x: -717.32874, y: 0, z: 428.75385}
-    center: {x: -717.32874, y: 0, z: 428.75385}
+    position: {x: 125.426956, y: 0, z: -187.2597}
+    center: {x: 125.426956, y: 0, z: -187.2597}
     medina: 0
     schedule:
       open: 6
@@ -3078,6 +3078,18 @@ MonoBehaviour:
     type: 0
     nameFr: "Caf\xE9 El Houma"
     nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u062D\u0648\u0645\u0629"
+    position: {x: -717.32874, y: 0, z: 428.75385}
+    center: {x: -717.32874, y: 0, z: 428.75385}
+    medina: 0
+    schedule:
+      open: 6
+      close: 25
+      closedOn: 0
+  - id: cafe_184
+    osmId: 0
+    type: 0
+    nameFr: "Caf\xE9 Chkobba"
+    nameAr: "\u0642\u0647\u0648\u0629 \u0627\u0644\u0634\u0643\u0628\u0629"
     position: {x: -736.23145, y: 0, z: 435.28738}
     center: {x: -736.23145, y: 0, z: 435.28738}
     medina: 0

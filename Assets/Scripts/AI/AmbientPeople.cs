@@ -148,8 +148,16 @@ namespace Tunisia.AI
             if (cloth == null) cloth = NewMaterial(new Color(0.85f, 0.83f, 0.78f));
             var t = g.root.transform;
             t.rotation = Quaternion.LookRotation(fwd);
-            Box(t, new Vector3(0f, 0.72f, 0f), new Vector3(0.7f, 0.04f, 0.7f), cloth);   // table top
-            Box(t, new Vector3(0f, 0.36f, 0f), new Vector3(0.06f, 0.72f, 0.06f), wood);  // leg
+            // The CC0 café table and monobloc chairs when they are built, simple boxes otherwise.
+            var props = StreetPropLibrary.Instance;
+            var tablePrefab = props != null ? props.Prefab(StreetPropKind.Table) : null;
+            var chairPrefab = props != null ? props.Prefab(StreetPropKind.Chair) : null;
+            if (tablePrefab != null) Prop(tablePrefab, t, Vector3.zero, Quaternion.identity);
+            else
+            {
+                Box(t, new Vector3(0f, 0.72f, 0f), new Vector3(0.7f, 0.04f, 0.7f), cloth);   // table top
+                Box(t, new Vector3(0f, 0.36f, 0f), new Vector3(0.06f, 0.72f, 0.06f), wood);  // leg
+            }
 
             int n = rng.NextDouble() < 0.6 ? 2 : 3;
             for (int i = 0; i < n; i++)
@@ -162,13 +170,25 @@ namespace Tunisia.AI
                 chair.SetParent(t, false);
                 chair.localPosition = local;
                 chair.localRotation = Quaternion.LookRotation(-dir);
-                Box(chair, new Vector3(0f, 0.43f, -0.05f), new Vector3(0.45f, 0.05f, 0.45f), wood);
-                Box(chair, new Vector3(0f, 0.75f, -0.27f), new Vector3(0.45f, 0.6f, 0.04f), wood);
+                if (chairPrefab != null) Prop(chairPrefab, chair, new Vector3(0f, 0f, -0.08f), Quaternion.identity);
+                else
+                {
+                    Box(chair, new Vector3(0f, 0.43f, -0.05f), new Vector3(0.45f, 0.05f, 0.45f), wood);
+                    Box(chair, new Vector3(0f, 0.75f, -0.27f), new Vector3(0.45f, 0.6f, 0.04f), wood);
+                }
 
                 var person = lib.Spawn(chair, chair.position, chair.rotation, rng.Next());
                 var anim = Prepare(person);
                 if (anim != null) { anim.SetBool(SitHash, true); g.talkers.Add(anim); }
             }
+        }
+
+        static void Prop(GameObject prefab, Transform parent, Vector3 local, Quaternion rot)
+        {
+            var go = Instantiate(prefab, parent);
+            go.transform.localPosition = local;
+            go.transform.localRotation = rot;
+            foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
         }
 
         // Two or three people standing in a loose circle, taking turns to talk.
